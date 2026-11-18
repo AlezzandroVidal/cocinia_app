@@ -30,8 +30,8 @@ cocinia/
 
 1. Sube este repo a GitHub y abre un Codespace. `scripts/setup.sh` instala todo solo.
 2. Crea un proyecto en [supabase.com](https://supabase.com) y copia las claves.
-3. Copia `backend/.env.example` a `backend/.env` y `frontend/.env.example` a `frontend/.env`, y complétalos.
-4. Aplica el esquema: `make db-push`.
+3. Completa `backend/.env`, `frontend/.env` y `supabase/.env` (los crea `setup.sh` desde sus `.env.example`).
+4. Aplica el esquema y los datos de demo: `make db-push && make db-seed`.
 5. Corre `make api` y `make web` en dos terminales.
 
 | Comando | Qué hace |
@@ -42,6 +42,7 @@ cocinia/
 | `make test` | Pruebas de backend y frontend |
 | `make lint` | ruff + ESLint + tipos |
 | `make db-push` | Aplica migraciones a Supabase |
+| `make db-seed` | Carga `supabase/seed.sql` (datos de demo) |
 
 ## Cómo trabajar
 

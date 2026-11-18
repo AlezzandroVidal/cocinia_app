@@ -9,4 +9,5 @@ bash scripts/install-skills.sh || echo "Skills externas no instaladas; ejecuta s
 
 [ -f backend/.env ] || cp backend/.env.example backend/.env
 [ -f frontend/.env ] || cp frontend/.env.example frontend/.env
-echo "Listo. Completa backend/.env y frontend/.env con tus claves de Supabase y LLM."
+[ -f supabase/.env ] || cp supabase/.env.example supabase/.env
+echo "Listo. Completa backend/.env, frontend/.env y supabase/.env con tus claves de Supabase y LLM."

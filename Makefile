@@ -1,4 +1,4 @@
-.PHONY: setup api web test lint db-push
+.PHONY: setup api web test lint db-push db-seed
 
 setup:
 	cd backend && uv sync
@@ -19,4 +19,7 @@ lint:
 	cd frontend && npm run lint && npm run typecheck
 
 db-push:
-	npx supabase@latest db push
+	set -a && . ./supabase/.env && npx supabase@3.2.0 db push --remote "$$SUPABASE_DB_URL"
+
+db-seed:
+	set -a && . ./supabase/.env && npx supabase@3.2.0 db push --remote "$$SUPABASE_DB_URL" --include-seed
