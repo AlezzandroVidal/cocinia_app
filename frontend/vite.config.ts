@@ -8,6 +8,7 @@ export default defineConfig({
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
   // El navegador del Codespace no ve localhost:8000: la API pasa por el mismo origen
   server: { proxy: { "/api": "http://localhost:8000" } },
+  preview: { proxy: { "/api": "http://localhost:8000" } },
   test: {
     environment: "jsdom",
     setupFiles: ["./src/test-setup.ts"],

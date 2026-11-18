@@ -1,0 +1,88 @@
+import { DoorClosed, QrCode } from "lucide-react";
+import { useState } from "react";
+import { useParams } from "react-router";
+
+import { CardGridSkeleton } from "@/components/feedback/card-grid-skeleton";
+import { ErrorState } from "@/components/feedback/error-state";
+import { useCustomerActions, useCustomerQueries } from "@/features/customer/api";
+import { CartSheet } from "@/features/customer/components/cart-sheet";
+import { CustomerHeader } from "@/features/customer/components/customer-header";
+import { MenuSection } from "@/features/customer/components/menu-section";
+import { OrdersTracker } from "@/features/customer/components/orders-tracker";
+import { ServiceActions } from "@/features/customer/components/service-actions";
+import { StatusScreen } from "@/features/customer/components/status-screen";
+import {
+  clearTableSession,
+  loadTableSession,
+  type StoredTableSession,
+} from "@/features/customer/lib/table-session";
+import { ApiError } from "@/lib/api";
+
+export function CustomerMenuPage() {
+  const { slug = "" } = useParams();
+  const [session] = useState(() => loadTableSession(slug));
+  if (!session) {
+    return (
+      <StatusScreen
+        icon={QrCode}
+        title="Escanea el QR de tu mesa"
+        description="Así sabemos dónde llevar tu pedido."
+      />
+    );
+  }
+  return <CustomerMenu slug={slug} session={session} />;
+}
+
+function CustomerMenu({ slug, session }: { slug: string; session: StoredTableSession }) {
+  const queries = useCustomerQueries(session.token);
+  const actions = useCustomerActions(session.token);
+  const all = Object.values(queries);
+  const ended = all.some((q) => (q.error as ApiError | null)?.status === 401);
+
+  if (ended) {
+    clearTableSession(slug);
+    return (
+      <StatusScreen
+        icon={DoorClosed}
+        title="¡Gracias por tu visita!"
+        description="Tu mesa ya se cerró. Escanea el QR de nuevo si vuelves a sentarte."
+      />
+    );
+  }
+
+  const { restaurant, menu, draft, orders } = queries;
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-lg flex-col gap-6 bg-canvas p-4 pb-28">
+      <CustomerHeader
+        restaurantName={session.restaurantName}
+        tableNumber={session.tableNumber}
+        isOpen={restaurant.data?.is_open}
+      />
+      <OrdersTracker orders={orders.data ?? []} />
+      {menu.isError ? (
+        <ErrorState onRetry={() => menu.refetch()} />
+      ) : menu.isPending ? (
+        <CardGridSkeleton count={4} />
+      ) : (
+        <MenuSection
+          menu={menu.data}
+          adding={actions.add.isPending}
+          onAdd={(item, quantity, notes) =>
+            actions.add.mutateAsync({ menu_item_id: item.id, quantity, notes })
+          }
+        />
+      )}
+      <ServiceActions
+        session={session.token}
+        calling={actions.call.isPending}
+        onCall={(kind) => actions.call.mutate(kind)}
+      />
+      <CartSheet
+        draft={draft.data}
+        sending={actions.send.isPending}
+        onRemove={(lineId) => actions.remove.mutate(lineId)}
+        onSend={(orderId) => actions.send.mutate(orderId)}
+      />
+    </main>
+  );
+}

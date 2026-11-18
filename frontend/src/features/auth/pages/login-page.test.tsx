@@ -44,7 +44,7 @@ describe("LoginPage", () => {
       restaurantSlug: "demo",
     });
     renderAt("/login", routes);
-    await fill("cocina@cocinia.test", "cocina123");
+    await fill("cocina@ejemplo.test", "clave-de-prueba");
     expect(await screen.findByText("Cocina")).toBeInTheDocument();
   });
 });
