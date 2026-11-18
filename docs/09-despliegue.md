@@ -3,22 +3,20 @@
 ## Desarrollo en Codespaces
 
 1. Abre el repo en un Codespace: `scripts/setup.sh` instala uv, dependencias y la skill de Emil Kowalski.
-2. Completa `backend/.env` y `frontend/.env`.
+2. Completa `backend/.env`, `frontend/.env` y `supabase/.env`.
 3. `make api` (puerto 8000) y `make web` (puerto 5173). Haz públicos los puertos si vas a probar desde el móvil.
 
 ## Supabase
 
 1. Crea un proyecto en supabase.com (plan gratuito).
 2. Habilita la extensión `vector` (la migración inicial lo hace).
-3. Enlaza y aplica el esquema:
+3. Copia la cadena del **pooler en modo sesión** (puerto 5432) a `supabase/.env` como `SUPABASE_DB_URL`, con la contraseña codificada en URL. El host directo `db.<ref>.supabase.co` solo tiene IPv6 y Codespaces no lo soporta.
+4. Aplica el esquema y los datos de demo:
 
 ```bash
-npx supabase@latest login
-npx supabase@latest link --project-ref <ref>
 make db-push
+make db-seed
 ```
-
-4. Opcional: ejecuta `supabase/seed.sql` desde el SQL Editor para cargar el restaurante de demo.
 5. Crea el primer usuario administrador en Authentication y su fila en `profiles` (guía en Fase 1).
 
 ## Variables de entorno
@@ -32,6 +30,12 @@ make db-push
 | `LLM_ORDER` | Orden de failover, p. ej. `groq,gemini,openrouter` |
 | `CORS_ORIGINS` | Orígenes permitidos del frontend |
 
+**supabase/.env**
+
+| Variable | Descripción |
+|---|---|
+| `SUPABASE_DB_URL` | Conexión del pooler en modo sesión para migraciones y seed |
+
 **frontend/.env**
 
 | Variable | Descripción |
@@ -39,7 +43,7 @@ make db-push
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | Proyecto y clave pública |
 | `VITE_API_URL` | URL del backend |
 
-## Despliegue (Fase 8)
+## Despliegue (preview en Fase 4, definitivo en Fase 9)
 
 | Pieza | Opción gratuita sugerida |
 |---|---|

@@ -67,6 +67,13 @@ Implementadas como patrón en la Fase 0 del código: `call_waiter` (customer), `
 - Los IDs de mesa y restaurante vienen del contexto; el modelo no puede cambiarlos.
 - Máximo 2 000 caracteres por mensaje; el historial solo admite roles `user` y `assistant`.
 
+## Planeado (Fase 5)
+
+- Historial cargado del servidor por `conversation_id` (el cliente no envía `history`).
+- Respuestas por streaming (SSE) con eventos de tool.
+- `search_menu` determinista para alergias, precio y categoría; `search_knowledge` para políticas y FAQs con búsqueda híbrida y umbral.
+- Confirmación de `confirm_order` impuesta por el servidor (`needs_confirmation`).
+
 ## Evaluación
 
 Casos de prueba en `08-pruebas.md`. Se miden: tool correcta, argumentos válidos, ausencia de alucinación en alergias y latencia.
