@@ -33,6 +33,8 @@ MATRIX = [
     ("post", f"/api/v1/sessions/{SESSION}/close", None, {"admin", "waiter"}),
     ("get", f"/api/v1/sessions/{SESSION}/bill", None, STAFF),
     ("get", "/api/v1/public/bill", None, {"customer"}),
+    ("get", "/api/v1/public/restaurant", None, {"customer"}),
+    ("get", "/api/v1/orders/mine", None, {"customer"}),
 ]  # fmt: skip
 
 
