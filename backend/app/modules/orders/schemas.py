@@ -1,0 +1,39 @@
+from datetime import datetime
+from uuid import UUID
+
+from pydantic import BaseModel, Field
+
+from app.core.money import Money
+from app.modules.orders.status import OrderStatus
+
+
+class DraftItemIn(BaseModel):
+    menu_item_id: UUID
+    quantity: int = Field(default=1, ge=1, le=20)
+    notes: str | None = Field(default=None, max_length=200)
+    table_id: UUID | None = None
+
+
+class StatusIn(BaseModel):
+    status: OrderStatus
+
+
+class OrderLineOut(BaseModel):
+    id: UUID
+    menu_item_id: UUID
+    name: str
+    quantity: int
+    unit_price: Money
+    notes: str | None
+
+
+class OrderOut(BaseModel):
+    id: UUID
+    table_id: UUID
+    table_number: int | None
+    session_id: UUID | None
+    status: OrderStatus
+    notes: str | None
+    created_at: datetime
+    items: list[OrderLineOut]
+    total: Money
