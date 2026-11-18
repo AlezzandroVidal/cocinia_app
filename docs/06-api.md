@@ -18,9 +18,11 @@ El cliente canjea el `qr_token` de la mesa en `POST /public/session` y recibe un
 | Método | Ruta | Roles | Notas |
 |---|---|---|---|
 | GET | `/health` | público | Raíz, sin `/api/v1` |
-| POST | `/public/session` | público (con límite) | `{qr_token}` → `{token, expires_at, table_number, restaurant_name}`; abre la sesión si la mesa está libre |
+| POST | `/public/session` | público (con límite) | `{qr_token}` → `{token, expires_at, table_number, restaurant_name}`; abre la sesión si la mesa está libre; `409 restaurant_closed` fuera de horario |
 | GET | `/public/menu` | customer | Carta agrupada por categoría |
 | GET | `/public/bill` | customer | Cuenta de su sesión |
+| GET | `/public/restaurant` | customer | Nombre, moneda, horario e `is_open` según su zona horaria |
+| GET | `/orders/mine` | customer | Pedidos enviados de su sesión (sin el borrador) |
 | GET / POST | `/tables` | staff / admin | POST `{count, seats}` numera tras la última mesa |
 | PATCH / DELETE | `/tables/{id}` | admin | DELETE desactiva (conserva historial); `409 table_in_use` si está ocupada |
 | POST | `/tables/{id}/regenerate-qr` | admin | Invalida el QR anterior |
@@ -90,4 +92,4 @@ Formato único: `{ "detail": "mensaje", "code": "snake_case" }`. Cada respuesta 
 | `invalid_arguments` | 422 | Cuerpo o parámetros inválidos |
 | `rate_limited` | 429 | Demasiadas solicitudes (`/public/*` 60/min, `/agent/chat` 20/min) |
 | `llm_unavailable` | 503 | Ningún proveedor de LLM respondió |
-| Conflictos 409 | 409 | `session_already_open`, `no_open_session`, `session_has_active_orders`, `table_in_use`, `item_unavailable`, `empty_order`, `invalid_transition`, `stale_status`, `duplicate_name`, `in_use` |
+| Conflictos 409 | 409 | `restaurant_closed`, `session_already_open`, `no_open_session`, `session_has_active_orders`, `table_in_use`, `item_unavailable`, `empty_order`, `invalid_transition`, `stale_status`, `duplicate_name`, `in_use` |
