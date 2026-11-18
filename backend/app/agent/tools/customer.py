@@ -4,6 +4,7 @@ from pydantic import BaseModel
 
 from app.agent.tools.base import Tool, ToolContext
 from app.db.client import run_db
+from app.modules.calls.service import create_call
 
 
 class CallWaiterArgs(BaseModel):
@@ -11,10 +12,10 @@ class CallWaiterArgs(BaseModel):
 
 
 async def call_waiter(ctx: ToolContext, args: CallWaiterArgs) -> dict[str, Any]:
-    if ctx.table_id is None:
+    if ctx.table_id is None or ctx.session_id is None:
         return {"error": "no_table"}
-    row = {"restaurant_id": ctx.restaurant_id, "table_id": ctx.table_id, "kind": args.kind}
-    await run_db(lambda: ctx.db.table("waiter_calls").insert(row).execute())
+    session = {"id": ctx.session_id, "table_id": ctx.table_id}
+    await run_db(lambda: create_call(ctx.db, ctx.restaurant_id, session, args.kind))
     return {"ok": True}
 
 
