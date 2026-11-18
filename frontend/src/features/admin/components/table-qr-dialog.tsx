@@ -2,18 +2,11 @@ import { Download, QrCode } from "lucide-react";
 import { QRCodeCanvas } from "qrcode.react";
 import { useRef } from "react";
 
+import { SidePanel } from "@/components/feedback/side-panel";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import type { Table } from "@/lib/resources/tables";
 
-const QR_SIZE = 240;
+const QR_SIZE = 260;
 
 export function tableUrl(slug: string, qrToken: string) {
   return `${window.location.origin}/r/${slug}/mesa/${qrToken}`;
@@ -33,8 +26,10 @@ export function TableQrDialog({ table, slug }: { table: Table; slug: string }) {
   };
 
   return (
-    <Dialog>
-      <DialogTrigger asChild>
+    <SidePanel
+      title={`QR de la mesa ${table.number}`}
+      description="El comensal lo escanea para ver la carta, pedir y hablar con el asistente."
+      trigger={
         <Button
           variant="outline"
           size="icon"
@@ -43,21 +38,23 @@ export function TableQrDialog({ table, slug }: { table: Table; slug: string }) {
         >
           <QrCode />
         </Button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle>QR de la mesa {table.number}</DialogTitle>
-          <DialogDescription>El comensal lo escanea para ver la carta y pedir.</DialogDescription>
-        </DialogHeader>
-        <div ref={wrapper} className="grid place-items-center rounded-lg bg-card p-4">
-          <QRCodeCanvas value={url} size={QR_SIZE} marginSize={2} level="M" />
-        </div>
-        <p className="break-all text-xs text-muted-foreground">{url}</p>
+      }
+      footer={
         <Button size="lg" onClick={download}>
           <Download />
           Descargar PNG
         </Button>
-      </DialogContent>
-    </Dialog>
+      }
+    >
+      <div className="flex flex-col gap-4">
+        <div ref={wrapper} className="grid place-items-center rounded-lg border bg-card p-6">
+          <QRCodeCanvas value={url} size={QR_SIZE} marginSize={2} level="M" />
+        </div>
+        <p className="text-sm font-semibold text-ink">
+          Mesa {table.number} · {table.seats} asientos
+        </p>
+        <p className="break-all text-xs text-muted-foreground">{url}</p>
+      </div>
+    </SidePanel>
   );
 }

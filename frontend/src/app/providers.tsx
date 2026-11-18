@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { Toaster } from "sonner";
 
+import { AppToaster } from "@/components/feedback/app-toaster";
 import { useAuthSync } from "@/lib/auth/use-auth-sync";
 
 const queryClient = new QueryClient({
@@ -18,7 +18,7 @@ export function Providers({ children }: { children: ReactNode }) {
     <QueryClientProvider client={queryClient}>
       <AuthSync />
       {children}
-      <Toaster position="top-center" richColors />
+      <AppToaster />
     </QueryClientProvider>
   );
 }
