@@ -36,6 +36,9 @@ Base: `/api/v1` (excepto `/health`, en la raíz). Documentación interactiva en 
 
 ## Contrato de `/agent/chat`
 
+> Planeado para la Fase 5: `conversation_id` en lugar de `history`, respuesta por SSE y cliente autenticado con `X-Table-Session` (canje del QR en la Fase 2). El contrato de abajo es el del esqueleto actual.
+
+
 Solicitud:
 
 ```json

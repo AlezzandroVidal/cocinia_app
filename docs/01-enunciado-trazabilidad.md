@@ -12,8 +12,8 @@ Fuente: *Redes Neuronales Artificiales 2026-2 — Proyecto del Curso*, opción *
 | Tools sugeridas: consultar menú, clima por API, reservar mesa, correo | Fases 5 y 7 |
 | Implementación en Python | Backend FastAPI + agente |
 | Interfaz de despliegue web | `frontend/` (React) |
-| O chatbot en WhatsApp/Telegram | Plus opcional, Fase 9 |
-| Mejoramiento al proyecto base | Multi-restaurante, modo operador, onboarding por foto |
+| O chatbot en WhatsApp/Telegram | Plus opcional, Fase 10 |
+| Mejoramiento al proyecto base | Multi-restaurante, modo operador, onboarding por foto, observabilidad y mejora continua del agente |
 
 ## Rúbrica
 
@@ -21,14 +21,14 @@ Fuente: *Redes Neuronales Artificiales 2026-2 — Proyecto del Curso*, opción *
 
 | Ítem del enunciado | Evidencia | Fase |
 |---|---|---|
-| a. Arquitectura del agente | `02-arquitectura.md`, `04-agente.md` | 8 |
-| b. Funcionamiento y estructura del negocio | `00-vision.md`, `03-modelo-datos.md` | 8 |
+| a. Arquitectura del agente | `02-arquitectura.md`, `04-agente.md` | 9 |
+| b. Funcionamiento y estructura del negocio | `00-vision.md`, `03-modelo-datos.md` | 9 |
 | c. Tools, APIs y código | `04-agente.md`, `agent/tools/` | 5–7 |
 | d. RAG: datos, librería, código | `04-agente.md`, `rag.py`, dataset | 5 |
 | e. Implementación en Python | `backend/` | 2–7 |
-| f. Datos y mínimo 5 pruebas con casos reales | `08-pruebas.md` | 8 |
+| f. Datos y mínimo 5 pruebas con casos reales | `08-pruebas.md`, `docs/evaluacion/` | 5, 8, 9 |
 
-**Entrenamiento y despliegue (4 pts):** interfaz web (Fases 3–4), mejoramiento (Fases 6, 7, 9).
+**Entrenamiento y despliegue (4 pts):** interfaz web (Fases 3–4), mejoramiento (Fases 6, 7, 8 y 10).
 
 ## Entregables finales
 
