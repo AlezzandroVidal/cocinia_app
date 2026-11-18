@@ -39,7 +39,7 @@ Sistema de restaurantes con agente de IA. Monorepo: `backend/` (FastAPI), `front
 
 ## Skills del proyecto
 
-`ui-polish`, `clean-code`, `fastapi-modules`, `react-features`, `supabase-rls`, `agent-tools`. Además, `scripts/install-skills.sh` instala la skill de diseño de Emil Kowalski (`emilkowalski/skill`).
+`ui-polish`, `clean-code`, `fastapi-modules`, `react-features`, `supabase-rls`, `agent-tools`. Además, `scripts/install-skills.sh` instala la skill de diseño de Emil Kowalski (`emilkowalski/skills`, skill `emil-design-eng`).
 
 ## Entrega
 
