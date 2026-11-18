@@ -77,6 +77,6 @@ frontend/src/
 
 - **Seguridad:** RLS en toda tabla; service key solo en backend; tools con rol; límites de longitud de mensaje.
 - **Disponibilidad del LLM:** failover entre proveedores; mensaje amable si todos fallan.
-- **Rendimiento:** respuestas del agente por streaming (Fase 5, mejora); índices por `restaurant_id`.
+- **Rendimiento:** respuestas del agente por streaming SSE (Fase 5); índices por `restaurant_id`.
 - **Observabilidad:** logs estructurados y tabla `messages` como traza de conversaciones.
 - **Escalabilidad:** módulos desacoplados; multi-restaurante por `restaurant_id`.

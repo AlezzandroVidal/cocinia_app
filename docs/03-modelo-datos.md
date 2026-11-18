@@ -35,6 +35,12 @@ restaurants 1─┬─* profiles (staff: admin | waiter | kitchen)
 `order_status`: `draft` (borrador de la mesa) → `pending` → `preparing` → `ready` → `served` (o `cancelled`).
 `reservation_status`: `pending`, `confirmed`, `cancelled`, `seated`.
 
+## Planeado (Fase 1, migración de operación)
+
+- `restaurants`: `opening_hours`, `currency`, `tax_rate`, `service_rate`, `latitude`, `longitude`.
+- `table_sessions`: una sesión abierta por mesa; `session_id` en `orders`, `waiter_calls` y `conversations`.
+- `messages`: métricas del agente (`provider`, `model`, `latency_ms`, tokens, `tool_name`, `prompt_version`).
+
 ## Reglas
 
 - `unit_price` se copia al crear la línea: cambiar el precio de la carta no altera pedidos pasados.
