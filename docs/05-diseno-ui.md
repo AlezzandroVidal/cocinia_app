@@ -1,11 +1,11 @@
 # Sistema de diseño
 
-Referencia visual: `docs/design/referencia-pos.png` (POS verde de tarjetas blancas). Los textos de la interfaz van en español.
+Referencias: maquetación de `docs/design/referencia-pos.png` (POS de tarjetas blancas) y color del logo (`frontend/src/assets/brand/`, mockup en `docs/design/logo-mockup.jpg`). Los textos de la interfaz van en español.
 
 ## Principios
 
-1. **Limpio y aireado:** mucho espacio, tarjetas blancas sobre fondo menta.
-2. **Una acción principal por pantalla**, en verde y en píldora.
+1. **Limpio y aireado:** mucho espacio, tarjetas blancas sobre fondo crema.
+2. **Una acción principal por pantalla**, en rojo llama y en píldora.
 3. **Rápido de usar con una mano** en móvil (cliente y mozo).
 4. **Movimiento sutil:** feedback, no decoración.
 
@@ -15,15 +15,18 @@ Definidos en `frontend/src/styles/index.css` (Tailwind 4 `@theme`).
 
 | Token | Valor | Uso |
 |---|---|---|
-| `canvas` | `#EEF5F1` | Fondo de la app |
+| `canvas` | `#FAF6EF` | Fondo de la app (crema del logo) |
 | `surface` | `#FFFFFF` | Tarjetas y paneles |
-| `ink` | `#0A3D2B` | Títulos y texto fuerte |
-| `muted-foreground` | `#6B7F76` | Texto secundario |
-| `line` | `#E3ECE7` | Bordes |
-| `primary-500` | `#10A05A` | Acción principal |
-| `primary-600` | `#0B8A4D` | Hover |
-| `primary-50` | `#E8F6EE` | Ítem activo, chips, fondos suaves |
-| `danger` | `#E5484D` | Descuentos, errores |
+| `ink` | `#1C1714` | Títulos y texto fuerte (16.5:1) |
+| `muted-foreground` | `#6F6259` | Texto secundario (5.5:1) |
+| `line` | `#EDE4D8` | Bordes |
+| `flame` | `#FA2E14` | Color de marca: logo, iconos y acentos grandes (no para texto pequeño) |
+| `primary-500` | `#D9260E` | Acción principal con texto blanco (4.96:1) |
+| `primary-600` | `#B81F0A` | Hover y texto de acento |
+| `primary-50` | `#FFF0EC` | Ítem activo, chips, fondos suaves |
+| `cream` | `#F2E8D3` | Detalles de marca |
+| `danger` | `#B4183C` | Errores, eliminar y descuentos (carmesí, distinto del rojo de marca) |
+| `success` | `#15803D` | Estado "Listo" y confirmaciones |
 | Radio tarjeta | `1.25rem` | Tarjetas y paneles |
 | Radio botón | `9999px` | Botones y chips |
 | Fuente | Plus Jakarta Sans Variable | Todo el texto |
@@ -52,11 +55,12 @@ Añade componentes con `npx shadcn@latest add <nombre>`; nunca construyas versio
 
 ## Patrones de la referencia
 
-- **Barra lateral:** icono + etiqueta; activo en `primary-50` con texto `primary-600`.
-- **Chips de categoría:** cuadrados redondeados con icono y etiqueta; seleccionado con borde verde.
+- **Logo:** `cocinia-logo-dark.png` sobre fondos claros, `cocinia-logo-light.png` sobre oscuros, `cocinia-flame.png` como icono (favicon, avatar del asistente).
+- **Barra lateral:** logo arriba; icono + etiqueta; activo en `primary-50` con texto `primary-600`.
+- **Chips de categoría:** cuadrados redondeados con icono y etiqueta; seleccionado con borde `primary` y fondo `primary-50`.
 - **Tarjeta de plato:** imagen redonda arriba, nombre, precio en negrita, botón píldora "+ Añadir".
 - **Panel de pedido:** líneas numeradas con precio y papelera, nota, resumen (subtotal, descuento en rojo, total grande) y dos botones: "Guardar" (suave) y "Enviar a cocina" (sólido).
-- **Insignias de beneficios** al pie de landing: tarjeta blanca con icono verde.
+- **Insignias de beneficios** al pie de landing: tarjeta blanca con icono `flame`.
 
 ## Movimiento
 
