@@ -15,7 +15,8 @@ src/features/<feature>/
 
 ## Reglas
 
-- Un feature no importa de otro feature. Lo compartido sube a `src/components/` o `src/lib/`.
+- Un feature no importa de otro feature. Lo compartido sube a `src/components/` o `src/lib/` (`lib/auth/` sesión y rol, `lib/resources/` queries de la API usadas por varios features).
+- Tipos de la API desde `src/lib/api.types.ts` (generado con `make api-types`); no los dupliques a mano.
 - Páginas delgadas: componen componentes y hooks, sin lógica de red directa.
 - Datos del servidor con TanStack Query; formularios con React Hook Form + Zod.
 - Tiempo real (cocina, llamados) con Supabase Realtime dentro de un hook que invalida queries.

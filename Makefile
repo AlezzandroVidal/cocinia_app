@@ -1,4 +1,4 @@
-.PHONY: setup api web test lint db-push db-seed db-test db-types create-staff
+.PHONY: setup api web test lint db-push db-seed db-test db-types create-staff api-types
 
 setup:
 	cd backend && uv sync
@@ -34,3 +34,7 @@ db-types:
 # Uso: make create-staff ARGS='--email a@b.c --password xxxxxx --role admin --name "Admin"'
 create-staff:
 	cd backend && uv run python -m scripts.create_staff $(ARGS)
+
+# Requiere la API corriendo (make api)
+api-types:
+	cd frontend && npx -y openapi-typescript@7.13.0 http://localhost:8000/openapi.json -o src/lib/api.types.ts

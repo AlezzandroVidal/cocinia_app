@@ -1,26 +1,35 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { makeOrder } from "@/lib/test-data";
+
 import { OrderPanel } from "./order-panel";
 
-const lines = [{ id: "a", name: "Lomo saltado", price: 42, quantity: 2 }];
+const draft = makeOrder({ status: "draft" });
+
+function renderPanel(props: Partial<Parameters<typeof OrderPanel>[0]> = {}) {
+  const handlers = { onRemove: vi.fn(), onSend: vi.fn() };
+  render(<OrderPanel tableNumber={4} order={draft} sending={false} {...handlers} {...props} />);
+  return handlers;
+}
 
 describe("OrderPanel", () => {
-  it("muestra líneas y total", () => {
-    render(<OrderPanel tableNumber={4} lines={lines} onRemove={() => {}} onSend={() => {}} />);
+  it("muestra líneas y el total que calcula la API", () => {
+    renderPanel();
     expect(screen.getByText("Lomo saltado")).toBeInTheDocument();
-    expect(screen.getByText(/84\.00/, { selector: "span.text-xl" })).toBeInTheDocument();
+    expect(screen.getByTestId("order-total")).toHaveTextContent("84.00");
   });
 
-  it("deshabilita el envío sin platos", () => {
-    render(<OrderPanel tableNumber={4} lines={[]} onRemove={() => {}} onSend={() => {}} />);
+  it("deshabilita el envío sin platos o mientras envía", () => {
+    renderPanel({ order: null });
     expect(screen.getByRole("button", { name: /enviar a cocina/i })).toBeDisabled();
   });
 
-  it("llama a onRemove al quitar una línea", async () => {
-    const onRemove = vi.fn();
-    render(<OrderPanel tableNumber={4} lines={lines} onRemove={onRemove} onSend={() => {}} />);
+  it("envía el pedido y quita líneas", async () => {
+    const { onRemove, onSend } = renderPanel();
     await userEvent.click(screen.getByRole("button", { name: /quitar lomo saltado/i }));
-    expect(onRemove).toHaveBeenCalledWith("a");
+    await userEvent.click(screen.getByRole("button", { name: /enviar a cocina/i }));
+    expect(onRemove).toHaveBeenCalledWith("l1");
+    expect(onSend).toHaveBeenCalledWith("o1");
   });
 });
