@@ -46,7 +46,7 @@ Definidos en `frontend/src/styles/index.css` (Tailwind 4 `@theme`).
 | Gráficos | Recharts |
 | Formularios | React Hook Form + Zod |
 | QR | qrcode.react |
-| Canvas de mesas (Fase 9) | react-konva |
+| Canvas de mesas (Fase 10) | react-konva |
 
 Añade componentes con `npx shadcn@latest add <nombre>`; nunca construyas versiones propias de lo que ya existe.
 

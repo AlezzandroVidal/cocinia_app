@@ -1,4 +1,4 @@
-# Fase 9 — Plus opcional
+# Fase 10 — Plus opcional
 
 **Objetivo:** extras de alto impacto si el camino crítico ya está completo.
 
