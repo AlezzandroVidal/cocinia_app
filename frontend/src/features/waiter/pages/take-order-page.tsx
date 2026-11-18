@@ -29,12 +29,12 @@ export function TakeOrderPage() {
   };
 
   return (
-    <div className="flex items-start gap-6">
-      <section className="flex min-w-0 flex-1 flex-col gap-5">
+    <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+      <section className="@container flex min-w-0 flex-1 flex-col gap-5">
         <h1 className="text-xl font-extrabold text-ink">Categorías</h1>
         <CategoryChips categories={CATEGORIES} value={category} onChange={setCategory} />
         <h2 className="font-bold text-ink">Nuestras sugerencias</h2>
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 @lg:grid-cols-3 @3xl:grid-cols-4">
           {products.map((product) => (
             <ProductCard
               key={product.id}
