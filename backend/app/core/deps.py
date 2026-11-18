@@ -1,13 +1,17 @@
 import asyncio
 from dataclasses import dataclass
 from typing import Annotated
-from uuid import UUID
 
 from fastapi import Depends, Header
 from supabase import Client
 
+from app.core.config import get_settings
 from app.core.errors import forbidden, unauthorized
+from app.core.table_session import decode_table_token
 from app.db.client import get_db
+
+STAFF = ("admin", "waiter", "kitchen")
+FRONT = ("admin", "waiter")
 
 
 @dataclass(frozen=True)
@@ -15,7 +19,12 @@ class Actor:
     role: str  # customer | waiter | kitchen | admin
     restaurant_id: str
     table_id: str | None = None
+    session_id: str | None = None
     user_id: str | None = None
+
+    @property
+    def is_customer(self) -> bool:
+        return self.role == "customer"
 
 
 def _staff_actor(db: Client, token: str) -> Actor:
@@ -36,34 +45,36 @@ def _staff_actor(db: Client, token: str) -> Actor:
     return Actor(rows[0]["role"], rows[0]["restaurant_id"], user_id=user.user.id)
 
 
-def _table_actor(db: Client, token: str) -> Actor:
-    try:
-        UUID(token)
-    except ValueError as exc:
-        raise unauthorized("Token de mesa inválido") from exc
-    rows = (
-        db.table("dining_tables")
-        .select("id, restaurant_id")
-        .eq("qr_token", token)
-        .eq("is_active", True)
+def _customer_actor(db: Client, token: str) -> Actor:
+    claims = decode_table_token(token, get_settings())
+    still_open = (
+        db.table("table_sessions")
+        .select("id")
+        .eq("id", claims.session_id)
+        .is_("closed_at", "null")
         .limit(1)
         .execute()
         .data
     )
-    if not rows:
-        raise unauthorized("Token de mesa inválido")
-    return Actor("customer", rows[0]["restaurant_id"], table_id=rows[0]["id"])
+    if not still_open:
+        raise unauthorized("La mesa ya fue cerrada")
+    return Actor(
+        "customer",
+        claims.restaurant_id,
+        table_id=claims.table_id,
+        session_id=claims.session_id,
+    )
 
 
 async def get_actor(
     db: Annotated[Client, Depends(get_db)],
     authorization: Annotated[str | None, Header()] = None,
-    x_table_token: Annotated[str | None, Header()] = None,
+    x_table_session: Annotated[str | None, Header()] = None,
 ) -> Actor:
     if authorization and authorization.lower().startswith("bearer "):
         return await asyncio.to_thread(_staff_actor, db, authorization[7:])
-    if x_table_token:
-        return await asyncio.to_thread(_table_actor, db, x_table_token)
+    if x_table_session:
+        return await asyncio.to_thread(_customer_actor, db, x_table_session)
     raise unauthorized()
 
 

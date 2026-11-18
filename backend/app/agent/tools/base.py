@@ -5,6 +5,8 @@ from typing import Any
 from pydantic import BaseModel, ValidationError
 from supabase import Client
 
+from app.core.errors import DomainError
+
 
 @dataclass(frozen=True)
 class ToolContext:
@@ -12,6 +14,7 @@ class ToolContext:
     restaurant_id: str
     role: str
     table_id: str | None = None
+    session_id: str | None = None
     user_id: str | None = None
 
 
@@ -53,4 +56,7 @@ class ToolRegistry:
             args = tool.params.model_validate_json(raw_args or "{}")
         except ValidationError:
             return {"error": "invalid_arguments"}
-        return await tool.handler(ctx, args)
+        try:
+            return await tool.handler(ctx, args)
+        except DomainError as exc:
+            return {"error": exc.code}

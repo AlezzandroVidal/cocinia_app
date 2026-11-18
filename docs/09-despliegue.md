@@ -34,6 +34,8 @@ make create-staff ARGS='--email admin@tu-dominio --password <clave> --role admin
 | `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` | Proyecto y clave de servicio |
 | `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY` | Al menos una |
 | `LLM_ORDER` | Orden de failover, p. ej. `groq,gemini,openrouter` |
+| `TABLE_SESSION_SECRET` | Firma de las sesiones de mesa (mín. 32 caracteres; `setup.sh` la genera) |
+| `RATE_LIMIT_PUBLIC`, `RATE_LIMIT_CHAT` | Opcionales; por defecto `60/minute` y `20/minute` |
 | `CORS_ORIGINS` | Orígenes permitidos del frontend |
 
 **supabase/.env**

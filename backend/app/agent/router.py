@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
 from supabase import Client
 
@@ -12,6 +12,7 @@ from app.agent.tools.base import ToolContext, ToolRegistry
 from app.core.config import get_settings
 from app.core.deps import Actor, get_actor
 from app.core.errors import llm_unavailable
+from app.core.rate_limit import chat_limit, limiter
 from app.db.client import get_db
 
 router = APIRouter(prefix="/agent", tags=["agent"])
@@ -46,7 +47,9 @@ def get_registry() -> ToolRegistry:
 
 
 @router.post("/chat")
+@limiter.limit(chat_limit)
 async def chat(
+    request: Request,
     body: ChatRequest,
     actor: Annotated[Actor, Depends(get_actor)],
     db: Annotated[Client, Depends(get_db)],
@@ -58,6 +61,7 @@ async def chat(
         restaurant_id=actor.restaurant_id,
         role=actor.role,
         table_id=actor.table_id,
+        session_id=actor.session_id,
         user_id=actor.user_id,
     )
     history = [m.model_dump() for m in body.history]
