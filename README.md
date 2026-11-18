@@ -43,6 +43,9 @@ cocinia/
 | `make lint` | ruff + ESLint + tipos |
 | `make db-push` | Aplica migraciones a Supabase |
 | `make db-seed` | Carga `supabase/seed.sql` (datos de demo) |
+| `make db-test` | Pruebas de RLS con pgTAP (necesita Docker) |
+| `make db-types` | Genera los tipos TypeScript de la BD |
+| `make create-staff ARGS='…'` | Crea o actualiza un usuario del personal |
 
 ## Cómo trabajar
 
