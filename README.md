@@ -47,7 +47,19 @@ cocinia/
 | `make db-types` | Genera los tipos TypeScript de la BD |
 | `make create-staff ARGS='…'` | Crea o actualiza un usuario del personal |
 | `make api-types` | Regenera los tipos TypeScript de la API (con `make api` corriendo) |
-| `cd frontend && npm run e2e` | Prueba E2E con Playwright; requiere `make api`, `make web` y las variables `E2E_WAITER_EMAIL`, `E2E_WAITER_PASSWORD`, `E2E_KITCHEN_EMAIL`, `E2E_KITCHEN_PASSWORD` |
+| `cd frontend && npm run e2e` | Prueba E2E con Playwright; requiere `make api`, `make web` y las variables `E2E_WAITER_EMAIL`, `E2E_WAITER_PASSWORD`, `E2E_KITCHEN_EMAIL`, `E2E_KITCHEN_PASSWORD` y `E2E_CUSTOMER_QR` (QR de una mesa libre, desde Mesas y QR) |
+
+## Configurar la IA del agente
+
+Pega al menos una clave en `backend/.env` y reinicia `make api`:
+
+| Variable | Dónde obtenerla |
+|---|---|
+| `GEMINI_API_KEY` | aistudio.google.com/apikey (también embeddings del RAG) |
+| `GROQ_API_KEY` | console.groq.com/keys |
+| `OPENROUTER_API_KEY` | openrouter.ai/keys |
+
+`LLM_ORDER` define el orden de respaldo (por defecto `groq,gemini,openrouter`). Sin claves, `/agent/chat` responde `llm_unavailable` y el resto del sistema funciona igual.
 
 ## Cómo trabajar
 
