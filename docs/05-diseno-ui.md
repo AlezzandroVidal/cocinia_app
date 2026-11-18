@@ -31,6 +31,16 @@ Definidos en `frontend/src/styles/index.css` (Tailwind 4 `@theme`).
 | Radio botón | `9999px` | Botones y chips |
 | Fuente | Plus Jakarta Sans Variable | Todo el texto |
 
+## Rutas por rol
+
+| Rol | Inicio | Pantallas |
+|---|---|---|
+| Admin | `/staff` (panel) | Todas, más Mesas y QR, Carta y Ajustes |
+| Mozo | `/staff/floor` (salón) | Salón, Pedidos y POS por mesa |
+| Cocina | `/staff/kitchen` | Cocina (KDS) |
+
+Las pantallas en vivo (salón, pedidos, cocina) se actualizan con Supabase Realtime y emiten un aviso sonoro corto (Web Audio) ante un llamado o un pedido nuevo; la campana de la cabecera lo silencia.
+
 ## Layouts
 
 - **Panel de personal (escritorio):** barra lateral de 220 px (ítem activo con fondo `primary-50`), cabecera con búsqueda, notificaciones y usuario, contenido en rejilla y panel derecho de "Pedido en curso" de 320 px.

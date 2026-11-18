@@ -49,7 +49,7 @@ make create-staff ARGS='--email admin@tu-dominio --password <clave> --role admin
 | Variable | Descripción |
 |---|---|
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | Proyecto y clave pública |
-| `VITE_API_URL` | URL del backend |
+| `VITE_API_URL` | URL pública del backend en producción. Vacía en desarrollo: Vite reenvía `/api` a `localhost:8000` (necesario en Codespaces) |
 
 ## Despliegue (preview en Fase 4, definitivo en Fase 9)
 
