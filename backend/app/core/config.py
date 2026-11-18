@@ -1,6 +1,8 @@
 from functools import lru_cache
+from typing import Annotated
 
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -15,10 +17,17 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     groq_api_key: str = ""
     openrouter_api_key: str = ""
-    llm_order: list[str] = ["groq", "gemini", "openrouter"]
+    llm_order: Annotated[list[str], NoDecode] = ["groq", "gemini", "openrouter"]
 
     embedding_model: str = "gemini-embedding-001"
     embedding_dimensions: int = 768
+
+    @field_validator("llm_order", mode="before")
+    @classmethod
+    def split_csv(cls, value: str | list[str]) -> list[str]:
+        if isinstance(value, str):
+            return [item.strip() for item in value.split(",") if item.strip()]
+        return value
 
 
 @lru_cache
