@@ -29,6 +29,7 @@ db-test:
 
 db-types:
 	set -a && . ./supabase/.env && npx supabase@3.2.0 gen types typescript --remote "$$SUPABASE_DB_URL" --schema public > frontend/src/lib/database.types.ts
+	cd frontend && npx prettier --write src/lib/database.types.ts
 
 # Uso: make create-staff ARGS='--email a@b.c --password xxxxxx --role admin --name "Admin"'
 create-staff:
