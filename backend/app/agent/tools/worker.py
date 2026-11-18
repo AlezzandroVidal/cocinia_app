@@ -5,6 +5,7 @@ from pydantic import BaseModel
 
 from app.agent.tools.base import Tool, ToolContext
 from app.db.client import run_db
+from app.modules.menu.service import set_availability
 
 
 class SetAvailabilityArgs(BaseModel):
@@ -13,18 +14,10 @@ class SetAvailabilityArgs(BaseModel):
 
 
 async def set_item_availability(ctx: ToolContext, args: SetAvailabilityArgs) -> dict[str, Any]:
-    def work():
-        return (
-            ctx.db.table("menu_items")
-            .update({"is_available": args.available})
-            .eq("id", str(args.item_id))
-            .eq("restaurant_id", ctx.restaurant_id)
-            .execute()
-            .data
-        )
-
-    updated = await run_db(work)
-    return {"ok": bool(updated)} if updated else {"error": "not_found"}
+    item = await run_db(
+        lambda: set_availability(ctx.db, ctx.restaurant_id, str(args.item_id), args.available)
+    )
+    return {"ok": True, "name": item["name"], "available": item["is_available"]}
 
 
 TOOLS = [

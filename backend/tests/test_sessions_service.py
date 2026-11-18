@@ -1,0 +1,74 @@
+from decimal import Decimal
+
+import pytest
+
+from app.core.errors import DomainError
+from app.modules.orders import service as orders
+from app.modules.sessions import billing, service
+from tests.fakes.data import (
+    LOMO,
+    QR,
+    RESTAURANT,
+    SESSION,
+    TABLE,
+    demo_db,
+    demo_session,
+)
+
+
+def test_qr_reuses_open_session():
+    db = demo_db()
+    table, session = service.session_for_qr(db, QR)
+    assert (table["number"], session["id"]) == (4, SESSION)
+
+
+def test_qr_opens_session_when_table_is_free():
+    db = demo_db()
+    db.rows("table_sessions").clear()
+    _, session = service.session_for_qr(db, QR)
+    assert session["table_id"] == TABLE and session["closed_at"] is None
+
+
+def test_unknown_qr_is_not_found():
+    with pytest.raises(DomainError):
+        service.session_for_qr(demo_db(), "qr-falso")
+
+
+def test_cannot_open_table_twice():
+    with pytest.raises(DomainError) as exc:
+        service.open_session(demo_db(), RESTAURANT, TABLE, "u-1")
+    assert exc.value.code == "session_already_open"
+
+
+def test_cannot_close_with_active_orders():
+    db = demo_db()
+    draft = orders.add_item(db, RESTAURANT, demo_session(), LOMO, 1, None)
+    orders.confirm(db, RESTAURANT, draft["id"], None)
+    with pytest.raises(DomainError) as exc:
+        service.close_session(db, RESTAURANT, SESSION)
+    assert exc.value.code == "session_has_active_orders"
+
+
+def test_close_cancels_draft_and_resolves_calls():
+    db = demo_db()
+    orders.add_item(db, RESTAURANT, demo_session(), LOMO, 1, None)
+    db.table("waiter_calls").insert({"restaurant_id": RESTAURANT, "table_id": TABLE,
+                                     "session_id": SESSION, "kind": "bill"}).execute()  # fmt: skip
+    closed = service.close_session(db, RESTAURANT, SESSION)
+    assert closed["closed_at"] is not None
+    assert db.rows("orders")[0]["status"] == "cancelled"
+    assert db.rows("waiter_calls")[0]["resolved_at"] is not None
+
+
+def test_bill_breaks_down_igv_and_ignores_drafts():
+    db = demo_db()
+    draft = orders.add_item(db, RESTAURANT, demo_session(), LOMO, 2, None)
+    assert billing.build_bill(db, RESTAURANT, SESSION)["total"] == Decimal(0)
+    orders.confirm(db, RESTAURANT, draft["id"], None)
+    bill = billing.build_bill(db, RESTAURANT, SESSION)
+    assert bill["lines"][0]["quantity"] == 2
+    assert (bill["total"], bill["taxable"], bill["tax"]) == (
+        Decimal("84.00"),
+        Decimal("71.19"),
+        Decimal("12.81"),
+    )

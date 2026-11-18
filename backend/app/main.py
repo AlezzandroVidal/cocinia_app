@@ -1,27 +1,46 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.agent.router import router as agent_router
 from app.core.config import get_settings
-from app.core.errors import http_error_handler
+from app.core.errors import register_error_handlers
+from app.core.logging import configure_logging, request_context
+from app.core.rate_limit import limiter
+from app.modules.calls.router import router as calls_router
 from app.modules.health.router import router as health_router
+from app.modules.menu.router import router as menu_router
+from app.modules.orders.router import router as orders_router
+from app.modules.sessions.router import router as sessions_router
+from app.modules.tables.router import router as tables_router
 
 API_PREFIX = "/api/v1"
+API_ROUTERS = [
+    tables_router,
+    sessions_router,
+    menu_router,
+    orders_router,
+    calls_router,
+    agent_router,
+]
 
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    configure_logging()
     app = FastAPI(title=settings.app_name)
+    app.state.limiter = limiter
+    app.middleware("http")(request_context)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_methods=["*"],
         allow_headers=["*"],
+        expose_headers=["X-Request-ID"],
     )
-    app.add_exception_handler(StarletteHTTPException, http_error_handler)
+    register_error_handlers(app)
     app.include_router(health_router)
-    app.include_router(agent_router, prefix=API_PREFIX)
+    for router in API_ROUTERS:
+        app.include_router(router, prefix=API_PREFIX)
     return app
 
 

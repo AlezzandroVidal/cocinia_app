@@ -1,0 +1,77 @@
+from typing import Annotated, Any
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, Query
+from supabase import Client
+
+from app.core.deps import STAFF, Actor, require_roles
+from app.core.errors import DomainError
+from app.core.pagination import Page, page_params
+from app.db.client import get_db, run_db
+from app.modules.orders import service
+from app.modules.orders.schemas import DraftItemIn, OrderOut, StatusIn
+from app.modules.orders.status import OrderStatus
+from app.modules.sessions.service import require_open_session
+
+router = APIRouter(prefix="/orders", tags=["orders"])
+
+Db = Annotated[Client, Depends(get_db)]
+Staff = Annotated[Actor, Depends(require_roles(*STAFF))]
+Ordering = Annotated[Actor, Depends(require_roles("customer", "waiter", "admin"))]
+
+
+def _session(db: Client, actor: Actor, table_id: UUID | None) -> dict[str, Any]:
+    if actor.is_customer:
+        return {"id": actor.session_id, "table_id": actor.table_id}
+    if table_id is None:
+        raise DomainError("table_required", "Indica la mesa")
+    return require_open_session(db, actor.restaurant_id, str(table_id))
+
+
+@router.get("/draft")
+async def get_draft(actor: Ordering, db: Db, table_id: UUID | None = None) -> OrderOut | None:
+    return await run_db(lambda: service.get_draft(db, _session(db, actor, table_id)))
+
+
+@router.post("/draft/items", status_code=201)
+async def add_item(body: DraftItemIn, actor: Ordering, db: Db) -> OrderOut:
+    def work():
+        session = _session(db, actor, body.table_id)
+        item_id = str(body.menu_item_id)
+        return service.add_item(
+            db, actor.restaurant_id, session, item_id, body.quantity, body.notes
+        )
+
+    return await run_db(work)
+
+
+@router.delete("/draft/items/{line_id}")
+async def remove_item(
+    line_id: UUID, actor: Ordering, db: Db, table_id: UUID | None = None
+) -> OrderOut:
+    return await run_db(
+        lambda: service.remove_item(db, _session(db, actor, table_id), str(line_id))
+    )
+
+
+@router.post("/{order_id}/confirm")
+async def confirm(order_id: UUID, actor: Ordering, db: Db) -> OrderOut:
+    session_id = actor.session_id if actor.is_customer else None
+    return await run_db(lambda: service.confirm(db, actor.restaurant_id, str(order_id), session_id))
+
+
+@router.get("")
+async def list_orders(
+    actor: Staff,
+    db: Db,
+    page: Annotated[Page, Depends(page_params)],
+    status: Annotated[list[OrderStatus], Query()] = [],  # noqa: B006
+) -> list[OrderOut]:
+    statuses = list(status)
+    return await run_db(lambda: service.list_orders(db, actor.restaurant_id, statuses, page))
+
+
+@router.patch("/{order_id}/status")
+async def change_status(order_id: UUID, body: StatusIn, actor: Staff, db: Db) -> OrderOut:
+    rid, role = actor.restaurant_id, actor.role
+    return await run_db(lambda: service.change_status(db, rid, str(order_id), body.status, role))
