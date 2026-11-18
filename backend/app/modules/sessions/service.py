@@ -4,6 +4,7 @@ from typing import Any
 from supabase import Client
 
 from app.core.errors import conflict, not_found
+from app.modules.restaurants.service import ensure_open
 
 Row = dict[str, Any]
 COLUMNS = "id, restaurant_id, table_id, opened_at, closed_at"
@@ -60,7 +61,11 @@ def open_session(db: Client, restaurant_id: str, table_id: str, opened_by: str |
 def session_for_qr(db: Client, qr_token: str) -> tuple[Row, Row]:
     table = _active_table(db, {"qr_token": qr_token})
     session = find_open_session(db, table["restaurant_id"], table["id"])
-    return table, session or _insert_session(db, table, None)
+    if session:
+        return table, session
+    # Solo se bloquea abrir mesas nuevas: quien ya está sentado puede seguir pidiendo
+    ensure_open(db, table["restaurant_id"])
+    return table, _insert_session(db, table, None)
 
 
 def list_open_sessions(db: Client, restaurant_id: str) -> list[Row]:

@@ -140,6 +140,19 @@ def confirm(db: Client, restaurant_id: str, order_id: str, session_id: str | Non
     return build_view(db, updated[0] if updated else _get_order(db, restaurant_id, order_id))
 
 
+def list_session_orders(db: Client, session_id: str) -> list[Row]:
+    orders = (
+        db.table("orders")
+        .select(ORDER_COLUMNS)
+        .eq("session_id", session_id)
+        .neq("status", "draft")
+        .order("created_at")
+        .execute()
+        .data
+    )
+    return build_views(db, orders)
+
+
 def list_orders(db: Client, restaurant_id: str, statuses: list[str], page: Page) -> list[Row]:
     query = db.table("orders").select(ORDER_COLUMNS).eq("restaurant_id", restaurant_id)
     if statuses:

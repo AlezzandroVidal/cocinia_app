@@ -16,9 +16,9 @@ def demo_db() -> FakeSupabase:
     return FakeSupabase(
         restaurants=[
             {"id": RESTAURANT, "name": "Demo", "currency": "PEN", "tax_rate": 0.18,
-             "service_rate": 0},
+             "service_rate": 0, "slug": "demo", "timezone": "America/Lima", "opening_hours": {}},
             {"id": OTHER_RESTAURANT, "name": "Otro", "currency": "PEN", "tax_rate": 0.18,
-             "service_rate": 0},
+             "service_rate": 0, "slug": "otro", "timezone": "America/Lima", "opening_hours": {}},
         ],
         dining_tables=[
             {"id": TABLE, "restaurant_id": RESTAURANT, "number": 4, "seats": 4,

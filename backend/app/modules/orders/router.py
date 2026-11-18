@@ -60,6 +60,14 @@ async def confirm(order_id: UUID, actor: Ordering, db: Db) -> OrderOut:
     return await run_db(lambda: service.confirm(db, actor.restaurant_id, str(order_id), session_id))
 
 
+@router.get("/mine")
+async def my_orders(
+    actor: Annotated[Actor, Depends(require_roles("customer"))], db: Db
+) -> list[OrderOut]:
+    session_id = actor.session_id or ""
+    return await run_db(lambda: service.list_session_orders(db, session_id))
+
+
 @router.get("")
 async def list_orders(
     actor: Staff,
