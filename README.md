@@ -1,1 +1,50 @@
-# cocinia_app
+# Cocinia
+
+Sistema de gestión para restaurantes cuyo diferencial es un **agente de IA** que opera el sistema: toma pedidos desde el QR de la mesa y ayuda al personal y al administrador a gestionar el negocio.
+
+Proyecto del curso Redes Neuronales Artificiales (URP, 2026-2). Trazabilidad con el enunciado en [`docs/01-enunciado-trazabilidad.md`](docs/01-enunciado-trazabilidad.md).
+
+## Stack
+
+| Capa | Tecnología |
+|---|---|
+| Frontend | React 19, Vite 8, TypeScript 6, Tailwind CSS 4, shadcn/ui (Radix), lucide-react, Sonner, Vaul, Motion, TanStack Query, React Router 8 |
+| Backend | FastAPI, Pydantic 2, supabase-py, cliente OpenAI-compatible (Gemini, Groq, OpenRouter) |
+| Datos | Supabase: Postgres, Auth, RLS, Realtime, Storage, pgvector |
+| Tooling | uv, ruff, pytest, ESLint, Prettier, Vitest, GitHub Actions |
+
+## Estructura
+
+```
+cocinia/
+├── .claude/skills/   Skills del agente de código (buenas prácticas del proyecto)
+├── .devcontainer/    Configuración de GitHub Codespaces
+├── backend/          API FastAPI + agente de IA
+├── frontend/         App React (cliente, mozo, cocina, admin)
+├── supabase/         Migraciones SQL, RLS y seed
+├── docs/             Arquitectura, diseño, fases y ADRs
+└── CLAUDE.md         Reglas del proyecto para Claude Code
+```
+
+## Arranque en Codespaces
+
+1. Sube este repo a GitHub y abre un Codespace. `scripts/setup.sh` instala todo solo.
+2. Crea un proyecto en [supabase.com](https://supabase.com) y copia las claves.
+3. Copia `backend/.env.example` a `backend/.env` y `frontend/.env.example` a `frontend/.env`, y complétalos.
+4. Aplica el esquema: `make db-push`.
+5. Corre `make api` y `make web` en dos terminales.
+
+| Comando | Qué hace |
+|---|---|
+| `make setup` | Instala dependencias de backend y frontend |
+| `make api` | API en `http://localhost:8000` (docs en `/docs`) |
+| `make web` | Frontend en `http://localhost:5173` |
+| `make test` | Pruebas de backend y frontend |
+| `make lint` | ruff + ESLint + tipos |
+| `make db-push` | Aplica migraciones a Supabase |
+
+## Cómo trabajar
+
+Sigue las fases en orden: [`docs/phases/README.md`](docs/phases/README.md). Cada fase tiene objetivo, tareas, criterios de aceptación y archivos que toca.
+
+Con Claude Code: abre el repo, deja que lea `CLAUDE.md` y pídele "ejecuta la Fase N". Las skills de `.claude/skills/` se cargan solas.
