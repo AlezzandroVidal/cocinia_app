@@ -24,7 +24,7 @@ const NAV = [
 
 export function Sidebar() {
   return (
-    <aside className="flex w-56 shrink-0 flex-col gap-1 border-r bg-card p-4">
+    <aside className="hidden w-56 shrink-0 flex-col gap-1 border-r bg-card p-4 lg:flex">
       <div className="mb-6 px-3 text-xl font-extrabold text-ink">Cocinia</div>
       <nav className="flex flex-1 flex-col gap-1">
         {NAV.map(({ to, label, icon: Icon, end }) => (

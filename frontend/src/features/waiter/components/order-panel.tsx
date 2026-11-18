@@ -17,7 +17,7 @@ export function OrderPanel({ tableNumber, lines, onRemove, onSend }: OrderPanelP
   const { subtotal, total } = computeTotals(lines);
 
   return (
-    <Card className="flex h-fit w-80 shrink-0 flex-col gap-5 p-5">
+    <Card className="flex h-fit w-full shrink-0 flex-col gap-5 p-5 lg:w-80">
       <div className="flex items-center justify-between">
         <div>
           <div className="font-bold text-ink">Pedido en curso</div>
