@@ -12,9 +12,14 @@
 - [x] CI de GitHub Actions
 - [ ] Subir a GitHub y abrir el Codespace
 - [ ] Crear proyecto en Supabase y completar los `.env`
-- [ ] Ejecutar `scripts/install-skills.sh` (skill de Emil Kowalski)
-- [ ] Ejecutar `npx shadcn@latest add dialog tabs select dropdown-menu sheet skeleton` según se necesiten
+- [x] Ejecutar `scripts/install-skills.sh` (skill `emil-design-eng` de `emilkowalski/skills`)
+- [x] Ejecutar `npx shadcn@latest add dialog tabs select dropdown-menu sheet skeleton table form` (ajustados a los tokens)
 - [ ] Proteger la rama `main` y activar CI obligatorio
+
+## Notas
+
+- El POS es responsive. La navegación móvil del personal (Sheet) queda para la Fase 3.
+- Dependencias al día salvo TypeScript 7 (ADR 0001) y `websockets` 16+ (bloqueado por `realtime` de Supabase).
 
 ## Criterios de aceptación
 
