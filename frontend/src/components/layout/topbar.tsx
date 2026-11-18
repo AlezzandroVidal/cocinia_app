@@ -1,5 +1,5 @@
 import { MobileNav } from "@/components/layout/mobile-nav";
-import { SoundToggle } from "@/components/layout/sound-toggle";
+import { NotificationBell } from "@/components/layout/notification-bell";
 import type { StaffProfile } from "@/lib/auth/api";
 import { ROLE_LABEL } from "@/lib/auth/roles";
 
@@ -10,7 +10,7 @@ export function Topbar({ profile }: { profile: StaffProfile }) {
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm text-muted-foreground">{profile.restaurantName}</div>
       </div>
-      <SoundToggle />
+      <NotificationBell />
       <div className="flex items-center gap-3">
         <div className="grid size-10 place-items-center rounded-full bg-primary-100 font-bold text-primary-700">
           {profile.fullName.charAt(0).toUpperCase()}

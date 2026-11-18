@@ -46,6 +46,7 @@ export function LoginPage() {
       const next = await queryClient.fetchQuery({
         queryKey: queryKeys.profile,
         queryFn: fetchProfile,
+        staleTime: 0,
       });
       if (!next) throw new Error("Tu usuario no tiene un perfil activo");
       navigate(ROLE_HOME[next.role], { replace: true });
