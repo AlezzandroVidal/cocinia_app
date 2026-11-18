@@ -1,29 +1,23 @@
-import { Bell, Search, Sparkles } from "lucide-react";
+import { MobileNav } from "@/components/layout/mobile-nav";
+import { SoundToggle } from "@/components/layout/sound-toggle";
+import type { StaffProfile } from "@/lib/auth/api";
+import { ROLE_LABEL } from "@/lib/auth/roles";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-
-export function Topbar() {
+export function Topbar({ profile }: { profile: StaffProfile }) {
   return (
-    <header className="flex items-center gap-2 sm:gap-4">
-      <div className="relative max-w-md flex-1">
-        <Search className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input className="pl-10" placeholder="Buscar plato, ingrediente…" />
+    <header className="flex items-center gap-3">
+      <MobileNav role={profile.role} />
+      <div className="min-w-0 flex-1">
+        <div className="truncate text-sm text-muted-foreground">{profile.restaurantName}</div>
       </div>
-      <Button variant="soft">
-        <Sparkles />
-        Asistente
-      </Button>
-      <Button variant="outline" size="icon" aria-label="Notificaciones">
-        <Bell />
-      </Button>
+      <SoundToggle />
       <div className="flex items-center gap-3">
         <div className="grid size-10 place-items-center rounded-full bg-primary-100 font-bold text-primary-700">
-          A
+          {profile.fullName.charAt(0).toUpperCase()}
         </div>
         <div className="hidden text-sm leading-tight sm:block">
-          <div className="text-muted-foreground">Hola,</div>
-          <div className="font-bold text-ink">Administrador</div>
+          <div className="font-bold text-ink">{profile.fullName}</div>
+          <div className="text-muted-foreground">{ROLE_LABEL[profile.role]}</div>
         </div>
       </div>
     </header>
