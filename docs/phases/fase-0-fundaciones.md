@@ -11,7 +11,7 @@
 - [x] Frontend: Vite, React, Tailwind 4 con tokens del diseño, layout con barra lateral, pantalla de pedido de ejemplo
 - [x] CI de GitHub Actions
 - [ ] Subir a GitHub y abrir el Codespace
-- [ ] Crear proyecto en Supabase y completar los `.env`
+- [x] Crear proyecto en Supabase y completar los `.env` (`backend/`, `frontend/` y `supabase/`)
 - [x] Ejecutar `scripts/install-skills.sh` (skill `emil-design-eng` de `emilkowalski/skills`)
 - [x] Ejecutar `npx shadcn@latest add dialog tabs select dropdown-menu sheet skeleton table form` (ajustados a los tokens)
 - [ ] Proteger la rama `main` y activar CI obligatorio

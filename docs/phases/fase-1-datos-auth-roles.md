@@ -4,8 +4,8 @@
 
 ## Tareas
 
-- [ ] Revisar `supabase/migrations/20261118000000_init.sql` y aplicarla (`make db-push`)
-- [ ] Cargar `supabase/seed.sql` (restaurante de demo, categorías, platos, mesas)
+- [x] Revisar `supabase/migrations/20261118000000_init.sql` y aplicarla (`make db-push`)
+- [x] Cargar `supabase/seed.sql` con `make db-seed` (restaurante de demo, categorías, platos, mesas)
 - [ ] Crear usuario admin en Supabase Auth e insertar su fila en `profiles`:
 
 ```sql
@@ -18,6 +18,11 @@ values ('<uuid del usuario>', (select id from restaurants where slug = 'demo'), 
 - [ ] Crear bucket `menu-images` en Storage (lectura pública, escritura admin)
 - [ ] Generar tipos de TypeScript: `npx supabase gen types typescript --linked > frontend/src/lib/database.types.ts`
 - [ ] Documentar el vocabulario de alérgenos en la carta de demo
+
+## Notas
+
+- Supabase ya no concede acceso a la Data API sobre `public` por defecto. `20261118210000_data_api_grants.sql` concede privilegios a `service_role` y `authenticated`; `anon` queda sin acceso. Las tablas nuevas los heredan por `alter default privileges`.
+- `make db-push` usa `SUPABASE_DB_URL` de `supabase/.env` (pooler en modo sesión, contraseña codificada en URL).
 
 ## Criterios de aceptación
 
