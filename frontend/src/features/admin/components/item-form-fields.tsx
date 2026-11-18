@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { AllergenPicker } from "@/features/admin/components/allergen-picker";
+import { AllergenPicker } from "@/components/menu/allergen-picker";
 import { ImageField } from "@/features/admin/components/image-field";
 import { NO_CATEGORY, type ItemValues } from "@/features/admin/lib/item-form";
 import type { Category } from "@/lib/resources/menu";

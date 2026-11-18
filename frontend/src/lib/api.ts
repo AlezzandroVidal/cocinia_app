@@ -1,5 +1,4 @@
 import type { components } from "@/lib/api.types";
-import { getSupabase } from "@/lib/supabase";
 
 export type Schemas = components["schemas"];
 
@@ -8,6 +7,7 @@ const API_URL = import.meta.env.VITE_API_URL ?? "";
 interface ApiOptions extends Omit<RequestInit, "body"> {
   body?: unknown;
   tableSession?: string;
+  anonymous?: boolean;
 }
 
 export class ApiError extends Error {
@@ -21,13 +21,15 @@ export class ApiError extends Error {
 }
 
 async function staffToken() {
+  // Carga diferida: el comensal (X-Table-Session) no descarga supabase-js
+  const { getSupabase } = await import("@/lib/supabase");
   const { data } = await getSupabase().auth.getSession();
   return data.session?.access_token;
 }
 
 export async function api<T>(path: string, options: ApiOptions = {}): Promise<T> {
-  const { body, tableSession, headers, ...init } = options;
-  const token = tableSession ? undefined : await staffToken();
+  const { body, tableSession, anonymous, headers, ...init } = options;
+  const token = tableSession || anonymous ? undefined : await staffToken();
   const response = await fetch(`${API_URL}/api/v1${path}`, {
     ...init,
     headers: {

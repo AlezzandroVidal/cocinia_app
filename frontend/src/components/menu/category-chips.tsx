@@ -1,4 +1,4 @@
-import { ALL_ICON, categoryIcon } from "@/features/waiter/lib/category-icon";
+import { ALL_ICON, categoryIcon } from "@/lib/category-icon";
 import type { Category } from "@/lib/resources/menu";
 import { cn } from "@/lib/utils";
 
