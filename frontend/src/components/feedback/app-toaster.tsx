@@ -1,0 +1,33 @@
+import { CircleAlert, CircleCheck, Info, LoaderCircle, TriangleAlert } from "lucide-react";
+import { Toaster } from "sonner";
+
+export function AppToaster() {
+  return (
+    <Toaster
+      position="top-right"
+      offset={16}
+      mobileOffset={12}
+      gap={10}
+      icons={{
+        success: <CircleCheck className="size-5 text-success" />,
+        error: <CircleAlert className="size-5 text-danger" />,
+        warning: <TriangleAlert className="size-5 text-primary-600" />,
+        info: <Info className="size-5 text-flame" />,
+        loading: <LoaderCircle className="size-5 animate-spin text-muted-foreground" />,
+      }}
+      toastOptions={{
+        unstyled: true,
+        classNames: {
+          toast:
+            "flex w-full items-start gap-3 rounded-lg border bg-card p-4 font-sans text-sm text-ink shadow-card sm:w-[22rem]",
+          title: "font-bold",
+          description: "text-muted-foreground",
+          actionButton:
+            "ml-auto rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground",
+          cancelButton: "rounded-full bg-muted px-3 py-1.5 text-xs font-semibold",
+          closeButton: "border bg-card",
+        },
+      }}
+    />
+  );
+}

@@ -1,5 +1,4 @@
 import type { StaffRole } from "@/lib/auth/roles";
-import { getSupabase } from "@/lib/supabase";
 
 export interface StaffProfile {
   id: string;
@@ -10,17 +9,19 @@ export interface StaffProfile {
   restaurantSlug: string;
 }
 
+const supabaseClient = () => import("@/lib/supabase").then((m) => m.getSupabase());
+
 export async function signIn(email: string, password: string) {
-  const { error } = await getSupabase().auth.signInWithPassword({ email, password });
+  const { error } = await (await supabaseClient()).auth.signInWithPassword({ email, password });
   if (error) throw new Error("Correo o contraseña incorrectos");
 }
 
 export async function signOut() {
-  await getSupabase().auth.signOut();
+  await (await supabaseClient()).auth.signOut();
 }
 
 export async function fetchProfile(): Promise<StaffProfile | null> {
-  const supabase = getSupabase();
+  const supabase = await supabaseClient();
   const { data: auth } = await supabase.auth.getSession();
   if (!auth.session) return null;
   const { data, error } = await supabase

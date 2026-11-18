@@ -4,7 +4,6 @@ import { CardGridSkeleton } from "@/components/feedback/card-grid-skeleton";
 import { ErrorState } from "@/components/feedback/error-state";
 import { PageHeader } from "@/components/feedback/page-header";
 import { TicketCard } from "@/features/kitchen/components/ticket-card";
-import { useKitchenRealtime } from "@/features/kitchen/hooks/use-kitchen-realtime";
 import { useNow } from "@/features/kitchen/hooks/use-now";
 import { useChangeOrderStatus, useOrders, type OrderStatus } from "@/lib/resources/orders";
 
@@ -16,7 +15,6 @@ const COLUMNS: { status: OrderStatus; title: string }[] = [
 const STATUSES = COLUMNS.map((c) => c.status);
 
 export function KitchenPage() {
-  useKitchenRealtime();
   const now = useNow();
   const orders = useOrders(STATUSES);
   const change = useChangeOrderStatus();

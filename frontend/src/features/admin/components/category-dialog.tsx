@@ -1,14 +1,7 @@
 import { useState, type ReactNode } from "react";
 
+import { SidePanel } from "@/components/feedback/side-panel";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useSaveCategory } from "@/features/admin/api";
@@ -29,38 +22,42 @@ export function CategoryDialog({ category, trigger }: { category?: Category; tri
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle>{category ? "Editar categoría" : "Nueva categoría"}</DialogTitle>
-        </DialogHeader>
-        <form onSubmit={submit} className="flex flex-col gap-4">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="category-name">Nombre</Label>
-            <Input
-              id="category-name"
-              value={name}
-              maxLength={60}
-              onChange={(e) => setName(e.target.value)}
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="category-order">Orden en la carta</Label>
-            <Input
-              id="category-order"
-              type="number"
-              value={order}
-              onChange={(e) => setOrder(Number(e.target.value))}
-            />
-          </div>
-          <DialogFooter>
-            <Button type="submit" size="lg" disabled={!name.trim() || save.isPending}>
-              Guardar
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <SidePanel
+      open={open}
+      onOpenChange={setOpen}
+      trigger={trigger}
+      title={category ? "Editar categoría" : "Nueva categoría"}
+      footer={
+        <Button
+          type="submit"
+          form="category-form"
+          size="lg"
+          disabled={!name.trim() || save.isPending}
+        >
+          Guardar
+        </Button>
+      }
+    >
+      <form id="category-form" onSubmit={submit} className="flex flex-col gap-4">
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="category-name">Nombre</Label>
+          <Input
+            id="category-name"
+            value={name}
+            maxLength={60}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </div>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="category-order">Orden en la carta</Label>
+          <Input
+            id="category-order"
+            type="number"
+            value={order}
+            onChange={(e) => setOrder(Number(e.target.value))}
+          />
+        </div>
+      </form>
+    </SidePanel>
   );
 }

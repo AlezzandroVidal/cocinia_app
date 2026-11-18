@@ -47,6 +47,13 @@ Las pantallas en vivo (salón, pedidos, cocina) se actualizan con Supabase Realt
 - **Cliente (móvil):** una columna; carta con chips de categorías, tarjetas de plato y botón flotante del agente; pedido en un drawer inferior (Vaul).
 - **Cocina (KDS):** columnas por estado (Pendiente, Preparando, Listo) con tarjetas grandes y temporizador.
 
+## Paneles, alertas y notificaciones
+
+- **Paneles laterales** (`SidePanel`, sobre `Sheet`): formularios, cuenta y QR se abren desde la derecha; en móvil ocupan todo el ancho. Las confirmaciones destructivas siguen en un diálogo centrado (`ConfirmDialog`).
+- **Hojas inferiores** (`BottomSheet`, sobre Vaul): en la vista del comensal (plato, carrito, alergias, cuenta).
+- **Alertas** (`AppToaster`, Sonner sin estilos por defecto): tarjeta blanca con icono de color según el tipo (`success`, `danger`, `flame`).
+- **Notificaciones del personal**: la campana de la cabecera guarda los llamados y pedidos del turno con contador de no leídos; cada evento suena y muestra una alerta según el rol.
+
 ## Componentes y librerías
 
 | Necesidad | Librería |

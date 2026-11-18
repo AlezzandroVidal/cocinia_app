@@ -13,7 +13,7 @@ import {
   useRemoveDraftLine,
   useSendToKitchen,
 } from "@/features/waiter/api";
-import { ALL, CategoryChips } from "@/features/waiter/components/category-chips";
+import { ALL, CategoryChips } from "@/components/menu/category-chips";
 import { OrderPanel } from "@/features/waiter/components/order-panel";
 import { ProductCard } from "@/features/waiter/components/product-card";
 import { useCategories, useMenuItems } from "@/lib/resources/menu";
