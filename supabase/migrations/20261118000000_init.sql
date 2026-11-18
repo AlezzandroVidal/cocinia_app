@@ -142,7 +142,7 @@ create index on public.messages (conversation_id);
 -- Utilidades -------------------------------------------------------------
 
 create function public.touch_updated_at() returns trigger
-language plpgsql as $$
+language plpgsql set search_path = '' as $$
 begin
   new.updated_at = now();
   return new;
