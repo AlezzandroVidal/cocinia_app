@@ -1,0 +1,26 @@
+# Fase 9 — Plus opcional
+
+**Objetivo:** extras de alto impacto si el camino crítico ya está completo.
+
+## Opción A — Canvas de mesas desde foto
+
+- [ ] Vista de plano con react-konva usando `pos_x`, `pos_y`, `width`, `height` de `dining_tables`
+- [ ] Arrastrar y redimensionar mesas; guardar posiciones
+- [ ] Tool de visión: foto del local → rectángulos propuestos en JSON normalizado
+- [ ] El administrador corrige las propuestas antes de guardar
+- [ ] Opcional: detector de objetos propio (YOLO ajustado) para mesas y sillas, comparado contra el LLM
+
+## Opción B — Canal de mensajería
+
+- [ ] Adaptador Telegram (bot gratuito) que llama a `/agent/chat`
+- [ ] Adaptador WhatsApp Cloud API con número de prueba y webhook público
+- [ ] Mapeo de conversación a mesa o a reserva
+
+## Opción C — Voz
+
+- [ ] Entrada y salida de voz en el chat del cliente
+
+## Criterios de aceptación
+
+- La opción elegida se demuestra en vivo y no rompe lo anterior.
+- Documentada en el informe como mejoramiento al proyecto base.
