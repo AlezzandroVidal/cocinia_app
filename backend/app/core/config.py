@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Annotated
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
@@ -13,6 +13,12 @@ class Settings(BaseSettings):
 
     supabase_url: str = ""
     supabase_service_key: str = ""
+
+    table_session_secret: str = Field(min_length=32)
+    table_session_hours: int = 4
+
+    rate_limit_public: str = "60/minute"
+    rate_limit_chat: str = "20/minute"
 
     gemini_api_key: str = ""
     groq_api_key: str = ""
