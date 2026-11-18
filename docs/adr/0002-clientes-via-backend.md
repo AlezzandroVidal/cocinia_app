@@ -17,3 +17,7 @@ El comensal no tiene cuenta. Darle acceso directo a Supabase exigiría política
 - Una sola superficie de ataque para el cliente, fácil de probar.
 - La service key vive únicamente en el backend.
 - El token de mesa se puede regenerar si se filtra.
+
+## Actualización (Fase 2)
+
+El cliente ya no envía el `qr_token` en cada petición: lo canjea por un token de sesión de mesa firmado (`X-Table-Session`), ligado a `table_sessions`. Cerrar la mesa invalida el token.

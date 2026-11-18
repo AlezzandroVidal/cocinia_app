@@ -25,9 +25,11 @@
 
 ## Cliente por QR
 
-- El token UUID identifica mesa y restaurante; el cliente no tiene cuenta.
-- El backend usa la service key y limita toda operación a esa mesa.
+- El QR lleva un UUID (`qr_token`) que solo se usa una vez por visita: `POST /public/session` lo canjea por un token firmado (HS256, 4 h, `TABLE_SESSION_SECRET`) con restaurante, mesa y sesión.
+- Las demás peticiones usan `X-Table-Session`. El backend verifica firma, vencimiento y que la sesión siga abierta: al cerrar la mesa el token deja de servir y los comensales siguientes no ven pedidos ni chat anteriores.
+- El backend usa la service key y limita toda operación a esa sesión.
 - Si un QR se filtra, el admin regenera el token y el anterior deja de funcionar.
+- `/public/*` y `/agent/chat` tienen límite de peticiones por sesión (o IP).
 
 ## Agente
 

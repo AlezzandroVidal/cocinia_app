@@ -44,7 +44,7 @@ Las cuotas gratuitas cambian seguido: verifica los límites vigentes antes de la
 | `sales_report` | admin | Consultas predefinidas (nunca SQL libre del modelo) |
 | `manage_staff` | admin | Invita o desactiva personal |
 
-Implementadas como patrón en la Fase 0 del código: `call_waiter` (customer), `set_item_availability` (worker), `create_tables` (admin). El resto se construye en las Fases 5–7.
+Implementadas: `call_waiter` (customer), `set_item_availability` (worker) y `create_tables` (admin). Desde la Fase 2 delegan en los servicios de `app/modules/` (mismas reglas que la API) y un `DomainError` vuelve al modelo como `{"error": "codigo"}`. El resto se construye en las Fases 5–7.
 
 ## RAG
 

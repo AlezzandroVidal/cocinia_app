@@ -7,36 +7,62 @@ Base: `/api/v1` (excepto `/health`, en la raíz). Documentación interactiva en 
 | Tipo | Cabecera | Roles resultantes |
 |---|---|---|
 | Personal | `Authorization: Bearer <jwt de Supabase>` | `admin`, `waiter`, `kitchen` |
-| Cliente (QR) | `X-Table-Token: <qr_token>` | `customer` |
+| Cliente (QR) | `X-Table-Session: <token de sesión>` | `customer` |
+
+El cliente canjea el `qr_token` de la mesa en `POST /public/session` y recibe un token firmado (4 h) ligado a la **sesión de mesa**. Si el mozo cierra la mesa, el token deja de servir aunque no haya vencido. El QR no viaja en las demás peticiones.
+
+`staff` = `admin`, `waiter`, `kitchen`. `front` = `admin`, `waiter`.
 
 ## Endpoints
 
-| Método | Ruta | Roles | Fase |
+| Método | Ruta | Roles | Notas |
 |---|---|---|---|
-| GET | `/health` | público | 0 |
-| POST | `/agent/chat` | todos | 0 (esqueleto), 5 |
-| GET | `/public/menu` | customer | 4 |
-| GET/POST | `/tables` | admin | 2 |
-| PATCH/DELETE | `/tables/{id}` | admin | 2 |
-| POST | `/tables/{id}/regenerate-qr` | admin | 2 |
-| GET/POST | `/menu/items` | admin (GET: staff) | 2 |
-| PATCH/DELETE | `/menu/items/{id}` | admin | 2 |
-| PATCH | `/menu/items/{id}/availability` | staff | 2 |
-| GET/POST | `/menu/categories` | admin | 2 |
-| GET | `/orders` | staff | 2 |
-| POST | `/orders` | customer, waiter | 2 |
-| PATCH | `/orders/{id}/status` | staff | 2 |
-| GET | `/calls` | staff | 2 |
-| POST | `/calls` | customer | 2 |
-| PATCH | `/calls/{id}/resolve` | staff | 2 |
-| GET/POST | `/reservations` | staff, customer (POST) | 7 |
-| GET | `/reports/sales` | admin | 7 |
-| GET/POST/DELETE | `/staff` | admin | 6 |
-| POST | `/menu/import-image` | admin | 6 |
+| GET | `/health` | público | Raíz, sin `/api/v1` |
+| POST | `/public/session` | público (con límite) | `{qr_token}` → `{token, expires_at, table_number, restaurant_name}`; abre la sesión si la mesa está libre |
+| GET | `/public/menu` | customer | Carta agrupada por categoría |
+| GET | `/public/bill` | customer | Cuenta de su sesión |
+| GET / POST | `/tables` | staff / admin | POST `{count, seats}` numera tras la última mesa |
+| PATCH / DELETE | `/tables/{id}` | admin | DELETE desactiva (conserva historial); `409 table_in_use` si está ocupada |
+| POST | `/tables/{id}/regenerate-qr` | admin | Invalida el QR anterior |
+| POST | `/tables/{id}/sessions` | front | Abre la mesa; `409 session_already_open` |
+| GET | `/sessions` | staff | Sesiones abiertas |
+| POST | `/sessions/{id}/close` | front | `409 session_has_active_orders`; cancela el borrador y resuelve llamados |
+| GET | `/sessions/{id}/bill` | staff | Cuenta con IGV desglosado |
+| GET / POST | `/menu/categories` | staff / admin | |
+| PATCH / DELETE | `/menu/categories/{id}` | admin | |
+| GET / POST | `/menu/items` | staff / admin | `allergens` solo del vocabulario cerrado |
+| PATCH / DELETE | `/menu/items/{id}` | admin | DELETE con pedidos → `409 in_use` |
+| PATCH | `/menu/items/{id}/availability` | staff | `{available}` |
+| GET | `/orders/draft` | customer, front | Personal: `?table_id=` |
+| POST | `/orders/draft/items` | customer, front | `{menu_item_id, quantity, notes, table_id?}`; mismo plato y nota suma cantidad; `409 item_unavailable` |
+| DELETE | `/orders/draft/items/{line_id}` | customer, front | Personal: `?table_id=` |
+| POST | `/orders/{id}/confirm` | customer, front | `draft → pending`, idempotente; `409 empty_order` |
+| GET | `/orders` | staff | `?status=pending&status=preparing`, `limit`, `offset` |
+| PATCH | `/orders/{id}/status` | staff | Según rol (ver abajo); `409 invalid_transition` |
+| POST | `/calls` | customer | `{kind: waiter | bill}`; no duplica uno pendiente |
+| GET | `/calls` | staff | Pendientes, con número de mesa |
+| PATCH | `/calls/{id}/resolve` | front | |
+| POST | `/agent/chat` | todos | Ver contrato abajo (Fase 5) |
+| GET / POST | `/reservations` | staff, customer (POST) | Fase 7 |
+| GET | `/reports/sales` | admin | Fase 7 |
+| GET / POST / DELETE | `/staff` | admin | Fase 6 |
+| POST | `/menu/import-image` | admin | Fase 6 |
+
+### Estados del pedido
+
+| De → a | Roles |
+|---|---|
+| `pending → preparing`, `preparing → ready` | kitchen, admin |
+| `ready → served` | waiter, admin |
+| `draft/pending → cancelled` | waiter, admin |
+
+### Dinero
+
+Los importes se devuelven como número con 2 decimales. Los precios de carta **incluyen IGV**: la cuenta devuelve `subtotal`, `service`, `total`, `taxable` (op. gravada) y `tax` (IGV), con redondeo a céntimos.
 
 ## Contrato de `/agent/chat`
 
-> Planeado para la Fase 5: `conversation_id` en lugar de `history`, respuesta por SSE y cliente autenticado con `X-Table-Session` (canje del QR en la Fase 2). El contrato de abajo es el del esqueleto actual.
+> Planeado para la Fase 5: `conversation_id` en lugar de `history` y respuesta por SSE. El cliente ya se autentica con `X-Table-Session`. El contrato de abajo es el del esqueleto actual.
 
 
 Solicitud:
@@ -54,4 +80,14 @@ Respuesta:
 
 ## Errores
 
-Formato único: `{ "detail": "mensaje", "code": "snake_case" }`. Códigos usados: `unauthorized`, `forbidden`, `not_found`, `invalid_arguments`, `llm_unavailable`.
+Formato único: `{ "detail": "mensaje", "code": "snake_case" }`. Cada respuesta incluye `X-Request-ID` (se respeta el que envíe el cliente).
+
+| Código | HTTP | Cuándo |
+|---|---|---|
+| `unauthorized` | 401 | Sin credenciales, token vencido o mesa cerrada |
+| `forbidden` | 403 | Rol sin permiso |
+| `not_found` | 404 | No existe o es de otro restaurante |
+| `invalid_arguments` | 422 | Cuerpo o parámetros inválidos |
+| `rate_limited` | 429 | Demasiadas solicitudes (`/public/*` 60/min, `/agent/chat` 20/min) |
+| `llm_unavailable` | 503 | Ningún proveedor de LLM respondió |
+| Conflictos 409 | 409 | `session_already_open`, `no_open_session`, `session_has_active_orders`, `table_in_use`, `item_unavailable`, `empty_order`, `invalid_transition`, `stale_status`, `duplicate_name`, `in_use` |
