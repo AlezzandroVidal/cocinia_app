@@ -10,6 +10,8 @@ import {
 } from "lucide-react";
 import { NavLink } from "react-router";
 
+import logo from "@/assets/brand/cocinia-logo-dark.png";
+
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -25,7 +27,7 @@ const NAV = [
 export function Sidebar() {
   return (
     <aside className="hidden w-56 shrink-0 flex-col gap-1 border-r bg-card p-4 lg:flex">
-      <div className="mb-6 px-3 text-xl font-extrabold text-ink">Cocinia</div>
+      <img src={logo} alt="Cocinia" className="mb-6 h-7 w-auto self-start px-3" />
       <nav className="flex flex-1 flex-col gap-1">
         {NAV.map(({ to, label, icon: Icon, end }) => (
           <NavLink

@@ -30,7 +30,7 @@ Sistema de restaurantes con agente de IA. Monorepo: `backend/` (FastAPI), `front
 - Tailwind CSS 4 con los tokens de `src/styles/index.css`. Nunca valores de color o radio sueltos.
 - Componentes siempre de librerías: shadcn/ui (Radix) para base, lucide-react para iconos, Sonner para toasts, Vaul para drawers, Motion para animación. No construyas componentes nativos propios si existe uno en estas librerías.
 - Datos del servidor con TanStack Query. Estado local mínimo.
-- Diseño y movimiento: skill `ui-polish` y `docs/05-diseno-ui.md`. Referencia visual: `docs/design/referencia-pos.png`.
+- Diseño y movimiento: skill `ui-polish` y `docs/05-diseno-ui.md`. Referencia visual: maquetación de `docs/design/referencia-pos.png` y colores del logo (`frontend/src/assets/brand/`).
 
 ## Base de datos
 
