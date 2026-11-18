@@ -17,7 +17,13 @@
 make db-push
 make db-seed
 ```
-5. Crea el primer usuario administrador en Authentication y su fila en `profiles` (guía en Fase 1).
+5. Crea el primer administrador:
+
+```bash
+make create-staff ARGS='--email admin@tu-dominio --password <clave> --role admin --name "Admin"'
+```
+
+6. Opcional: `make db-test` (pruebas de RLS, necesita Docker) y `make db-types` (tipos TypeScript).
 
 ## Variables de entorno
 

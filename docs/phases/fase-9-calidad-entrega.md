@@ -10,6 +10,7 @@
 - [ ] Prueba de carga ligera de `/agent/chat` y de la carta pública (varias mesas a la vez)
 - [ ] Evaluación final del agente: 5 casos + negativos, por proveedor, con `eval_agent.py` (Fase 5), registrada en `docs/evaluacion/`
 - [ ] Revisión de seguridad con `07-seguridad-roles.md` (RLS, secretos, límites)
+- [ ] Cambiar las contraseñas de los usuarios de demo y rotar las claves de Supabase y LLM antes de cualquier despliegue público
 - [ ] Despliegue de respaldo estable a partir del preview de la Fase 4 (frontend en Vercel o Netlify, backend en Render o Railway)
 - [ ] Datos de demo y QR de la mesa de demo
 - [ ] Informe: arquitectura, negocio, tools, RAG, código, pruebas (desde `docs/`, con redacción propia)
