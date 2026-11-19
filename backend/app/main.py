@@ -8,6 +8,7 @@ from app.core.logging import configure_logging, request_context
 from app.core.rate_limit import limiter
 from app.modules.calls.router import router as calls_router
 from app.modules.health.router import router as health_router
+from app.modules.insights.router import router as insights_router
 from app.modules.knowledge.router import router as knowledge_router
 from app.modules.menu.import_router import router as menu_import_router
 from app.modules.menu.router import router as menu_router
@@ -32,6 +33,7 @@ API_ROUTERS = [
     knowledge_router,
     reservations_router,
     reports_router,
+    insights_router,
     agent_router,
 ]
 

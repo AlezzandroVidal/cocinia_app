@@ -2,7 +2,7 @@
 begin;
 set local search_path = public, extensions;
 
-select plan(12);
+select plan(14);
 
 -- Datos: dos restaurantes con una mesa, un plato y un pedido cada uno
 insert into restaurants (id, slug, name) values
@@ -17,6 +17,10 @@ insert into menu_items (id, restaurant_id, name, price) values
 insert into orders (restaurant_id, table_id, status) values
   ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000a1', 'pending'),
   ('00000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-0000000000b1', 'pending');
+
+insert into unanswered_questions (restaurant_id, question) values
+  ('00000000-0000-0000-0000-00000000000a', '¿Aceptan mascotas?'),
+  ('00000000-0000-0000-0000-00000000000b', '¿Hay estacionamiento?');
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a9', 'admin-a@test.local'),
@@ -59,6 +63,8 @@ select is_empty(
   'mozo A no puede tocar pedidos de B'
 );
 
+select is((select count(*) from unanswered_questions)::int, 0, 'mozo A no ve preguntas sin respuesta');
+
 -- Cocina del restaurante A
 set local request.jwt.claims = '{"sub": "00000000-0000-0000-0000-0000000000a7", "role": "authenticated"}';
 select throws_ok(
@@ -81,6 +87,8 @@ select throws_ok(
   $$insert into menu_items (restaurant_id, name, price) values ('00000000-0000-0000-0000-00000000000b', 'Intruso', 1)$$,
   '42501', null, 'admin A no puede crear platos en B'
 );
+
+select is((select count(*) from unanswered_questions)::int, 1, 'admin A solo ve las preguntas de A');
 
 -- Anónimo: sin privilegios en la Data API
 reset role;

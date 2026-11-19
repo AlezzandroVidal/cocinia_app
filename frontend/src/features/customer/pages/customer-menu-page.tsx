@@ -87,14 +87,14 @@ function CustomerMenu({ slug, session }: { slug: string; session: StoredTableSes
         onAddDish={(dish) =>
           actions.add.mutate({ menu_item_id: dish.id, quantity: 1, notes: null })
         }
-        onConfirm={(orderId) => actions.send.mutateAsync(orderId)}
+        onConfirm={(orderId) => actions.send.mutateAsync({ orderId, source: "agent" })}
         onOrderChange={() => queryClient.invalidateQueries({ queryKey: customerKeys.draft })}
       />
       <CartSheet
         draft={draft.data}
         sending={actions.send.isPending}
         onRemove={(lineId) => actions.remove.mutate(lineId)}
-        onSend={(orderId) => actions.send.mutate(orderId)}
+        onSend={(orderId) => actions.send.mutate({ orderId, source: "menu" })}
       />
     </main>
   );

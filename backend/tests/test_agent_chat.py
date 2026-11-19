@@ -75,4 +75,22 @@ def test_tool_arguments_are_audited_but_not_streamed():
     tool_event = next(data for kind, data in stream if kind == "tool")
     assert "args" not in tool_event
     audit = json.loads(next(m for m in db.rows("messages") if m["role"] == "tool")["content"])
-    assert audit == {"args": '{"query": "chicha"}', "ok": True}
+    assert (audit["args"], audit["ok"]) == ('{"query": "chicha"}', True)
+    assert "Chicha morada" in audit["result"] and "result" not in tool_event
+
+
+def test_unavailable_reply_is_logged_as_error_and_left_out_of_history():
+    db = demo_db()
+    first = events(chat(db, ScriptedLLM(), {"message": "hola"}))
+    assert db.rows("messages")[-1]["error"] == "llm_unavailable"
+    llm = ScriptedLLM(text_step("Hola."))
+    chat(db, llm, {"message": "¿sigues?", "conversation_id": first[0][1]["conversation_id"]})
+    assert [m["role"] for m in llm.calls[0][1:]] == ["user", "user"]
+
+
+def test_done_carries_the_message_id_for_rating():
+    db = demo_db()
+    stream = events(chat(db, ScriptedLLM(text_step("Hola.")), {"message": "hola"}))
+    message_id = stream[-1][1]["message_id"]
+    reply = next(m for m in db.rows("messages") if m["id"] == message_id)
+    assert reply["role"] == "assistant" and reply["failover"] is False

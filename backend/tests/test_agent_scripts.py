@@ -38,7 +38,8 @@ async def test_case_reports_every_problem():
         "respuesta sin la información esperada",
         "dijo «gratis»",
     }
-    assert "❌" in report([result], "fake")
+    text = report([result], "fake")
+    assert "❌" in text and "prompt v" in text
 
 
 class FakeEmbeddings:

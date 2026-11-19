@@ -96,8 +96,12 @@ export function useCustomerActions(session: string) {
       onError,
     }),
     send: useMutation({
-      mutationFn: (orderId: string) =>
-        api<Order>(`/orders/${orderId}/confirm`, { method: "POST", tableSession }),
+      mutationFn: ({ orderId, source }: { orderId: string; source: "menu" | "agent" }) =>
+        api<Order>(`/orders/${orderId}/confirm`, {
+          method: "POST",
+          body: { source },
+          tableSession,
+        }),
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: customerKeys.all });
         toast.success("¡Pedido enviado!", {

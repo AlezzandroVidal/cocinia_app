@@ -43,4 +43,14 @@ describe("acciones propuestas", () => {
     state = chatReducer(state, { type: "action", action });
     expect(state.messages[1].actions).toEqual([action]);
   });
+
+  it("guarda el id del mensaje para valorarlo", () => {
+    let state = chatReducer(initialChat, { type: "send", id: "1", text: "hola" });
+    state = chatReducer(state, { type: "delta", text: "Hola." });
+    state = chatReducer(state, { type: "done", messageId: 7 });
+    state = chatReducer(state, { type: "rate", messageId: 7, rating: 1 });
+    expect(state.messages[1]).toMatchObject({ messageId: 7, rating: 1 });
+    state = chatReducer(state, { type: "rate", messageId: 7, rating: null });
+    expect(state.messages[1].rating).toBeNull();
+  });
 });

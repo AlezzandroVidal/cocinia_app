@@ -35,7 +35,7 @@ Definidos en `frontend/src/styles/index.css` (Tailwind 4 `@theme`).
 
 | Rol | Inicio | Pantallas |
 |---|---|---|
-| Admin | `/staff` (panel) | Todas, más Mesas y QR, Carta y Ajustes |
+| Admin | `/staff` (panel) | Todas, más Reportes, Rendimiento del bot (métricas, conversaciones y preguntas sin respuesta), Mesas y QR, Carta y Ajustes |
 | Mozo | `/staff/floor` (salón) | Salón, Pedidos y POS por mesa |
 | Cocina | `/staff/kitchen` | Cocina (KDS) |
 

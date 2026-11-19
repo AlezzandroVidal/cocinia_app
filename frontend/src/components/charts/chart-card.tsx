@@ -18,9 +18,18 @@ interface ChartCardProps {
   columns: string[];
   rows: (string | number)[][];
   empty: boolean;
+  emptyText?: string;
 }
 
-export function ChartCard({ title, description, chart, columns, rows, empty }: ChartCardProps) {
+export function ChartCard({
+  title,
+  description,
+  chart,
+  columns,
+  rows,
+  empty,
+  emptyText = "Sin ventas en este periodo.",
+}: ChartCardProps) {
   return (
     <Card className="flex flex-col gap-3 p-5">
       <Tabs defaultValue="chart" className="gap-3">
@@ -35,9 +44,7 @@ export function ChartCard({ title, description, chart, columns, rows, empty }: C
           </TabsList>
         </div>
         {empty ? (
-          <p className="py-8 text-center text-sm text-muted-foreground">
-            Sin ventas en este periodo.
-          </p>
+          <p className="py-8 text-center text-sm text-muted-foreground">{emptyText}</p>
         ) : (
           <>
             <TabsContent value="chart">{chart}</TabsContent>

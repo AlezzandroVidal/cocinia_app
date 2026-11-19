@@ -4,6 +4,8 @@ from pydantic import BaseModel, Field
 
 from app.agent.rag import retrieve
 from app.agent.tools.base import Tool, ToolContext
+from app.db.client import run_db
+from app.modules.insights import unanswered
 
 
 class SearchKnowledgeArgs(BaseModel):
@@ -13,6 +15,9 @@ class SearchKnowledgeArgs(BaseModel):
 async def search_knowledge(ctx: ToolContext, args: SearchKnowledgeArgs) -> dict[str, Any]:
     chunks = await retrieve(ctx, args.query)
     if not chunks:
+        await run_db(
+            lambda: unanswered.record(ctx.db, ctx.restaurant_id, ctx.conversation_id, args.query)
+        )
         return {"results": [], "note": "Sin información registrada: dilo y ofrece llamar al mozo."}
     return {"results": chunks}
 

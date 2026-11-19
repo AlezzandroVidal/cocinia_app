@@ -47,6 +47,7 @@ export function StaffAssistant({ profile }: { profile: StaffProfile }) {
       <ChatThread
         messages={chat.messages}
         streaming={chat.streaming}
+        onRate={chat.rate}
         welcome={`Hola, ${profile.fullName.split(" ")[0]}. ¿En qué te ayudo?`}
         renderExtras={(message) => (
           <>
