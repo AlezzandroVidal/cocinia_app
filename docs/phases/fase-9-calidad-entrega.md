@@ -8,7 +8,7 @@
 - [x] E2E con Playwright de la demo completa: QR → chat → pedido → cocina → cuenta
 - [x] Batería de prompt injection (instrucciones en platos, FAQs y mensajes) incluida en la evaluación
 - [x] Prueba de carga ligera de `/agent/chat` y de la carta pública (varias mesas a la vez)
-- [ ] Evaluación final del agente: 5 casos + negativos, por proveedor, con `eval_agent.py` (Fase 5), registrada en `docs/evaluacion/`
+- [x] Evaluación final del agente: 5 casos + negativos, por proveedor, con `eval_agent.py` (Fase 5), registrada en `docs/evaluacion/`
 - [x] Revisión de seguridad con `07-seguridad-roles.md` (RLS, secretos, límites)
 - [ ] Cambiar las contraseñas de los usuarios de demo y rotar las claves de Supabase y LLM antes de cualquier despliegue público
 - [ ] Despliegue de respaldo estable a partir del preview de la Fase 4 (frontend en Vercel o Netlify, backend en Render o Railway)
@@ -27,7 +27,8 @@
 - Carga: `make load-test`, resultados en `docs/evaluacion/2026-11-19-carga.md`.
 - Seguridad: `docs/evaluacion/revision-seguridad.md`.
 - Despliegue preparado (`render.yaml`, `backend/Dockerfile`, `frontend/vercel.json`); falta conectar las cuentas del equipo.
-- Pendiente con claves de LLM: evaluación final por proveedor y corrida del E2E con el agente.
+- Evaluación final: Gemini 15/17 y Groq 15/17, 0 tools prohibidas, 0 alucinaciones en alergias (`docs/evaluacion/2026-11-19-resumen.md`). OpenRouter sin cuota diaria gratuita.
+- E2E con el agente real en verde (42 s); los tres E2E pasan con usuarios dedicados de prueba.
 - Pendiente del equipo: rotación de claves, despliegue, informe (guía en `docs/informe/`), Turnitin, presentación, ensayo y entrega.
 
 ## Criterios de aceptación
