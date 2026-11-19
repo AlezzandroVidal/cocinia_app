@@ -98,10 +98,16 @@ class FakeQuery:
             rows.sort(key=lambda r: (r.get(col) is None, r.get(col)), reverse=desc)
         return rows
 
+    def _next_id(self) -> object:
+        # messages usa identity (entero creciente) y se ordena por id
+        return len(self._store) + 1 if self._table == "messages" else str(uuid4())
+
     def execute(self) -> Result:
         if self._op == "insert":
             payload = self._payload if isinstance(self._payload, list) else [self._payload]
-            new = [{"id": str(uuid4()), **DEFAULTS.get(self._table, dict)(), **p} for p in payload]
+            new = [
+                {"id": self._next_id(), **DEFAULTS.get(self._table, dict)(), **p} for p in payload
+            ]
             self._store.extend(new)
             return Result(deepcopy(new))
         rows = self._matches()
