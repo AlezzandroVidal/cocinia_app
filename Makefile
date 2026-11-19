@@ -1,4 +1,4 @@
-.PHONY: setup api web test lint db-push db-seed db-test db-types db-images create-staff api-types index-knowledge eval-agent db-demo-history
+.PHONY: setup api web test lint db-push db-seed db-test db-types db-images create-staff api-types index-knowledge eval-agent db-demo-history load-test demo-qr export-dataset
 
 setup:
 	cd backend && uv sync
@@ -53,3 +53,15 @@ eval-agent:
 # Pedidos servidos de ejemplo (30 días) para los reportes; ARGS=--clear los borra
 db-demo-history:
 	cd backend && uv run python -m scripts.demo_history $(ARGS)
+
+# Requiere la API corriendo. ARGS='--tables 10 --chat "¿Qué me recomiendas?"' (el chat gasta cuota)
+load-test:
+	cd backend && uv run python -m scripts.load_test $(ARGS)
+
+# QR de la mesa de demo en mesa-demo.png (fuera de git). ARGS='--table 2 --base-url https://...'
+demo-qr:
+	cd backend && uv run python -m scripts.demo_qr $(ARGS)
+
+# Dataset del RAG para el aula virtual: docs/evaluacion/dataset-rag.json
+export-dataset:
+	cd backend && uv run python -m scripts.export_dataset $(ARGS)
