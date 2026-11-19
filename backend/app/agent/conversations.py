@@ -4,6 +4,7 @@ from supabase import Client
 
 from app.agent.prompts import PROMPT_VERSION
 from app.agent.tools.base import ToolContext
+from app.core.errors import not_found
 
 HISTORY_LIMIT = 20
 
@@ -42,6 +43,7 @@ def history(db: Client, conversation_id: str) -> list[dict[str, str]]:
         .select("role, content")
         .eq("conversation_id", conversation_id)
         .in_("role", ["user", "assistant"])
+        .is_("error", "null")
         .order("id", desc=True)
         .limit(HISTORY_LIMIT)
         .execute()
@@ -50,7 +52,7 @@ def history(db: Client, conversation_id: str) -> list[dict[str, str]]:
     return [{"role": r["role"], "content": r["content"]} for r in reversed(rows)]
 
 
-def save(db: Client, conversation_id: str, role: str, content: str, **metrics: Any) -> None:
+def save(db: Client, conversation_id: str, role: str, content: str, **metrics: Any) -> int:
     row = {
         "conversation_id": conversation_id,
         "role": role,
@@ -58,4 +60,18 @@ def save(db: Client, conversation_id: str, role: str, content: str, **metrics: A
         "prompt_version": PROMPT_VERSION,
         **metrics,
     }
-    db.table("messages").insert(row).execute()
+    return db.table("messages").insert(row).execute().data[0]["id"]
+
+
+def rate(db: Client, ctx: ToolContext, message_id: int, rating: int | None) -> None:
+    rows = (
+        db.table("messages")
+        .select("conversation_id")
+        .eq("id", message_id)
+        .eq("role", "assistant")
+        .execute()
+        .data
+    )
+    if not rows or not _owned(db, ctx, rows[0]["conversation_id"]):
+        raise not_found("Mensaje no encontrado")
+    db.table("messages").update({"rating": rating}).eq("id", message_id).execute()

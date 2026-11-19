@@ -25,7 +25,7 @@ def _orders(db: Client, restaurant_id: str, since: datetime) -> list[Row]:
     )
 
 
-def _lines(db: Client, order_ids: list[str]) -> list[Row]:
+def order_lines(db: Client, order_ids: list[str]) -> list[Row]:
     if not order_ids:
         return []
     columns = "order_id, menu_item_id, quantity, unit_price"
@@ -45,7 +45,7 @@ def sales_report(db: Client, restaurant_id: str, days: int, today: date | None =
     first_day = today - timedelta(days=days - 1)
     orders = _orders(db, restaurant_id, datetime.combine(first_day, datetime.min.time(), zone))
     local = {o["id"]: datetime.fromisoformat(str(o["created_at"])).astimezone(zone) for o in orders}
-    lines = _lines(db, list(local))
+    lines = order_lines(db, list(local))
 
     order_totals: dict[str, Decimal] = defaultdict(Decimal)
     by_item: dict[str, list] = defaultdict(lambda: [0, Decimal(0)])
