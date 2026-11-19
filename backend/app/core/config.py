@@ -31,6 +31,11 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     openrouter_api_key: str = ""
     llm_order: Annotated[list[str], NoDecode] = ["groq", "gemini", "openrouter"]
+    # Modelo propio servido con Ollama (training/README.md); vacío lo desactiva
+    ollama_base_url: str = ""
+    ollama_model: str = "cocinia-llama"
+    # En CPU un modelo local tarda mucho más que una API
+    ollama_timeout_seconds: float = 180
 
     embedding_model: str = "gemini-embedding-001"
     embedding_dimensions: int = 768

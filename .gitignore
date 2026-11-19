@@ -19,3 +19,7 @@ test-results/
 # QR de mesas: dan acceso para pedir
 mesa-*.png
 .coverage
+
+# Datos y modelos del entrenamiento: pesan y se regeneran (training/README.md)
+training/data/
+training/output/

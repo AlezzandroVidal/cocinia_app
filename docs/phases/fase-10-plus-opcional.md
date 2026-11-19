@@ -16,6 +16,12 @@
 - [ ] Adaptador WhatsApp Cloud API con número de prueba y webhook público
 - [ ] Mapeo de conversación a mesa o a reserva
 
+## Opción D — Modelo propio
+
+- [ ] Dataset de ajuste fino desde las tools reales + OASST1 en español (`make train-data`)
+- [ ] QLoRA de Llama 3.2 3B en Kaggle con evaluación offline base vs. ajustado (`make train-push`)
+- [ ] Proveedor `ollama` en el backend y evaluación del agente con el modelo propio
+
 ## Opción C — Voz
 
 - [ ] Entrada y salida de voz en el chat del cliente

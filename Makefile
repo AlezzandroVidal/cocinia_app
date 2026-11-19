@@ -1,4 +1,4 @@
-.PHONY: setup api web test lint db-push db-seed db-test db-types db-images create-staff api-types index-knowledge eval-agent db-demo-history load-test demo-qr export-dataset
+.PHONY: setup api web test lint db-push db-seed db-test db-types db-images create-staff api-types index-knowledge eval-agent db-demo-history load-test demo-qr export-dataset train-data train-push train-status train-pull model-create
 
 setup:
 	cd backend && uv sync
@@ -65,3 +65,25 @@ demo-qr:
 # Dataset del RAG para el aula virtual: docs/evaluacion/dataset-rag.json
 export-dataset:
 	cd backend && uv run python -m scripts.export_dataset $(ARGS)
+
+# Modelo propio (ver training/README.md). Requieren la CLI de Kaggle con token en ~/.kaggle
+KAGGLE_KERNEL := alezzzandrov/cocinia-llama-sft
+TRAIN_DATA := training/data/cocinia
+OLLAMA ?= ollama
+
+train-data:
+	cd backend && uv run python -m scripts.training.build $(ARGS)
+	cp backend/scripts/training/prompt_format.py backend/scripts/training/offline_eval.py training/kaggle/dataset-metadata.json $(TRAIN_DATA)/
+
+train-push:
+	kaggle datasets create -p $(TRAIN_DATA) || kaggle datasets version -p $(TRAIN_DATA) -m "Datos regenerados"
+	kaggle kernels push -p training/kaggle --accelerator NvidiaTeslaT4
+
+train-status:
+	kaggle kernels status $(KAGGLE_KERNEL)
+
+train-pull:
+	kaggle kernels output $(KAGGLE_KERNEL) -p training/output
+
+model-create:
+	cd training && $(OLLAMA) create cocinia-llama -f Modelfile

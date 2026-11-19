@@ -50,6 +50,8 @@ cocinia/
 | `make load-test` | Prueba de carga ligera con varias mesas a la vez (con `make api` corriendo) |
 | `make demo-qr` | QR de la mesa de demo en `mesa-demo.png` (fuera de git) |
 | `make export-dataset` | Exporta el dataset del RAG a `docs/evaluacion/dataset-rag.json` |
+| `make train-data` / `train-push` / `train-status` / `train-pull` | Dataset, entrenamiento en Kaggle y descarga del modelo propio (`training/README.md`) |
+| `make model-create` | Registra el modelo descargado en Ollama |
 | `make api-types` | Regenera los tipos TypeScript de la API (con `make api` corriendo) |
 | `cd frontend && npm run e2e` | Prueba E2E con Playwright; requiere `make api`, `make web` y las variables `E2E_WAITER_EMAIL`, `E2E_WAITER_PASSWORD`, `E2E_KITCHEN_EMAIL`, `E2E_KITCHEN_PASSWORD` y `E2E_CUSTOMER_QR` (QR de una mesa libre, desde Mesas y QR). Con `E2E_AGENT=1` también corre la demo completa con el agente (usa el LLM real) |
 

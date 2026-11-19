@@ -109,6 +109,10 @@ Las tools delegan en los servicios de `app/modules/`. Un `DomainError` vuelve al
 - Si `search_knowledge` no encuentra nada (sin coincidencias o bajo el umbral), la pregunta del comensal se guarda en `unanswered_questions` (sin duplicar las abiertas). El admin la responde en «Rendimiento del bot» y se convierte en una FAQ con su embedding.
 - El panel «Rendimiento del bot» (admin) muestra métricas, conversaciones con sus tools y las preguntas pendientes, y avisa si no hay claves o si la última respuesta falló en todos los proveedores.
 
+## Modelo propio (Fase 10)
+
+Llama 3.2 3B ajustado con QLoRA en Kaggle sobre conversaciones generadas con las tools reales, más OASST1 en español. Se sirve con Ollama como proveedor `ollama` (`OLLAMA_BASE_URL`, `OLLAMA_MODEL`, `OLLAMA_TIMEOUT_SECONDS`) y entra al failover como cualquier otro: el streaming, las tools por rol, la auditoría y el panel no cambian. Plantilla, datos y verificación del formato en `training/README.md`; resultados en `docs/evaluacion/`.
+
 ## Evaluación
 
 `make eval-agent PROVIDER=gemini` corre los casos de `docs/evaluacion/casos.json` contra el agente real y escribe `docs/evaluacion/<fecha>-<proveedor>.md`. Mide tool correcta, ausencia de tools prohibidas, frases requeridas o prohibidas (alucinación) y latencia. Detalle en `08-pruebas.md`.

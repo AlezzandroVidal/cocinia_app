@@ -42,6 +42,7 @@ make create-staff ARGS='--email admin@tu-dominio --password <clave> --role admin
 | `RESERVATION_MINUTES` | Duración de una reserva (por defecto 120) |
 | `RATE_LIMIT_PUBLIC`, `RATE_LIMIT_CHAT` | Opcionales; por defecto `60/minute` y `20/minute` |
 | `CORS_ORIGINS` | Orígenes permitidos del frontend |
+| `OLLAMA_BASE_URL`, `OLLAMA_MODEL`, `OLLAMA_TIMEOUT_SECONDS` | Modelo propio con Ollama (`training/README.md`); añade `ollama` a `LLM_ORDER` |
 
 **supabase/.env**
 
