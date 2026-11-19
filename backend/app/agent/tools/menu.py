@@ -13,6 +13,9 @@ class SearchMenuArgs(BaseModel):
     query: str = Field(default="", max_length=100, description="Palabras del plato o ingrediente")
     category: str = Field(default="", max_length=60)
     max_price: float | None = Field(default=None, ge=0)
+    include_unavailable: bool = Field(
+        default=False, description="Solo personal: incluir platos agotados (para reactivarlos)"
+    )
     exclude_allergens: list[str] = Field(
         default_factory=list,
         description=f"Alérgenos a evitar. Vocabulario: {', '.join(ALLERGENS)}",
@@ -22,9 +25,17 @@ class SearchMenuArgs(BaseModel):
 async def search_menu(ctx: ToolContext, args: SearchMenuArgs) -> dict[str, Any]:
     known = [a for a in args.exclude_allergens if a in ALLERGENS]
     unknown = [a for a in args.exclude_allergens if a not in ALLERGENS]
+    # El comensal nunca ve platos agotados aunque el modelo lo pida
+    with_unavailable = args.include_unavailable and ctx.role != "customer"
     items = await run_db(
         lambda: search_items(
-            ctx.db, ctx.restaurant_id, args.query, args.category, args.max_price, known
+            ctx.db,
+            ctx.restaurant_id,
+            args.query,
+            args.category,
+            args.max_price,
+            known,
+            with_unavailable,
         )
     )
     result: dict[str, Any] = {
@@ -36,6 +47,7 @@ async def search_menu(ctx: ToolContext, args: SearchMenuArgs) -> dict[str, Any]:
                 "category": i["category"],
                 "allergens": i["allergens"],
                 "description": i["description"],
+                "available": i["is_available"],
             }
             for i in items
         ],

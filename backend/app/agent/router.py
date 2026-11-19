@@ -1,3 +1,4 @@
+import json
 from collections.abc import AsyncIterator
 from functools import lru_cache, partial
 from typing import Annotated
@@ -8,6 +9,7 @@ from pydantic import BaseModel, Field
 from supabase import Client
 
 from app.agent import conversations
+from app.agent.events import AgentEvent
 from app.agent.llm import LLMClient, LLMUnavailableError, get_llm
 from app.agent.runner import run_agent
 from app.agent.sse import sse
@@ -33,6 +35,12 @@ def get_registry() -> ToolRegistry:
     return build_registry()
 
 
+def _save_tool(db: Client, conversation_id: str, name: str, audit: dict) -> None:
+    # Auditoría: qué tool usó el agente, con qué argumentos y si funcionó
+    content = json.dumps(audit, ensure_ascii=False)
+    conversations.save(db, conversation_id, "tool", content, tool_name=name)
+
+
 async def _events(
     ctx: ToolContext, registry: ToolRegistry, body: ChatRequest
 ) -> AsyncIterator[str]:
@@ -54,12 +62,11 @@ async def _events(
                 )
             else:
                 if event.type == "tool":
-                    name = event.data["name"]
+                    audit = {k: event.data[k] for k in ("args", "ok")}
                     await run_db(
-                        partial(
-                            conversations.save, db, conversation_id, "tool", name, tool_name=name
-                        )
+                        partial(_save_tool, db, conversation_id, event.data["name"], audit)
                     )
+                    event = AgentEvent("tool", {k: event.data[k] for k in ("name", "label", "ok")})
                 yield sse(event.type, event.data)
     except LLMUnavailableError:
         yield sse("error", {"code": "llm_unavailable", "detail": UNAVAILABLE})

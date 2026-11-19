@@ -59,6 +59,7 @@ async def run_agent(
                     "name": call.name,
                     "label": registry.label(call.name),
                     "ok": "error" not in result,
+                    "args": call.arguments,
                 },
             )
             if ui:

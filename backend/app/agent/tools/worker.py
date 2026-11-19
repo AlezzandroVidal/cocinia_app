@@ -1,7 +1,7 @@
 from typing import Any
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.agent.tools.base import Tool, ToolContext
 from app.db.client import run_db
@@ -9,7 +9,9 @@ from app.modules.menu.service import set_availability
 
 
 class SetAvailabilityArgs(BaseModel):
-    item_id: UUID
+    item_id: UUID = Field(
+        description="id obtenido con search_menu (include_unavailable si está agotado)"
+    )
     available: bool
 
 

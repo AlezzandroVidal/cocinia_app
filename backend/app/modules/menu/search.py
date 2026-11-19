@@ -23,6 +23,7 @@ def search_items(
     category: str = "",
     max_price: float | None = None,
     exclude_allergens: list[str] | None = None,
+    include_unavailable: bool = False,
 ) -> list[Row]:
     categories = {
         c["id"]: c["name"]
@@ -32,15 +33,12 @@ def search_items(
         .execute()
         .data
     }
-    items = (
-        db.table("menu_items")
-        .select("id, category_id, name, description, ingredients, allergens, price, image_url")
-        .eq("restaurant_id", restaurant_id)
-        .eq("is_available", True)
-        .order("name")
-        .execute()
-        .data
-    )
+    columns = "id, category_id, name, description, ingredients, allergens, price, image_url"
+    rows = db.table("menu_items").select(f"{columns}, is_available")
+    rows = rows.eq("restaurant_id", restaurant_id)
+    if not include_unavailable:
+        rows = rows.eq("is_available", True)
+    items = rows.order("name").execute().data
     words = _normalize(query).split()
     wanted_category = _normalize(category)
     avoid = set(exclude_allergens or [])
