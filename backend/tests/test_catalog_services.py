@@ -55,3 +55,19 @@ def test_resolve_call_once():
     calls.resolve_call(db, RESTAURANT, call["id"])
     with pytest.raises(DomainError):
         calls.resolve_call(db, RESTAURANT, call["id"])
+
+
+def test_new_tables_get_a_free_grid_slot():
+    rows = tables.create_tables(demo_db(), RESTAURANT, 2, 4)
+    assert [(r["pos_x"], r["pos_y"]) for r in rows] == [(640, 40), (790, 40)]
+
+
+def test_save_layout_moves_tables_of_the_restaurant_only():
+    db = demo_db()
+    layout = [
+        {"id": TABLE, "pos_x": 300, "pos_y": 200, "width": 120, "height": 90, "shape": "round"}
+    ]
+    [table] = tables.save_layout(db, RESTAURANT, layout)
+    assert (table["pos_x"], table["shape"]) == (300, "round")
+    with pytest.raises(DomainError):
+        tables.save_layout(db, OTHER_RESTAURANT, layout)

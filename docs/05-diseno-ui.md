@@ -47,6 +47,14 @@ Las pantallas en vivo (salón, pedidos, cocina) se actualizan con Supabase Realt
 - **Cliente (móvil):** una columna; carta con chips de categorías, tarjetas de plato y botón flotante del agente; pedido en un drawer inferior (Vaul).
 - **Cocina (KDS):** columnas por estado (Pendiente, Preparando, Listo) con tarjetas grandes y temporizador.
 
+## Plano del salón
+
+- Lienzo de 1000 × 700 unidades (`react-konva`) que se escala al ancho disponible; las mesas guardan `pos_x`, `pos_y`, `width`, `height` y `shape` (`square` o `round`).
+- Las sillas se dibujan según los asientos: una por lado en mesas cuadradas (enfrentadas si son 2) y en círculo en mesas redondas (`src/lib/floor/geometry.ts`).
+- **Admin** (`/staff/admin/floor-plan`): arrastrar con ajuste a una cuadrícula de 10, redimensionar desde las esquinas, cambiar la forma y guardar todo con `PUT /tables/layout`.
+- **Mozo** (Salón → Plano): cada mesa con el color de su estado (libre, ocupada, llama al mozo, pide la cuenta) en vivo; al tocarla se abre su panel lateral. La pestaña Lista es la alternativa accesible.
+- Konva dibuja en canvas: los colores se obtienen de las clases de token (`src/lib/floor/theme.ts`), nunca de valores sueltos.
+
 ## Paneles, alertas y notificaciones
 
 - **Paneles laterales** (`SidePanel`, sobre `Sheet`): formularios, cuenta y QR se abren desde la derecha; en móvil ocupan todo el ancho. Las confirmaciones destructivas siguen en un diálogo centrado (`ConfirmDialog`).

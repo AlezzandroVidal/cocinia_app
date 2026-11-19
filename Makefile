@@ -21,8 +21,9 @@ lint:
 db-push:
 	set -a && . ./supabase/.env && npx supabase@3.2.0 db push --remote "$$SUPABASE_DB_URL"
 
+# La CLI no vuelve a ejecutar un seed remoto ya aplicado aunque cambie: se ejecuta directo (es idempotente)
 db-seed:
-	set -a && . ./supabase/.env && npx supabase@3.2.0 db push --remote "$$SUPABASE_DB_URL" --include-seed
+	set -a && . ./supabase/.env && uv run --no-project --with "psycopg[binary]>=3.3" python scripts/run_sql.py supabase/seed.sql
 
 db-test:
 	set -a && . ./supabase/.env && npx supabase@3.2.0 test db --remote "$$SUPABASE_DB_URL"

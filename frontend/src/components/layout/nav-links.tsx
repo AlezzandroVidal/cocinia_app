@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  LayoutPanelTop,
   ChefHat,
   ClipboardList,
   LayoutDashboard,
@@ -27,6 +28,12 @@ const NAV: NavItem[] = [
   { to: "/staff/orders", label: "Pedidos", icon: ClipboardList, roles: ["waiter", "admin"] },
   { to: "/staff/kitchen", label: "Cocina", icon: ChefHat, roles: ["kitchen", "admin"] },
   { to: "/staff/admin/tables", label: "Mesas y QR", icon: QrCode, roles: ["admin"] },
+  {
+    to: "/staff/admin/floor-plan",
+    label: "Plano del salón",
+    icon: LayoutPanelTop,
+    roles: ["admin"],
+  },
   { to: "/staff/admin/menu", label: "Carta", icon: BookOpen, roles: ["admin"] },
   { to: "/staff/admin/settings", label: "Ajustes", icon: Settings, roles: ["admin"] },
 ];

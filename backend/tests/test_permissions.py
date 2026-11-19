@@ -13,6 +13,9 @@ ACTORS = {
     "customer": Actor("customer", RESTAURANT, table_id=TABLE, session_id=SESSION),
 }
 ALL = set(ACTORS)
+LAYOUT = {
+    "tables": [{"id": TABLE, "pos_x": 10, "pos_y": 10, "width": 80, "height": 80, "shape": "round"}]
+}
 STAFF = {"admin", "waiter", "kitchen"}
 
 # (método, ruta, cuerpo, roles permitidos) según docs/07-seguridad-roles.md
@@ -20,6 +23,7 @@ MATRIX = [
     ("get", "/api/v1/tables", None, STAFF),
     ("post", "/api/v1/tables", {"count": 1}, {"admin"}),
     ("post", f"/api/v1/tables/{TABLE}/regenerate-qr", None, {"admin"}),
+    ("put", "/api/v1/tables/layout", LAYOUT, {"admin"}),
     ("get", "/api/v1/menu/items", None, STAFF),
     ("post", "/api/v1/menu/items", {"name": "X", "price": 1}, {"admin"}),
     ("patch", f"/api/v1/menu/items/{LOMO}/availability", {"available": False}, STAFF),

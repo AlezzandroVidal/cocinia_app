@@ -15,7 +15,8 @@
 
 ```bash
 make db-push
-make db-seed
+make db-seed   # idempotente; se ejecuta directo porque la CLI no repite seeds remotos modificados
+make db-images
 ```
 5. Crea el primer administrador:
 
