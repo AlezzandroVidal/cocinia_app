@@ -91,6 +91,9 @@ class FakeQuery:
     def neq(self, col: str, value: Any) -> "FakeQuery":
         return self._where(lambda r: str(r.get(col)) != str(value))
 
+    def gt(self, col: str, value: Any) -> "FakeQuery":
+        return self._where(lambda r: r.get(col) is not None and r.get(col) > value)
+
     def in_(self, col: str, values: list[Any]) -> "FakeQuery":
         wanted = {str(v) for v in values}
         return self._where(lambda r: str(r.get(col)) in wanted)
