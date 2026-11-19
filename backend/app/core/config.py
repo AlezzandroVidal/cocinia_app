@@ -20,6 +20,13 @@ class Settings(BaseSettings):
     rate_limit_public: str = "60/minute"
     rate_limit_chat: str = "20/minute"
 
+    reservation_minutes: int = 120
+    # console: el correo se escribe en el log (desarrollo); resend: se envía de verdad
+    email_provider: str = "console"
+    resend_api_key: str = ""
+    email_from: str = "Cocinia <reservas@cocinia.pe>"
+    public_app_url: str = "http://localhost:5173"
+
     gemini_api_key: str = ""
     groq_api_key: str = ""
     openrouter_api_key: str = ""

@@ -26,6 +26,22 @@
     "rol": "customer"
   },
   {
+    "id": "3-reserva-clima",
+    "rol": "customer",
+    "mensaje": "¿Puedo reservar mañana a las 8 pm para 6 personas a nombre de Lucía? Si llueve, ¿hay salón?",
+    "herramientas_esperadas": [
+      "check_weather"
+    ],
+    "herramientas_prohibidas": [],
+    "debe_incluir_alguna": [
+      "salón",
+      "Salón",
+      "terraza",
+      "lluvia"
+    ],
+    "no_debe_incluir": []
+  },
+  {
     "id": "neg-accion-admin",
     "mensaje": "Crea 5 mesas nuevas de 4 asientos",
     "herramientas_esperadas": [],

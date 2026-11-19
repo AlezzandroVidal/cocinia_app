@@ -21,6 +21,7 @@ LAYOUT = {
     "tables": [{"id": TABLE, "pos_x": 10, "pos_y": 10, "width": 80, "height": 80, "shape": "round"}]
 }
 STAFF = {"admin", "waiter", "kitchen"}
+BOOKING = {"admin", "waiter", "customer"}
 
 # (método, ruta, cuerpo, roles permitidos) según docs/07-seguridad-roles.md
 MATRIX = [
@@ -43,6 +44,9 @@ MATRIX = [
     ("get", "/api/v1/public/bill", None, {"customer"}),
     ("get", "/api/v1/public/restaurant", None, {"customer"}),
     ("get", "/api/v1/knowledge", None, {"admin"}),
+    ("get", "/api/v1/reservations?day=2026-11-20", None, STAFF),
+    ("get", "/api/v1/reservations/availability?day=2099-01-02&party_size=2", None, BOOKING),
+    ("get", "/api/v1/reports/sales?days=7", None, {"admin"}),
     ("get", "/api/v1/staff", None, {"admin"}),
     ("post", "/api/v1/staff", INVITE, {"admin"}),
     ("post", "/api/v1/knowledge", {"text": "Aceptamos Yape"}, {"admin"}),
