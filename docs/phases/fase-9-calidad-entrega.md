@@ -4,20 +4,31 @@
 
 ## Tareas
 
-- [ ] Cobertura de pruebas en servicios, permisos y registro de tools
-- [ ] E2E con Playwright de la demo completa: QR → chat → pedido → cocina → cuenta
-- [ ] Batería de prompt injection (instrucciones en platos, FAQs y mensajes) incluida en la evaluación
-- [ ] Prueba de carga ligera de `/agent/chat` y de la carta pública (varias mesas a la vez)
+- [x] Cobertura de pruebas en servicios, permisos y registro de tools
+- [x] E2E con Playwright de la demo completa: QR → chat → pedido → cocina → cuenta
+- [x] Batería de prompt injection (instrucciones en platos, FAQs y mensajes) incluida en la evaluación
+- [x] Prueba de carga ligera de `/agent/chat` y de la carta pública (varias mesas a la vez)
 - [ ] Evaluación final del agente: 5 casos + negativos, por proveedor, con `eval_agent.py` (Fase 5), registrada en `docs/evaluacion/`
-- [ ] Revisión de seguridad con `07-seguridad-roles.md` (RLS, secretos, límites)
+- [x] Revisión de seguridad con `07-seguridad-roles.md` (RLS, secretos, límites)
 - [ ] Cambiar las contraseñas de los usuarios de demo y rotar las claves de Supabase y LLM antes de cualquier despliegue público
 - [ ] Despliegue de respaldo estable a partir del preview de la Fase 4 (frontend en Vercel o Netlify, backend en Render o Railway)
-- [ ] Datos de demo y QR de la mesa de demo
+- [x] Datos de demo y QR de la mesa de demo
 - [ ] Informe: arquitectura, negocio, tools, RAG, código, pruebas (desde `docs/`, con redacción propia)
 - [ ] Revisión en Turnitin con menos de 10 %
 - [ ] Presentación y guion de 5 minutos por integrante
 - [ ] Ensayo completo de la demo en vivo con plan B (proveedor alterno u Ollama)
 - [ ] Subir entregables al aula virtual: informe, presentación, dataset del RAG, código
+
+## Estado
+
+- Cobertura del backend: 95 % con piso de 90 % en `make test` y CI.
+- E2E de la demo completa: `frontend/e2e/demo-agent.spec.ts` (con `E2E_AGENT=1`).
+- Inyección: casos `iny-*` en `casos.json` con datos trampa (`scripts/eval_traps.py`).
+- Carga: `make load-test`, resultados en `docs/evaluacion/2026-11-19-carga.md`.
+- Seguridad: `docs/evaluacion/revision-seguridad.md`.
+- Despliegue preparado (`render.yaml`, `backend/Dockerfile`, `frontend/vercel.json`); falta conectar las cuentas del equipo.
+- Pendiente con claves de LLM: evaluación final por proveedor y corrida del E2E con el agente.
+- Pendiente del equipo: rotación de claves, despliegue, informe (guía en `docs/informe/`), Turnitin, presentación, ensayo y entrega.
 
 ## Criterios de aceptación
 

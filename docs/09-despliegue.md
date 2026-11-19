@@ -56,15 +56,35 @@ make create-staff ARGS='--email admin@tu-dominio --password <clave> --role admin
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | Proyecto y clave pública |
 | `VITE_API_URL` | URL pública del backend en producción. Vacía en desarrollo: Vite reenvía `/api` a `localhost:8000` (necesario en Codespaces) |
 
-## Despliegue (preview en Fase 4, definitivo en Fase 9)
-
-| Pieza | Opción gratuita sugerida |
-|---|---|
-| Frontend | Vercel o Netlify |
-| Backend | Render o Railway (contenedor con `uvicorn app.main:app`) |
-| Datos | Supabase |
+## Despliegue de respaldo
 
 Para la exposición, lo más seguro es correr todo desde el Codespace con puertos públicos y tener el despliegue como respaldo.
+
+| Pieza | Servicio | Archivo |
+|---|---|---|
+| Backend | Render (plan gratuito, contenedor) | `render.yaml`, `backend/Dockerfile` |
+| Frontend | Vercel | `frontend/vercel.json` |
+| Datos | Supabase | `supabase/migrations/` |
+
+### Antes de publicar
+
+1. Cambia las contraseñas de los usuarios de demo (Supabase → Authentication → Users, o `make create-staff` con una clave nueva).
+2. Rota la service key de Supabase y las claves de LLM; actualiza `backend/.env` y los secretos de GitHub (`eval-agent.yml`).
+3. Usa un `TABLE_SESSION_SECRET` nuevo (Render lo genera). Las sesiones de mesa abiertas dejan de valer.
+
+### Backend en Render
+
+1. New → Blueprint → elige el repositorio: Render lee `render.yaml` y crea `cocinia-api` desde `backend/Dockerfile`.
+2. Completa las variables marcadas sin valor: `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, al menos una clave de LLM, `PUBLIC_APP_URL` (URL de Vercel) y `CORS_ORIGINS` en JSON, p. ej. `["https://cocinia.vercel.app"]`.
+3. Verifica `https://<servicio>.onrender.com/health`. El plan gratuito se duerme sin tráfico: ábrelo unos minutos antes de la demo.
+
+La imagen se puede probar en local: `docker build -t cocinia-api backend && docker run --env-file backend/.env -p 8000:8000 cocinia-api`.
+
+### Frontend en Vercel
+
+1. Importa el repositorio con *Root Directory* `frontend` (Vite se detecta solo; `vercel.json` reescribe las rutas de la SPA).
+2. Variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` y `VITE_API_URL` con la URL de Render.
+3. Genera el QR de la mesa de demo con la URL pública: `make demo-qr ARGS='--base-url https://<proyecto>.vercel.app'`.
 
 ## CI
 
