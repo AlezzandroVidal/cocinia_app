@@ -83,6 +83,8 @@ Las tools delegan en los servicios de `app/modules/`. Un `DomainError` vuelve al
 
 `POST /menu/import-image` envía la foto a Gemini (`agent/vision.py`) pidiendo JSON y lo valida con Pydantic: se descartan filas sin nombre o precio y alérgenos fuera del vocabulario. Devuelve una **vista previa** que el admin corrige; `POST /menu/import` crea las categorías que falten, omite platos repetidos y reindexa el RAG.
 
+**Plano desde foto (Fase 10):** `POST /tables/layout-from-photo` pide a Gemini (`agent/floor_vision.py`) los rectángulos de las mesas normalizados de 0 a 1. Se validan con Pydantic, se escalan al lienzo de 1000 × 700, se ajustan a los tamaños permitidos y se ordenan por filas. En «Plano del salón», el botón «Desde foto» aplica la propuesta n-ésima a la mesa n-ésima en el borrador; el admin la corrige y la guarda con «Guardar plano». Sin revisión no se guarda nada.
+
 ## Alérgenos (vocabulario cerrado)
 
 `gluten`, `crustaceos`, `huevo`, `pescado`, `mani`, `soya`, `lacteos`, `frutos_secos`, `apio`, `mostaza`, `sesamo`, `sulfitos`, `moluscos`, `altramuces`.

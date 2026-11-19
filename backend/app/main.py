@@ -18,11 +18,13 @@ from app.modules.reservations.router import router as reservations_router
 from app.modules.restaurants.router import router as restaurants_router
 from app.modules.sessions.router import router as sessions_router
 from app.modules.staff.router import router as staff_router
+from app.modules.tables.photo_router import router as tables_photo_router
 from app.modules.tables.router import router as tables_router
 
 API_PREFIX = "/api/v1"
 API_ROUTERS = [
     tables_router,
+    tables_photo_router,
     sessions_router,
     restaurants_router,
     menu_router,
