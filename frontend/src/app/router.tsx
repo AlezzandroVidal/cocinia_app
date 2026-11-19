@@ -56,6 +56,20 @@ export const router = createBrowserRouter([
             ),
           },
           {
+            path: "admin/staff",
+            ...page(() =>
+              import("@/features/admin/pages/staff-page").then((m) => ({ Component: m.StaffPage })),
+            ),
+          },
+          {
+            path: "admin/knowledge",
+            ...page(() =>
+              import("@/features/admin/pages/knowledge-page").then((m) => ({
+                Component: m.KnowledgePage,
+              })),
+            ),
+          },
+          {
             path: "admin/menu",
             ...page(() =>
               import("@/features/admin/pages/menu-page").then((m) => ({ Component: m.MenuPage })),

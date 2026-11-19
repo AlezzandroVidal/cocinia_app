@@ -11,6 +11,7 @@ import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { useDeleteItem, useSetAvailability } from "@/features/admin/api";
 import { CategoryBar } from "@/features/admin/components/category-bar";
+import { ImportMenuPanel } from "@/features/admin/components/import-menu-panel";
 import { ItemFormDialog } from "@/features/admin/components/item-form-dialog";
 import { ALLERGEN_LABEL, type Allergen } from "@/lib/allergens";
 import { useCategories, useMenuItems } from "@/lib/resources/menu";
@@ -51,7 +52,12 @@ export function MenuPage() {
       <PageHeader
         title="Carta"
         description="Lo que ves aquí es lo que el agente usa para responder."
-        actions={newItem}
+        actions={
+          <>
+            <ImportMenuPanel />
+            {newItem}
+          </>
+        }
       />
       <CategoryBar categories={categories.data} />
       {items.data.length === 0 ? (

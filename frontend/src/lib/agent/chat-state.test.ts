@@ -29,3 +29,18 @@ describe("chatReducer", () => {
     expect(state.messages[1].error).toBe("No disponible");
   });
 });
+
+describe("acciones propuestas", () => {
+  it("una acción sensible queda en el mensaje para confirmarla con un botón", () => {
+    let state = chatReducer(initialChat, { type: "send", id: "1", text: "cierra la mesa 4" });
+    const action = {
+      title: "Cobrar y cerrar la mesa 4",
+      description: "",
+      method: "POST" as const,
+      path: "/sessions/s1/close",
+      body: null,
+    };
+    state = chatReducer(state, { type: "action", action });
+    expect(state.messages[1].actions).toEqual([action]);
+  });
+});

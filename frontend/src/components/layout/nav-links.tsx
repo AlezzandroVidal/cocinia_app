@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  Database,
   LayoutPanelTop,
   ChefHat,
   ClipboardList,
@@ -7,6 +8,7 @@ import {
   QrCode,
   Settings,
   UtensilsCrossed,
+  Users,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { NavLink } from "react-router";
@@ -35,6 +37,8 @@ const NAV: NavItem[] = [
     roles: ["admin"],
   },
   { to: "/staff/admin/menu", label: "Carta", icon: BookOpen, roles: ["admin"] },
+  { to: "/staff/admin/staff", label: "Personal", icon: Users, roles: ["admin"] },
+  { to: "/staff/admin/knowledge", label: "Conocimiento", icon: Database, roles: ["admin"] },
   { to: "/staff/admin/settings", label: "Ajustes", icon: Settings, roles: ["admin"] },
 ];
 

@@ -8,6 +8,7 @@ export interface ApiOptions extends Omit<RequestInit, "body"> {
   body?: unknown;
   tableSession?: string;
   anonymous?: boolean;
+  form?: FormData;
 }
 
 export class ApiError extends Error {
@@ -28,17 +29,17 @@ async function staffToken() {
 }
 
 export async function apiFetch(path: string, options: ApiOptions = {}): Promise<Response> {
-  const { body, tableSession, anonymous, headers, ...init } = options;
+  const { body, tableSession, anonymous, form, headers, ...init } = options;
   const token = tableSession || anonymous ? undefined : await staffToken();
   const response = await fetch(`${API_URL}/api/v1${path}`, {
     ...init,
     headers: {
-      "Content-Type": "application/json",
+      ...(!form && { "Content-Type": "application/json" }),
       ...(token && { Authorization: `Bearer ${token}` }),
       ...(tableSession && { "X-Table-Session": tableSession }),
       ...headers,
     },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: form ?? (body === undefined ? undefined : JSON.stringify(body)),
   });
   if (!response.ok) {
     const error = await response.json().catch(() => ({}));
