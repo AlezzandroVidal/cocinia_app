@@ -17,7 +17,7 @@ from app.modules.reservations.schemas import (
     CancelIn,
     ReservationIn,
     ReservationOut,
-    StatusIn,
+    ReservationStatusIn,
     WeatherOut,
 )
 from app.modules.reservations.tokens import decode_cancel_token
@@ -68,7 +68,7 @@ async def create_reservation(
 
 @router.patch("/reservations/{reservation_id}/status")
 async def change_status(
-    reservation_id: UUID, body: StatusIn, actor: Front, db: Db
+    reservation_id: UUID, body: ReservationStatusIn, actor: Front, db: Db
 ) -> ReservationOut:
     rid = actor.restaurant_id
     return await run_db(lambda: service.change_status(db, rid, str(reservation_id), body.status))

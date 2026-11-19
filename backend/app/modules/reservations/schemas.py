@@ -33,7 +33,7 @@ class ReservationOut(BaseModel):
     notes: str | None
 
 
-class StatusIn(BaseModel):
+class ReservationStatusIn(BaseModel):
     status: Literal["confirmed", "cancelled", "seated"]
 
 

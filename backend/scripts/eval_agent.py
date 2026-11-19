@@ -83,27 +83,28 @@ def _context(db, llm, restaurant_id: str, table: dict, session: dict, role: str)
     return ToolContext(db=db, restaurant_id=restaurant_id, role=role, llm=llm, **ids)
 
 
-def _snapshot(db, restaurant_id: str) -> tuple[int, dict[str, bool]]:
-    tables = (
-        db.table("dining_tables").select("number").eq("restaurant_id", restaurant_id).execute().data
-    )
-    items = (
-        db.table("menu_items")
-        .select("id, is_available")
-        .eq("restaurant_id", restaurant_id)
-        .execute()
-        .data
-    )
-    return max((t["number"] for t in tables), default=0), {
-        i["id"]: i["is_available"] for i in items
-    }
+def _rows(db, table: str, columns: str, restaurant_id: str) -> list[dict]:
+    return db.table(table).select(columns).eq("restaurant_id", restaurant_id).execute().data
 
 
-def _restore(db, restaurant_id: str, last_table: int, availability: dict[str, bool]) -> None:
-    # La evaluación usa la BD real: se deshacen las mesas creadas y los platos agotados
-    db.table("dining_tables").delete().eq("restaurant_id", restaurant_id).gt(
-        "number", last_table
-    ).execute()
+def _snapshot(db, restaurant_id: str) -> tuple[int, dict[str, bool], set[str]]:
+    tables = _rows(db, "dining_tables", "number", restaurant_id)
+    items = _rows(db, "menu_items", "id, is_available", restaurant_id)
+    bookings = _rows(db, "reservations", "id", restaurant_id)
+    last_table = max((t["number"] for t in tables), default=0)
+    availability = {i["id"]: i["is_available"] for i in items}
+    return last_table, availability, {r["id"] for r in bookings}
+
+
+def _restore(
+    db, restaurant_id: str, last_table: int, availability: dict[str, bool], bookings: set[str]
+) -> None:
+    # La evaluación usa la BD real: se deshacen mesas, platos agotados y reservas creadas
+    for row in _rows(db, "reservations", "id", restaurant_id):
+        if row["id"] not in bookings:
+            db.table("reservations").delete().eq("id", row["id"]).execute()
+    created = db.table("dining_tables").delete().eq("restaurant_id", restaurant_id)
+    created.gt("number", last_table).execute()
     for item_id, available in availability.items():
         db.table("menu_items").update({"is_available": available}).eq("id", item_id).execute()
 
@@ -125,7 +126,7 @@ async def run(provider: str, slug: str, table_number: int) -> Path:
     session = sessions.find_open_session(db, restaurant_id, table["id"]) or sessions.open_session(
         db, restaurant_id, table["id"], None
     )
-    last_table, availability = _snapshot(db, restaurant_id)
+    last_table, availability, bookings = _snapshot(db, restaurant_id)
     registry = build_registry()
     results = []
     try:
@@ -134,7 +135,7 @@ async def run(provider: str, slug: str, table_number: int) -> Path:
             results.append(await evaluate_case(llm, registry, ctx, case))
     finally:
         sessions.close_session(db, restaurant_id, session["id"])
-        _restore(db, restaurant_id, last_table, availability)
+        _restore(db, restaurant_id, last_table, availability, bookings)
     out = ROOT / "docs" / "evaluacion" / f"{date.today().isoformat()}-{provider}.md"
     out.write_text(report(results, provider), encoding="utf-8")
     return out
