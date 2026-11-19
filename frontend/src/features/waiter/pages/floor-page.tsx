@@ -4,7 +4,9 @@ import { CardGridSkeleton } from "@/components/feedback/card-grid-skeleton";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
 import { PageHeader } from "@/components/feedback/page-header";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CallsList } from "@/features/waiter/components/calls-list";
+import { FloorPlanView } from "@/features/waiter/components/floor-plan-view";
 import { TableCard } from "@/features/waiter/components/table-card";
 import { useFloorRealtime } from "@/features/waiter/hooks/use-floor-realtime";
 import { tableStatus } from "@/features/waiter/lib/table-status";
@@ -21,6 +23,7 @@ export function FloorPage() {
 
   const active = (tables.data ?? []).filter((t) => t.is_active);
   const occupied = sessions.data?.length ?? 0;
+  const statusOf = (tableId: string) => tableStatus(tableId, sessions.data ?? [], calls.data ?? []);
 
   return (
     <div className="flex flex-col gap-6">
@@ -38,15 +41,22 @@ export function FloorPage() {
               description="El administrador las crea en Mesas y QR."
             />
           ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {active.map((table) => (
-                <TableCard
-                  key={table.id}
-                  table={table}
-                  status={tableStatus(table.id, sessions.data ?? [], calls.data ?? [])}
-                />
-              ))}
-            </div>
+            <Tabs defaultValue="plan" className="gap-4">
+              <TabsList>
+                <TabsTrigger value="plan">Plano</TabsTrigger>
+                <TabsTrigger value="list">Lista</TabsTrigger>
+              </TabsList>
+              <TabsContent value="plan">
+                <FloorPlanView tables={active} statusOf={statusOf} />
+              </TabsContent>
+              <TabsContent value="list">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  {active.map((table) => (
+                    <TableCard key={table.id} table={table} status={statusOf(table.id)} />
+                  ))}
+                </div>
+              </TabsContent>
+            </Tabs>
           )}
         </section>
         <CallsList calls={calls.data ?? []} />

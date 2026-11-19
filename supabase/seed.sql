@@ -71,3 +71,13 @@ from r, (values
 where not exists (
   select 1 from public.knowledge_chunks k where k.restaurant_id = r.id and k.content = d.content
 );
+
+-- Plano del salón demo: salón (mesas cuadradas) y terraza (redondas). Unidades del lienzo 1000 × 700
+update public.dining_tables t
+set pos_x = p.x, pos_y = p.y, width = p.w, height = p.h, shape = p.shape
+from public.restaurants r,
+  (values (1, 90, 110, 100, 100, 'square'), (2, 290, 110, 100, 100, 'square'),
+          (3, 90, 360, 100, 100, 'square'), (4, 290, 360, 100, 100, 'square'),
+          (5, 680, 130, 120, 120, 'round'), (6, 680, 400, 120, 120, 'round')
+  ) as p (number, x, y, w, h, shape)
+where r.slug = 'demo' and t.restaurant_id = r.id and t.number = p.number;

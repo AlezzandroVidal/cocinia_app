@@ -26,6 +26,7 @@ El cliente canjea el `qr_token` de la mesa en `POST /public/session` y recibe un
 | GET / POST | `/tables` | staff / admin | POST `{count, seats}` numera tras la última mesa |
 | PATCH / DELETE | `/tables/{id}` | admin | DELETE desactiva (conserva historial); `409 table_in_use` si está ocupada |
 | POST | `/tables/{id}/regenerate-qr` | admin | Invalida el QR anterior |
+| PUT | `/tables/layout` | admin | `{tables: [{id, pos_x, pos_y, width, height, shape}]}` guarda el plano completo |
 | POST | `/tables/{id}/sessions` | front | Abre la mesa; `409 session_already_open` |
 | GET | `/sessions` | staff | Sesiones abiertas |
 | POST | `/sessions/{id}/close` | front | `409 session_has_active_orders`; cancela el borrador y resuelve llamados |
