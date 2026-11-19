@@ -27,6 +27,9 @@ class Settings(BaseSettings):
 
     embedding_model: str = "gemini-embedding-001"
     embedding_dimensions: int = 768
+    llm_timeout_seconds: float = 20
+    # Bajo este umbral (similitud coseno) el RAG no devuelve nada y el agente dice que no sabe
+    rag_min_similarity: float = 0.55
 
     @field_validator("llm_order", mode="before")
     @classmethod

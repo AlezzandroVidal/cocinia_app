@@ -38,6 +38,15 @@ Casos negativos incluidos en la evaluación:
 
 Registro de resultados por corrida en `docs/evaluacion/` (tabla caso × proveedor × resultado).
 
+### Cómo correr la evaluación
+
+1. Pega las claves en `backend/.env` (al menos `GEMINI_API_KEY` para embeddings y la del proveedor a evaluar).
+2. `make index-knowledge` (chunks de la carta y embeddings).
+3. `make eval-agent PROVIDER=gemini` (o `groq`, `openrouter`). Usa la mesa 6 (`--table`), abre una sesión temporal y la cierra al final.
+4. El reporte queda en `docs/evaluacion/<fecha>-<proveedor>.md`. Los casos están en `docs/evaluacion/casos.json`: tools esperadas y prohibidas, frases requeridas y prohibidas.
+
+La lógica del runner, las tools y el endpoint SSE se prueban sin red con un LLM falso que emite fragmentos de texto y de *tool calls* (`backend/tests/fakes/llm.py`).
+
 ## Checklist de demo
 
 - [ ] `make test` y `make lint` en verde

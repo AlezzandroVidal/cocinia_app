@@ -1,4 +1,4 @@
-from typing import Literal
+from typing import Literal, get_args
 from uuid import UUID
 
 from pydantic import BaseModel, Field
@@ -10,6 +10,8 @@ Allergen = Literal[
     "gluten", "crustaceos", "huevo", "pescado", "mani", "soya", "lacteos",
     "frutos_secos", "apio", "mostaza", "sesamo", "sulfitos", "moluscos", "altramuces",
 ]  # fmt: skip
+
+ALLERGENS: tuple[str, ...] = get_args(Allergen)
 
 
 class CategoryIn(BaseModel):

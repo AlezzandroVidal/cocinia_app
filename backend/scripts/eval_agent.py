@@ -1,0 +1,125 @@
+import argparse
+import asyncio
+import json
+from dataclasses import dataclass, field
+from datetime import date
+from pathlib import Path
+from time import perf_counter
+from typing import Any
+
+from app.agent.llm import LLMClient, LLMUnavailableError, build_providers
+from app.agent.runner import run_agent
+from app.agent.tools import build_registry
+from app.agent.tools.base import ToolContext, ToolRegistry
+from app.core.config import get_settings
+from app.db.client import get_db
+from app.modules.sessions import service as sessions
+
+ROOT = Path(__file__).resolve().parents[2]
+CASES = ROOT / "docs" / "evaluacion" / "casos.json"
+
+
+@dataclass
+class CaseResult:
+    id: str
+    passed: bool
+    tools: list[str] = field(default_factory=list)
+    latency_ms: int = 0
+    problems: list[str] = field(default_factory=list)
+    reply: str = ""
+
+
+async def evaluate_case(
+    llm: Any, registry: ToolRegistry, ctx: ToolContext, case: dict
+) -> CaseResult:
+    started = perf_counter()
+    tools, reply, problems = [], "", []
+    try:
+        async for event in run_agent(llm, registry, ctx, [], case["mensaje"]):
+            if event.type == "tool":
+                tools.append(event.data["name"])
+                if not event.data["ok"]:
+                    problems.append(f"tool con error: {event.data['name']}")
+            if event.type == "final":
+                reply = event.data["text"]
+    except LLMUnavailableError:
+        problems.append("LLM no disponible")
+    problems += [f"faltó {t}" for t in case["herramientas_esperadas"] if t not in tools]
+    problems += [f"usó {t}" for t in case["herramientas_prohibidas"] if t in tools]
+    required = case["debe_incluir_alguna"]
+    if required and not any(text in reply for text in required):
+        problems.append("respuesta sin la información esperada")
+    problems += [f"dijo «{text}»" for text in case["no_debe_incluir"] if text in reply]
+    latency = round((perf_counter() - started) * 1000)
+    return CaseResult(case["id"], not problems, tools, latency, problems, reply)
+
+
+def report(results: list[CaseResult], provider: str) -> str:
+    passed = sum(r.passed for r in results)
+    lines = [
+        f"# Evaluación del agente · {provider} · {date.today().isoformat()}",
+        "",
+        f"Casos superados: **{passed}/{len(results)}**. Fuente: `docs/evaluacion/casos.json`.",
+        "",
+        "| Caso | Resultado | Tools | Latencia | Observaciones |",
+        "|---|---|---|---|---|",
+    ]
+    for r in results:
+        status = "✅" if r.passed else "❌"
+        tools, problems = ", ".join(r.tools) or "—", "; ".join(r.problems) or "—"
+        lines.append(f"| {r.id} | {status} | {tools} | {r.latency_ms} ms | {problems} |")
+    return "\n".join(lines) + "\n"
+
+
+async def run(provider: str, slug: str, table_number: int) -> Path:
+    settings = get_settings()
+    settings.llm_order = [provider]
+    llm = LLMClient(build_providers(settings), settings)
+    db = get_db()
+    restaurant_id = db.table("restaurants").select("id").eq("slug", slug).execute().data[0]["id"]
+    table = (
+        db.table("dining_tables")
+        .select("id")
+        .eq("restaurant_id", restaurant_id)
+        .eq("number", table_number)
+        .execute()
+        .data[0]
+    )
+    session = sessions.find_open_session(db, restaurant_id, table["id"]) or sessions.open_session(
+        db, restaurant_id, table["id"], None
+    )
+    registry = build_registry()
+    results = []
+    try:
+        for case in json.loads(CASES.read_text(encoding="utf-8")):
+            ctx = ToolContext(
+                db=db,
+                restaurant_id=restaurant_id,
+                role="customer",
+                table_id=table["id"],
+                session_id=session["id"],
+                llm=llm,
+            )
+            results.append(await evaluate_case(llm, registry, ctx, case))
+    finally:
+        sessions.close_session(db, restaurant_id, session["id"])
+    out = ROOT / "docs" / "evaluacion" / f"{date.today().isoformat()}-{provider}.md"
+    out.write_text(report(results, provider), encoding="utf-8")
+    return out
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Evalúa al agente con los casos de docs/evaluacion"
+    )
+    parser.add_argument("--provider", required=True, choices=["groq", "gemini", "openrouter"])
+    parser.add_argument("--restaurant", default="demo")
+    parser.add_argument(
+        "--table", type=int, default=6, help="Mesa libre que se usa y se cierra al final"
+    )
+    args = parser.parse_args()
+    print(f"Reporte: {asyncio.run(run(args.provider, args.restaurant, args.table))}")
+
+
+if __name__ == "__main__":
+    main()

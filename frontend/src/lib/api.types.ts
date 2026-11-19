@@ -588,17 +588,8 @@ export interface components {
         ChatRequest: {
             /** Message */
             message: string;
-            /** History */
-            history?: components["schemas"]["HistoryMessage"][];
-        };
-        /** ChatResponse */
-        ChatResponse: {
-            /** Reply */
-            reply: string;
-            /** Actions */
-            actions: {
-                [key: string]: unknown;
-            }[];
+            /** Conversation Id */
+            conversation_id?: string | null;
         };
         /** DraftItemIn */
         DraftItemIn: {
@@ -621,16 +612,6 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
-        };
-        /** HistoryMessage */
-        HistoryMessage: {
-            /**
-             * Role
-             * @enum {string}
-             */
-            role: "user" | "assistant";
-            /** Content */
-            content: string;
         };
         /** ItemIn */
         ItemIn: {
@@ -2032,7 +2013,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ChatResponse"];
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */

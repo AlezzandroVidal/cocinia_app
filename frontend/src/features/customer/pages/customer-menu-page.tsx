@@ -1,10 +1,12 @@
 import { DoorClosed, QrCode } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useParams } from "react-router";
 
 import { CardGridSkeleton } from "@/components/feedback/card-grid-skeleton";
 import { ErrorState } from "@/components/feedback/error-state";
-import { useCustomerActions, useCustomerQueries } from "@/features/customer/api";
+import { customerKeys, useCustomerActions, useCustomerQueries } from "@/features/customer/api";
+import { AssistantSheet } from "@/features/customer/components/assistant-sheet";
 import { CartSheet } from "@/features/customer/components/cart-sheet";
 import { CustomerHeader } from "@/features/customer/components/customer-header";
 import { MenuSection } from "@/features/customer/components/menu-section";
@@ -36,6 +38,7 @@ export function CustomerMenuPage() {
 function CustomerMenu({ slug, session }: { slug: string; session: StoredTableSession }) {
   const queries = useCustomerQueries(session.token);
   const actions = useCustomerActions(session.token);
+  const queryClient = useQueryClient();
   const all = Object.values(queries);
   const ended = all.some((q) => (q.error as ApiError | null)?.status === 401);
 
@@ -52,7 +55,7 @@ function CustomerMenu({ slug, session }: { slug: string; session: StoredTableSes
 
   const { restaurant, menu, draft, orders } = queries;
   return (
-    <main className="mx-auto flex min-h-dvh max-w-lg flex-col gap-6 bg-canvas p-4 pb-28">
+    <main className="mx-auto flex min-h-dvh max-w-lg flex-col gap-6 bg-canvas p-4 pb-48">
       <CustomerHeader
         restaurantName={session.restaurantName}
         tableNumber={session.tableNumber}
@@ -76,6 +79,16 @@ function CustomerMenu({ slug, session }: { slug: string; session: StoredTableSes
         session={session.token}
         calling={actions.call.isPending}
         onCall={(kind) => actions.call.mutate(kind)}
+      />
+      <AssistantSheet
+        slug={slug}
+        session={session.token}
+        sending={actions.send.isPending}
+        onAddDish={(dish) =>
+          actions.add.mutate({ menu_item_id: dish.id, quantity: 1, notes: null })
+        }
+        onConfirm={(orderId) => actions.send.mutateAsync(orderId)}
+        onOrderChange={() => queryClient.invalidateQueries({ queryKey: customerKeys.draft })}
       />
       <CartSheet
         draft={draft.data}
