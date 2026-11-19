@@ -12,9 +12,7 @@ class CallWaiterArgs(BaseModel):
 
 
 async def call_waiter(ctx: ToolContext, args: CallWaiterArgs) -> dict[str, Any]:
-    if ctx.table_id is None or ctx.session_id is None:
-        return {"error": "no_table"}
-    session = {"id": ctx.session_id, "table_id": ctx.table_id}
+    session = ctx.table_session()
     await run_db(lambda: create_call(ctx.db, ctx.restaurant_id, session, args.kind))
     return {"ok": True}
 
@@ -26,5 +24,6 @@ TOOLS = [
         params=CallWaiterArgs,
         handler=call_waiter,
         roles=frozenset({"customer"}),
+        label="Avisando al mozo…",
     ),
 ]

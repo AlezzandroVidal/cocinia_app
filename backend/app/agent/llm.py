@@ -1,7 +1,17 @@
+from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import Any
 
-from openai import AsyncOpenAI
+from openai import (
+    APIConnectionError,
+    APITimeoutError,
+    AsyncOpenAI,
+    AuthenticationError,
+    InternalServerError,
+    NotFoundError,
+    PermissionDeniedError,
+    RateLimitError,
+)
 
 from app.core.config import Settings
 
@@ -10,13 +20,17 @@ class LLMUnavailableError(Exception):
     pass
 
 
-@dataclass(frozen=True)
-class Provider:
-    name: str
-    base_url: str
-    api_key: str
-    model: str
-
+# Fallos del proveedor (cuota, caída, clave o modelo): se pasa al siguiente.
+# Un BadRequest es un error nuestro y no se oculta con failover.
+PROVIDER_ERRORS = (
+    APIConnectionError,
+    APITimeoutError,
+    RateLimitError,
+    InternalServerError,
+    AuthenticationError,
+    PermissionDeniedError,
+    NotFoundError,
+)
 
 # Verifica modelos vigentes antes de cada demo: los catálogos gratuitos cambian.
 _CATALOG = {
@@ -24,6 +38,14 @@ _CATALOG = {
     "groq": ("https://api.groq.com/openai/v1", "openai/gpt-oss-120b"),
     "openrouter": ("https://openrouter.ai/api/v1", "openrouter/free"),
 }
+
+
+@dataclass(frozen=True)
+class Provider:
+    name: str
+    base_url: str
+    api_key: str
+    model: str
 
 
 def build_providers(settings: Settings) -> list[Provider]:
@@ -43,28 +65,40 @@ class LLMClient:
     def __init__(self, providers: list[Provider], settings: Settings) -> None:
         self._providers = providers
         self._settings = settings
+        self._clients = {
+            p.name: AsyncOpenAI(
+                base_url=p.base_url,
+                api_key=p.api_key,
+                timeout=settings.llm_timeout_seconds,
+                max_retries=0,
+            )
+            for p in providers
+        }
 
-    async def chat(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]] | None = None):
-        last_error: Exception | None = None
+    async def stream(
+        self, messages: list[dict[str, Any]], tools: list[dict[str, Any]] | None = None
+    ) -> tuple[Provider, AsyncIterator[Any]]:
         for provider in self._providers:
-            client = AsyncOpenAI(base_url=provider.base_url, api_key=provider.api_key)
             extra = {"tools": tools} if tools else {}
             try:
-                return await client.chat.completions.create(
-                    model=provider.model, messages=messages, **extra
+                stream = await self._clients[provider.name].chat.completions.create(
+                    model=provider.model, messages=messages, stream=True, **extra
                 )
-            except Exception as exc:  # noqa: BLE001 - cualquier fallo pasa al siguiente proveedor
-                last_error = exc
-        raise LLMUnavailableError from last_error
+            except PROVIDER_ERRORS:
+                continue
+            return provider, stream
+        raise LLMUnavailableError
 
     async def embed(self, texts: list[str]) -> list[list[float]]:
         gemini = next((p for p in self._providers if p.name == "gemini"), None)
         if gemini is None:
             raise LLMUnavailableError("Se requiere Gemini para embeddings")
-        client = AsyncOpenAI(base_url=gemini.base_url, api_key=gemini.api_key)
-        response = await client.embeddings.create(
-            model=self._settings.embedding_model,
-            input=texts,
-            dimensions=self._settings.embedding_dimensions,
-        )
+        try:
+            response = await self._clients["gemini"].embeddings.create(
+                model=self._settings.embedding_model,
+                input=texts,
+                dimensions=self._settings.embedding_dimensions,
+            )
+        except PROVIDER_ERRORS as exc:
+            raise LLMUnavailableError("No se pudieron calcular embeddings") from exc
         return [item.embedding for item in response.data]
