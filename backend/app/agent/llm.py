@@ -90,6 +90,22 @@ class LLMClient:
             return provider, stream
         raise LLMUnavailableError
 
+    async def describe_image(self, prompt: str, data_url: str) -> str:
+        gemini = next((p for p in self._providers if p.name == "gemini"), None)
+        if gemini is None:
+            raise LLMUnavailableError("Se requiere Gemini para leer imágenes")
+        content = [
+            {"type": "text", "text": prompt},
+            {"type": "image_url", "image_url": {"url": data_url}},
+        ]
+        try:
+            response = await self._clients["gemini"].chat.completions.create(
+                model=gemini.model, messages=[{"role": "user", "content": content}]
+            )
+        except PROVIDER_ERRORS as exc:
+            raise LLMUnavailableError("No se pudo leer la imagen") from exc
+        return response.choices[0].message.content or ""
+
     async def embed(self, texts: list[str]) -> list[list[float]]:
         gemini = next((p for p in self._providers if p.name == "gemini"), None)
         if gemini is None:
