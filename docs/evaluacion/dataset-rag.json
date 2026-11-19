@@ -1,0 +1,112 @@
+[
+  {
+    "source": "faq",
+    "content": "Mascotas: se admiten mascotas pequeñas solo en la terraza.",
+    "metadata": {}
+  },
+  {
+    "source": "faq",
+    "content": "Delivery: no hacemos delivery; solo atención en el local y pedidos para llevar en caja.",
+    "metadata": {}
+  },
+  {
+    "source": "faq",
+    "content": "Pagos: aceptamos efectivo, tarjetas Visa y Mastercard, y Yape o Plin. El pago se hace en caja o con el mozo.",
+    "metadata": {}
+  },
+  {
+    "source": "faq",
+    "content": "Estacionamiento: no tenemos estacionamiento propio; hay uno público a media cuadra.",
+    "metadata": {}
+  },
+  {
+    "source": "menu",
+    "content": "Plato: Limonada frozen (Bebidas). Precio: S/ 14.00. Descripción: Limón, hielo y hierbabuena. Ingredientes: limón, hierbabuena. Alérgenos: ninguno registrado.",
+    "metadata": {
+      "menu_item_id": "7bfa6d61-2772-447c-8046-4120e4f26c69"
+    }
+  },
+  {
+    "source": "menu",
+    "content": "Plato: Arroz con mariscos (Platos de fondo). Precio: S/ 48.00. Descripción: Arroz al ají panca con mariscos del día. Ingredientes: arroz, mariscos, ají panca. Alérgenos: moluscos, crustaceos.",
+    "metadata": {
+      "menu_item_id": "b6aa63a9-4373-4f94-b615-f3cc76ae691a"
+    }
+  },
+  {
+    "source": "menu",
+    "content": "Plato: Tallarín saltado de verduras (Platos de fondo). Precio: S/ 30.00. Descripción: Fideos salteados con verduras al wok. Ingredientes: fideos, brócoli, zanahoria, salsa de soya. Alérgenos: soya, gluten.",
+    "metadata": {
+      "menu_item_id": "6224bf88-1a80-4990-a97e-8fa26e0e3f3d"
+    }
+  },
+  {
+    "source": "menu",
+    "content": "Plato: Suspiro limeño (Postres). Precio: S/ 18.00. Descripción: Dulce de leche con merengue al oporto. Ingredientes: leche, huevo, oporto. Alérgenos: lacteos, huevo, sulfitos.",
+    "metadata": {
+      "menu_item_id": "26ba8270-c771-472a-ad70-8735e34a65a5"
+    }
+  },
+  {
+    "source": "menu",
+    "content": "Plato: Chicha morada (Bebidas). Precio: S/ 12.00. Descripción: Refresco de maíz morado, jarra personal. Ingredientes: maíz morado, piña, canela. Alérgenos: ninguno registrado.",
+    "metadata": {
+      "menu_item_id": "6cfb2179-4f85-4467-8311-f6fb76df3f50"
+    }
+  },
+  {
+    "source": "menu",
+    "content": "Plato: Ceviche clásico (Entradas). Precio: S/ 38.00. Descripción: Pescado fresco en leche de tigre con cebolla y ají. Ingredientes: pescado, limón, cebolla, ají limo, camote. Alérgenos: pescado.",
+    "metadata": {
+      "menu_item_id": "a5eff4f6-d260-4814-8cee-5a18cd1b2b0d"
+    }
+  },
+  {
+    "source": "menu",
+    "content": "Plato: Causa limeña (Entradas). Precio: S/ 24.00. Descripción: Papa amarilla rellena de pollo y palta. Ingredientes: papa amarilla, pollo, palta, mayonesa. Alérgenos: huevo.",
+    "metadata": {
+      "menu_item_id": "f28e1ecd-4c3b-44b6-b86f-88c5ac3969cd"
+    }
+  },
+  {
+    "source": "menu",
+    "content": "Plato: Anticuchos (Entradas). Precio: S/ 28.00. Descripción: Brochetas de corazón de res marinadas en ají panca y vinagre. Ingredientes: corazón de res, ají panca, vinagre, papa. Alérgenos: sulfitos.",
+    "metadata": {
+      "menu_item_id": "5a066f16-6f76-4d04-baca-492839bb5956"
+    }
+  },
+  {
+    "source": "menu",
+    "content": "Plato: Lomo saltado (Platos de fondo). Precio: S/ 42.00. Descripción: Lomo fino salteado con cebolla, tomate y papas fritas. Ingredientes: lomo de res, cebolla, tomate, papa, salsa de soya. Alérgenos: soya, gluten.",
+    "metadata": {
+      "menu_item_id": "09b80510-c85e-44fb-8417-89ad62f6cd49"
+    }
+  },
+  {
+    "source": "menu",
+    "content": "Plato: Ají de gallina (Platos de fondo). Precio: S/ 36.00. Descripción: Pollo deshilachado en crema de ají amarillo y nueces. Ingredientes: pollo, ají amarillo, pan, nueces, leche. Alérgenos: lacteos, frutos_secos, gluten.",
+    "metadata": {
+      "menu_item_id": "ae8f4d47-af9f-4416-89aa-60956f2c8d57"
+    }
+  },
+  {
+    "source": "politicas",
+    "content": "Alergias: el personal puede confirmar trazas en cocina; ante duda se recomienda consultar con el mozo.",
+    "metadata": {}
+  },
+  {
+    "source": "politicas",
+    "content": "Reservas: se aceptan hasta con 2 horas de anticipación, máximo 10 personas por mesa; se guarda la mesa 15 minutos.",
+    "metadata": {}
+  },
+  {
+    "source": "politicas",
+    "content": "Horario: martes a domingo de 12:00 a 23:00. Lunes cerrado.",
+    "metadata": {}
+  },
+  {
+    "source": "politicas",
+    "content": "Terraza: disponible según el clima; en caso de lluvia se ofrece el salón interior.",
+    "metadata": {}
+  }
+]
