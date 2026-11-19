@@ -60,6 +60,9 @@ Las pantallas en vivo (salón, pedidos, cocina) se actualizan con Supabase Realt
 - **Paneles laterales** (`SidePanel`, sobre `Sheet`): formularios, cuenta y QR se abren desde la derecha; en móvil ocupan todo el ancho. Las confirmaciones destructivas siguen en un diálogo centrado (`ConfirmDialog`).
 - **Hojas inferiores** (`BottomSheet`, sobre Vaul): en la vista del comensal (plato, carrito, alergias, cuenta).
 - **Alertas** (`AppToaster`, Sonner sin estilos por defecto): tarjeta blanca con icono de color según el tipo (`success`, `danger`, `flame`).
+- **Asistente del personal**: botón «Asistente» en la cabecera; chat en panel lateral con sugerencias por rol y tarjetas «Confirmar» para acciones sensibles.
+- **Aviso proactivo** en el Salón: «Mesa 4 espera hace 17 min» cuando un pedido pasa 15 minutos en cocina.
+- Las alertas salen abajo a la derecha en escritorio (no tapan la cabecera) y arriba al centro en móvil (abajo están el carrito y el asistente).
 - **Notificaciones del personal**: la campana de la cabecera guarda los llamados y pedidos del turno con contador de no leídos; cada evento suena y muestra una alerta según el rol.
 
 ## Componentes y librerías

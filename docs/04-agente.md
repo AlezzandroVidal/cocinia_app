@@ -48,9 +48,22 @@ Failover solo ante fallos del proveedor (conexión, timeout, cuota 429, 5xx, cla
 | `call_waiter` | customer | Llamado de mozo o solicitud de cuenta |
 | `set_item_availability` | waiter, kitchen, admin | Marca un plato agotado o disponible |
 | `create_tables` | admin | Crea N mesas con su token QR |
+| `list_active_orders` | waiter, kitchen, admin | Pedidos activos con mesa, estado y minutos de espera |
+| `update_order_status` | waiter, kitchen, admin | Cambia el estado por número de mesa según el rol; cancelar solo se **propone** |
+| `list_open_calls` / `resolve_call` | waiter, admin | Llamados pendientes y marcar atendidos por mesa |
+| `open_table` | waiter, admin | Abre una mesa libre |
+| `close_table` | waiter, admin | **Propone** cobrar y cerrar (`confirm_action`) |
+| `service_summary` | waiter, admin | Mesas que esperan ≥ 15 min, pedidos listos y llamados |
+| `list_staff` | admin | Personal con rol y estado |
+| `invite_staff` / `deactivate_staff` | admin | **Proponen** invitar o desactivar; la contraseña temporal nunca pasa por el chat |
 | `check_weather`, `create_reservation` | — | Fase 7 |
-| `update_order_status`, `list_open_calls`, `manage_staff`, `import_menu_from_image` | — | Fase 6 |
 | `sales_report` | — | Fase 7 (consultas predefinidas, nunca SQL del modelo) |
+
+`search_menu` admite `include_unavailable` solo para el personal (para reactivar platos agotados); el comensal nunca ve platos agotados.
+
+**Acciones sensibles (`confirm_action`):** cerrar mesa, cancelar pedidos e invitar o desactivar personal nunca las ejecuta el modelo. La tool emite `{title, description, method, path, body}` y la interfaz muestra «Confirmar», que llama a ese endpoint REST con el token de la persona. Es el mismo principio que `confirm_order`.
+
+**Auditoría:** cada tool se guarda en `messages` (`role = tool`) con sus argumentos y si funcionó; la conversación guarda el `user_id` del personal.
 
 Las tools delegan en los servicios de `app/modules/`. Un `DomainError` vuelve al modelo como `{"error": "codigo"}`. El campo `ui` de un resultado se separa antes de enviarlo al modelo y se convierte en evento para la interfaz.
 
@@ -58,16 +71,21 @@ Las tools delegan en los servicios de `app/modules/`. Un `DomainError` vuelve al
 
 1. **Fuentes:** un chunk por plato (`source = menu`, generado desde `menu_items`) y documentos del restaurante (`politicas`, `faq`). Dataset en `docs/evaluacion/dataset-rag.md`.
 2. **Embeddings:** `gemini-embedding-001`, dimensión 768 (coincide con `vector(768)`). `make index-knowledge` regenera los chunks de la carta y calcula los embeddings que falten.
-3. **Recuperación:** `match_knowledge_hybrid` combina búsqueda de texto en español (`tsvector`) y similitud coseno con *Reciprocal Rank Fusion*, siempre filtrada por restaurante.
-4. **Umbral:** se descartan resultados sin coincidencia de texto y con similitud menor a `RAG_MIN_SIMILARITY` (0,55). Sin resultados, el agente dice que no tiene el dato.
-5. **Sin clave de Gemini** la búsqueda sigue funcionando solo por texto.
-6. **Alergias:** nunca se responden con el RAG; se usa `search_menu`, que es exacto.
+3. **Mantenimiento:** la pantalla Conocimiento (admin) añade FAQs y políticas, sube .txt/.md/.pdf (trozos de ~300 palabras con 40 de solapamiento), borra y reindexa. Crear, editar o borrar un plato regenera su chunk en segundo plano.
+4. **Recuperación:** `match_knowledge_hybrid` combina búsqueda de texto en español (`tsvector`) y similitud coseno con *Reciprocal Rank Fusion*, siempre filtrada por restaurante.
+5. **Umbral:** se descartan resultados sin coincidencia de texto y con similitud menor a `RAG_MIN_SIMILARITY` (0,55). Sin resultados, el agente dice que no tiene el dato.
+6. **Sin clave de Gemini** la búsqueda sigue funcionando solo por texto.
+7. **Alergias:** nunca se responden con el RAG; se usa `search_menu`, que es exacto.
+
+## Carta desde foto
+
+`POST /menu/import-image` envía la foto a Gemini (`agent/vision.py`) pidiendo JSON y lo valida con Pydantic: se descartan filas sin nombre o precio y alérgenos fuera del vocabulario. Devuelve una **vista previa** que el admin corrige; `POST /menu/import` crea las categorías que falten, omite platos repetidos y reindexa el RAG.
 
 ## Alérgenos (vocabulario cerrado)
 
 `gluten`, `crustaceos`, `huevo`, `pescado`, `mani`, `soya`, `lacteos`, `frutos_secos`, `apio`, `mostaza`, `sesamo`, `sulfitos`, `moluscos`, `altramuces`.
 
-## Reglas del agente (`cliente-v1`)
+## Reglas del agente (`v2`)
 
 - Solo datos obtenidos con tools; nunca inventa platos, precios ni políticas.
 - **Alergias:** siempre `search_menu` con `exclude_allergens`. Si falta el dato, lo dice y ofrece llamar al mozo.
