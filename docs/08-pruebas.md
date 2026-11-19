@@ -64,6 +64,10 @@ Registro de resultados por corrida en `docs/evaluacion/` (tabla caso × proveedo
 
 **Evaluación programada:** `.github/workflows/eval-agent.yml` corre cada lunes (y a mano desde Actions eligiendo el proveedor). Necesita los secretos `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `TABLE_SESSION_SECRET` y la clave del proveedor; sin ellos termina sin evaluar y lo indica en el resumen. Publica la tabla en el resumen de la corrida y el reporte como artefacto. Cada reporte indica la versión del prompt para comparar cambios.
 
+### Modelo propio
+
+`make eval-agent PROVIDER=ollama` evalúa el modelo de `training/` con los mismos casos. La evaluación offline del entrenamiento (base vs. ajustado sobre el split de prueba) queda en `training/output/metrics.json` y se resume en `docs/evaluacion/`.
+
 ### Prueba de carga
 
 `make load-test` (con `make api` corriendo) simula mesas simultáneas: abre su sesión como lo haría el mozo, canjea el QR, carga la carta y, con `--chat`, conversa con el agente. Al final cierra las sesiones que abrió e imprime mediana, p95 y errores por endpoint. Resultados en `docs/evaluacion/<fecha>-carga.md`.

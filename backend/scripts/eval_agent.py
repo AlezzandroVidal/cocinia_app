@@ -151,7 +151,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="Evalúa al agente con los casos de docs/evaluacion"
     )
-    parser.add_argument("--provider", required=True, choices=["groq", "gemini", "openrouter"])
+    parser.add_argument(
+        "--provider", required=True, choices=["groq", "gemini", "openrouter", "ollama"]
+    )
     parser.add_argument("--restaurant", default="demo")
     parser.add_argument(
         "--table", type=int, default=6, help="Mesa libre que se usa y se cierra al final"
