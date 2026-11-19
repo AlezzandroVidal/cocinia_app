@@ -9,7 +9,7 @@ CHICHA = "00000000-0000-0000-0000-0000000000c2"
 SOLD_OUT = "00000000-0000-0000-0000-0000000000c3"
 CATEGORY = "00000000-0000-0000-0000-0000000000d1"
 QR = "00000000-0000-0000-0000-0000000000e4"
-PLAN = {"pos_x": 40, "pos_y": 40, "width": 80, "height": 80}
+PLAN = {"pos_x": 40, "pos_y": 40, "width": 80, "height": 80, "area": "indoor"}
 OTHER_TABLE = "00000000-0000-0000-0000-0000000000b4"
 
 
@@ -17,7 +17,8 @@ def demo_db() -> FakeSupabase:
     return FakeSupabase(
         restaurants=[
             {"id": RESTAURANT, "name": "Demo", "currency": "PEN", "tax_rate": 0.18,
-             "service_rate": 0, "slug": "demo", "timezone": "America/Lima", "opening_hours": {}},
+             "service_rate": 0, "slug": "demo", "timezone": "America/Lima", "opening_hours": {},
+             "latitude": -12.12, "longitude": -77.03},
             {"id": OTHER_RESTAURANT, "name": "Otro", "currency": "PEN", "tax_rate": 0.18,
              "service_rate": 0, "slug": "otro", "timezone": "America/Lima", "opening_hours": {}},
         ],

@@ -81,3 +81,9 @@ from public.restaurants r,
           (5, 680, 130, 120, 120, 'round'), (6, 680, 400, 120, 120, 'round')
   ) as p (number, x, y, w, h, shape)
 where r.slug = 'demo' and t.restaurant_id = r.id and t.number = p.number;
+
+-- Zonas del plano demo: las mesas redondas están en la terraza
+update public.dining_tables t
+set area = case when t.shape = 'round' then 'terrace' else 'indoor' end
+from public.restaurants r
+where r.slug = 'demo' and t.restaurant_id = r.id;
