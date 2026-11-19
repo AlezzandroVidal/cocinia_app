@@ -1,17 +1,37 @@
 from typing import Any
 
-from app.agent.llm import LLMClient
+from app.agent.llm import LLMUnavailableError
 from app.agent.tools.base import ToolContext
+from app.core.config import get_settings
 from app.db.client import run_db
 
+Row = dict[str, Any]
 
-async def retrieve(
-    ctx: ToolContext, llm: LLMClient, query: str, k: int = 5
-) -> list[dict[str, Any]]:
-    [vector] = await llm.embed([query])
-    params = {"p_restaurant": ctx.restaurant_id, "p_embedding": vector, "p_k": k}
-    rows = await run_db(lambda: ctx.db.rpc("match_knowledge", params).execute().data)
+
+def relevant(rows: list[Row], min_similarity: float) -> list[Row]:
+    # Coincidencia literal o vector suficientemente cercano; lo demás es ruido que invita a inventar
+    return [r for r in rows if r["lexical"] or r["similarity"] >= min_similarity]
+
+
+async def _embedding(ctx: ToolContext, query: str) -> list[float] | None:
+    if ctx.llm is None:
+        return None
+    try:
+        [vector] = await ctx.llm.embed([query])
+    except LLMUnavailableError:
+        return None
+    return vector
+
+
+async def retrieve(ctx: ToolContext, query: str, k: int = 5) -> list[Row]:
+    params = {
+        "p_restaurant": ctx.restaurant_id,
+        "p_query": query,
+        "p_embedding": await _embedding(ctx, query),
+        "p_k": k,
+    }
+    rows = await run_db(lambda: ctx.db.rpc("match_knowledge_hybrid", params).execute().data)
     return [
         {"source": r["source"], "content": r["content"], "similarity": round(r["similarity"], 3)}
-        for r in rows
+        for r in relevant(rows, get_settings().rag_min_similarity)
     ]
