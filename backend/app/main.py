@@ -9,6 +9,7 @@ from app.core.rate_limit import limiter
 from app.modules.calls.router import router as calls_router
 from app.modules.health.router import router as health_router
 from app.modules.knowledge.router import router as knowledge_router
+from app.modules.menu.import_router import router as menu_import_router
 from app.modules.menu.router import router as menu_router
 from app.modules.orders.router import router as orders_router
 from app.modules.restaurants.router import router as restaurants_router
@@ -22,6 +23,7 @@ API_ROUTERS = [
     sessions_router,
     restaurants_router,
     menu_router,
+    menu_import_router,
     orders_router,
     calls_router,
     staff_router,
