@@ -29,6 +29,8 @@ DEFAULTS: dict[str, Callable[[], Row]] = {
     "order_items": lambda: {"notes": None},
     "waiter_calls": lambda: {"kind": "waiter", "created_at": _now(), "resolved_at": None},
     "menu_categories": lambda: {"sort_order": 0},
+    "profiles": lambda: {"is_active": True, "created_at": _now()},
+    "knowledge_chunks": lambda: {"metadata": {}, "embedding": None, "created_at": _now()},
     "menu_items": lambda: {
         "description": "",
         "ingredients": [],
@@ -38,6 +40,14 @@ DEFAULTS: dict[str, Callable[[], Row]] = {
         "category_id": None,
     },
 }
+
+
+def _field(row: Row, col: str) -> Any:
+    # Soporta filtros JSON de PostgREST como "metadata->>menu_item_id"
+    if "->>" in col:
+        column, key = col.split("->>")
+        return (row.get(column) or {}).get(key)
+    return row.get(col)
 
 
 @dataclass
@@ -76,7 +86,7 @@ class FakeQuery:
         return self
 
     def eq(self, col: str, value: Any) -> "FakeQuery":
-        return self._where(lambda r: str(r.get(col)) == str(value))
+        return self._where(lambda r: str(_field(r, col)) == str(value))
 
     def neq(self, col: str, value: Any) -> "FakeQuery":
         return self._where(lambda r: str(r.get(col)) != str(value))

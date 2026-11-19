@@ -8,12 +8,11 @@ from pydantic import BaseModel, Field
 from supabase import Client
 
 from app.agent import conversations
-from app.agent.llm import LLMClient, LLMUnavailableError, build_providers
+from app.agent.llm import LLMClient, LLMUnavailableError, get_llm
 from app.agent.runner import run_agent
 from app.agent.sse import sse
 from app.agent.tools import build_registry
 from app.agent.tools.base import ToolContext, ToolRegistry
-from app.core.config import get_settings
 from app.core.deps import Actor, get_actor
 from app.core.rate_limit import chat_limit, limiter
 from app.db.client import get_db, run_db
@@ -27,12 +26,6 @@ UNAVAILABLE = "El asistente no está disponible ahora. Puedes pedir desde la car
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=MAX_TEXT)
     conversation_id: str | None = Field(default=None, max_length=64)
-
-
-@lru_cache
-def get_llm() -> LLMClient:
-    settings = get_settings()
-    return LLMClient(build_providers(settings), settings)
 
 
 @lru_cache

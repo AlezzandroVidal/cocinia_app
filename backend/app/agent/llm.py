@@ -1,5 +1,6 @@
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Any
 
 from openai import (
@@ -13,7 +14,7 @@ from openai import (
     RateLimitError,
 )
 
-from app.core.config import Settings
+from app.core.config import Settings, get_settings
 
 
 class LLMUnavailableError(Exception):
@@ -102,3 +103,9 @@ class LLMClient:
         except PROVIDER_ERRORS as exc:
             raise LLMUnavailableError("No se pudieron calcular embeddings") from exc
         return [item.embedding for item in response.data]
+
+
+@lru_cache
+def get_llm() -> LLMClient:
+    settings = get_settings()
+    return LLMClient(build_providers(settings), settings)

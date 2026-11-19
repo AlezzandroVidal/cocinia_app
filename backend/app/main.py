@@ -8,10 +8,12 @@ from app.core.logging import configure_logging, request_context
 from app.core.rate_limit import limiter
 from app.modules.calls.router import router as calls_router
 from app.modules.health.router import router as health_router
+from app.modules.knowledge.router import router as knowledge_router
 from app.modules.menu.router import router as menu_router
 from app.modules.orders.router import router as orders_router
 from app.modules.restaurants.router import router as restaurants_router
 from app.modules.sessions.router import router as sessions_router
+from app.modules.staff.router import router as staff_router
 from app.modules.tables.router import router as tables_router
 
 API_PREFIX = "/api/v1"
@@ -22,6 +24,8 @@ API_ROUTERS = [
     menu_router,
     orders_router,
     calls_router,
+    staff_router,
+    knowledge_router,
     agent_router,
 ]
 
