@@ -48,6 +48,14 @@ export const router = createBrowserRouter([
             ),
           },
           {
+            path: "admin/floor-plan",
+            ...page(() =>
+              import("@/features/admin/pages/floor-plan-page").then((m) => ({
+                Component: m.FloorPlanPage,
+              })),
+            ),
+          },
+          {
             path: "admin/menu",
             ...page(() =>
               import("@/features/admin/pages/menu-page").then((m) => ({ Component: m.MenuPage })),

@@ -39,6 +39,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tables/layout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save Layout */
+        put: operations["save_layout_api_v1_tables_layout_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tables/{table_id}": {
         parameters: {
             query?: never;
@@ -681,6 +698,11 @@ export interface components {
             /** Is Available */
             is_available?: boolean | null;
         };
+        /** LayoutIn */
+        LayoutIn: {
+            /** Tables */
+            tables: components["schemas"]["TableLayout"][];
+        };
         /** OrderLineOut */
         OrderLineOut: {
             /**
@@ -795,6 +817,27 @@ export interface components {
              */
             status: "draft" | "pending" | "preparing" | "ready" | "served" | "cancelled";
         };
+        /** TableLayout */
+        TableLayout: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Pos X */
+            pos_x: number;
+            /** Pos Y */
+            pos_y: number;
+            /** Width */
+            width: number;
+            /** Height */
+            height: number;
+            /**
+             * Shape
+             * @enum {string}
+             */
+            shape: "square" | "round";
+        };
         /** TableOut */
         TableOut: {
             /**
@@ -813,6 +856,19 @@ export interface components {
             qr_token: string;
             /** Is Active */
             is_active: boolean;
+            /** Pos X */
+            pos_x: number;
+            /** Pos Y */
+            pos_y: number;
+            /** Width */
+            width: number;
+            /** Height */
+            height: number;
+            /**
+             * Shape
+             * @enum {string}
+             */
+            shape: "square" | "round";
         };
         /** TableSessionOut */
         TableSessionOut: {
@@ -939,6 +995,42 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_layout_api_v1_tables_layout_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-table-session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LayoutIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -12,7 +12,7 @@ import {
 import { cn } from "@/lib/utils";
 
 interface SidePanelProps {
-  trigger: ReactNode;
+  trigger?: ReactNode;
   title: string;
   description?: string;
   footer?: ReactNode;
@@ -34,7 +34,7 @@ export function SidePanel({
 }: SidePanelProps) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetTrigger asChild>{trigger}</SheetTrigger>
+      {trigger && <SheetTrigger asChild>{trigger}</SheetTrigger>}
       <SheetContent side="right" className={cn("w-full gap-0 sm:max-w-md", wide && "sm:max-w-lg")}>
         <SheetHeader className="border-b p-5 pr-12">
           <SheetTitle className="text-lg font-extrabold text-ink">{title}</SheetTitle>
