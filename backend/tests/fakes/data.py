@@ -9,6 +9,7 @@ CHICHA = "00000000-0000-0000-0000-0000000000c2"
 SOLD_OUT = "00000000-0000-0000-0000-0000000000c3"
 CATEGORY = "00000000-0000-0000-0000-0000000000d1"
 QR = "00000000-0000-0000-0000-0000000000e4"
+PLAN = {"pos_x": 40, "pos_y": 40, "width": 80, "height": 80}
 OTHER_TABLE = "00000000-0000-0000-0000-0000000000b4"
 
 
@@ -22,9 +23,10 @@ def demo_db() -> FakeSupabase:
         ],
         dining_tables=[
             {"id": TABLE, "restaurant_id": RESTAURANT, "number": 4, "seats": 4,
-             "qr_token": QR, "is_active": True},
+             "qr_token": QR, "is_active": True, **PLAN, "shape": "square"},
             {"id": OTHER_TABLE, "restaurant_id": OTHER_RESTAURANT, "number": 1, "seats": 4,
-             "qr_token": "00000000-0000-0000-0000-0000000000e9", "is_active": True},
+             "qr_token": "00000000-0000-0000-0000-0000000000e9", "is_active": True,
+             **PLAN, "shape": "round"},
         ],
         table_sessions=[
             {"id": SESSION, "restaurant_id": RESTAURANT, "table_id": TABLE,

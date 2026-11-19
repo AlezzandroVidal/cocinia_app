@@ -14,7 +14,16 @@ def _now() -> str:
 
 # Valores por defecto que en la BD real pone Postgres
 DEFAULTS: dict[str, Callable[[], Row]] = {
-    "dining_tables": lambda: {"qr_token": str(uuid4()), "is_active": True, "seats": 4},
+    "dining_tables": lambda: {
+        "qr_token": str(uuid4()),
+        "is_active": True,
+        "seats": 4,
+        "pos_x": 0,
+        "pos_y": 0,
+        "width": 80,
+        "height": 80,
+        "shape": "square",
+    },
     "table_sessions": lambda: {"opened_at": _now(), "closed_at": None, "opened_by": None},
     "orders": lambda: {"status": "draft", "notes": None, "created_at": _now()},
     "order_items": lambda: {"notes": None},
