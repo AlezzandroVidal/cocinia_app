@@ -1,4 +1,4 @@
-.PHONY: setup api web test lint db-push db-seed db-test db-types create-staff api-types
+.PHONY: setup api web test lint db-push db-seed db-test db-types db-images create-staff api-types
 
 setup:
 	cd backend && uv sync
@@ -30,6 +30,9 @@ db-test:
 db-types:
 	set -a && . ./supabase/.env && npx supabase@3.2.0 gen types typescript --remote "$$SUPABASE_DB_URL" --schema public > frontend/src/lib/database.types.ts
 	cd frontend && npx prettier --write src/lib/database.types.ts
+
+db-images:
+	cd backend && uv run python -m scripts.upload_dish_images
 
 # Uso: make create-staff ARGS='--email a@b.c --password xxxxxx --role admin --name "Admin"'
 create-staff:

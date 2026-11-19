@@ -21,7 +21,13 @@ export function ProductCard({ item, onAdd, disabled }: ProductCardProps) {
     >
       <div className="grid size-20 place-items-center overflow-hidden rounded-full bg-primary-50 text-primary-600">
         {item.image_url ? (
-          <img src={item.image_url} alt="" className="size-full object-cover" />
+          <img
+            src={item.image_url}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="size-full object-cover"
+          />
         ) : (
           <Soup className="size-8" />
         )}
