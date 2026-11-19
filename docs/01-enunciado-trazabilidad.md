@@ -32,9 +32,9 @@ Fuente: *Redes Neuronales Artificiales 2026-2 — Proyecto del Curso*, opción *
 
 ## Entregables finales
 
-- [ ] Informe que describe todos los puntos (se arma desde `docs/`)
+- [ ] Informe que describe todos los puntos (guía en `docs/informe/`)
 - [ ] Presentación de la exposición
-- [ ] Dataset del RAG (`backend/data/` o export de `knowledge_chunks`)
+- [x] Dataset del RAG (`docs/evaluacion/dataset-rag.json`, con `make export-dataset`)
 - [ ] Código fuente de la implementación y del RAG
 - [ ] Exposición en la semana 15 con demo en vivo (5 min por integrante)
 
