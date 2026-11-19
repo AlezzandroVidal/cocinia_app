@@ -18,9 +18,9 @@
 
 ## Opción D — Modelo propio
 
-- [ ] Dataset de ajuste fino desde las tools reales + OASST1 en español (`make train-data`)
-- [ ] QLoRA de Llama 3.2 3B en Kaggle con evaluación offline base vs. ajustado (`make train-push`)
-- [ ] Proveedor `ollama` en el backend y evaluación del agente con el modelo propio
+- [x] Dataset de ajuste fino desde las tools reales + OASST1 en español (`make train-data`)
+- [x] QLoRA de Llama 3.2 3B en Kaggle con evaluación offline base vs. ajustado (`make train-push`): tool correcta 72 % → 98 %, argumentos exactos 31 % → 93 %
+- [x] Proveedor `ollama` en el backend con `cocinia-llama` como último respaldo del failover
 
 ## Opción E — Chat estilo ChatGPT
 
