@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     public_app_url: str = "http://localhost:5173"
 
     gemini_api_key: str = ""
+    # El catálogo gratuito cambia seguido: se elige el modelo sin tocar código
+    gemini_model: str = "gemini-3.5-flash-lite"
     groq_api_key: str = ""
     openrouter_api_key: str = ""
     llm_order: Annotated[list[str], NoDecode] = ["groq", "gemini", "openrouter"]

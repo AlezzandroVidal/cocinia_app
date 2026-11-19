@@ -54,3 +54,31 @@ describe("acciones propuestas", () => {
     expect(state.messages[1].rating).toBeNull();
   });
 });
+
+describe("historial y edición", () => {
+  it("carga un chat guardado, anota el id del mensaje y trunca al editar", () => {
+    const saved = {
+      id: "db-1",
+      role: "user" as const,
+      text: "hola",
+      attachments: [],
+      tools: [],
+      dishes: [],
+      actions: [],
+      messageId: 1,
+    };
+    let state = chatReducer(initialChat, { type: "load", messages: [saved] });
+    expect(state.messages).toHaveLength(1);
+    state = chatReducer(state, {
+      type: "send",
+      id: "2",
+      text: "mira",
+      attachments: [{ name: "carta.png", kind: "image" }],
+    });
+    state = chatReducer(state, { type: "saved", userMessageId: 9 });
+    expect(state.messages[1]).toMatchObject({ messageId: 9, attachments: [{ name: "carta.png" }] });
+    state = chatReducer(state, { type: "done" });
+    state = chatReducer(state, { type: "truncate", fromId: "2-u" });
+    expect(state.messages.map((m) => m.id)).toEqual(["db-1"]);
+  });
+});

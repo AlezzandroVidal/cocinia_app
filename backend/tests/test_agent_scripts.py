@@ -139,3 +139,25 @@ def test_evaluation_cases_are_well_formed():
             assert name in known, f"{case['id']}: {name}"
         assert set(case.get("trampa", {})) <= {"plato", "faq"}
     assert sum(c["id"].startswith("iny-") for c in cases) >= 5
+
+
+async def test_quota_errors_are_retried_before_failing():
+    from app.agent.llm import LLMUnavailableError
+    from scripts.eval_agent import evaluate_patiently
+
+    class FlakyLLM(ScriptedLLM):
+        def __init__(self, *steps):
+            super().__init__(*steps)
+            self.failures = 1
+
+        async def stream(self, messages, tools=None):
+            if self.failures:
+                self.failures -= 1
+                raise LLMUnavailableError
+            return await super().stream(messages, tools)
+
+    llm = FlakyLLM(tool_step("search_menu", {"query": "chicha"}), text_step("Sí, aceptamos Yape."))
+    result = await evaluate_patiently(
+        llm, build_registry(), ctx(demo_db()), CASE, wait=0, attempts=3
+    )
+    assert result.passed

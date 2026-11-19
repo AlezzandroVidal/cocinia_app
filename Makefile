@@ -48,7 +48,7 @@ index-knowledge:
 	cd backend && uv run python -m scripts.index_knowledge
 
 eval-agent:
-	cd backend && uv run python -m scripts.eval_agent --provider $(or $(PROVIDER),gemini)
+	cd backend && uv run python -m scripts.eval_agent --provider $(or $(PROVIDER),gemini) $(ARGS)
 
 # Pedidos servidos de ejemplo (30 días) para los reportes; ARGS=--clear los borra
 db-demo-history:

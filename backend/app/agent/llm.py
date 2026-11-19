@@ -35,7 +35,8 @@ PROVIDER_ERRORS = (
 
 # Verifica modelos vigentes antes de cada demo: los catálogos gratuitos cambian.
 _CATALOG = {
-    "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai/", "gemini-2.5-flash"),
+    # El modelo de Gemini sale de GEMINI_MODEL
+    "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai/", ""),
     "groq": ("https://api.groq.com/openai/v1", "openai/gpt-oss-120b"),
     "openrouter": ("https://openrouter.ai/api/v1", "openrouter/free"),
 }
@@ -72,7 +73,8 @@ def build_providers(settings: Settings) -> list[Provider]:
         if name == "ollama" and settings.ollama_base_url:
             providers.append(_ollama(settings))
         elif name in _CATALOG and keys.get(name):
-            providers.append(Provider(name, _CATALOG[name][0], keys[name], _CATALOG[name][1]))
+            model = settings.gemini_model if name == "gemini" else _CATALOG[name][1]
+            providers.append(Provider(name, _CATALOG[name][0], keys[name], model))
     return providers
 
 
@@ -93,6 +95,10 @@ class LLMClient:
     @property
     def primary(self) -> str | None:
         return self._providers[0].name if self._providers else None
+
+    @property
+    def model(self) -> str | None:
+        return self._providers[0].model if self._providers else None
 
     async def stream(
         self, messages: list[dict[str, Any]], tools: list[dict[str, Any]] | None = None

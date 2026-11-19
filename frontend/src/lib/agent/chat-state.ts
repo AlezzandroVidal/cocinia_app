@@ -26,15 +26,22 @@ export interface ChatTool {
   ok: boolean;
 }
 
+export interface ChatAttachment {
+  name: string;
+  kind: "image" | "document";
+}
+
 export interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   text: string;
+  attachments: ChatAttachment[];
   tools: ChatTool[];
   dishes: ChatDish[];
   confirm?: ChatConfirm;
   actions: ChatAction[];
   error?: string;
+  /** id en la base: permite editar (usuario) o valorar (asistente) */
   messageId?: number;
   rating?: Rating;
 }
@@ -47,7 +54,10 @@ export interface ChatState {
 }
 
 export type ChatEvent =
-  | { type: "send"; id: string; text: string }
+  | { type: "send"; id: string; text: string; attachments?: ChatAttachment[] }
+  | { type: "load"; messages: ChatMessage[] }
+  | { type: "saved"; userMessageId: number }
+  | { type: "truncate"; fromId: string }
   | { type: "delta"; text: string }
   | { type: "tool"; tool: ChatTool }
   | { type: "items"; dishes: ChatDish[] }
@@ -59,10 +69,16 @@ export type ChatEvent =
 
 export const initialChat: ChatState = { messages: [], streaming: false };
 
-const empty = (id: string, role: ChatMessage["role"], text = ""): ChatMessage => ({
+const empty = (
+  id: string,
+  role: ChatMessage["role"],
+  text = "",
+  attachments: ChatAttachment[] = [],
+): ChatMessage => ({
   id,
   role,
   text,
+  attachments,
   tools: [],
   dishes: [],
   actions: [],
@@ -81,10 +97,23 @@ export function chatReducer(state: ChatState, action: ChatEvent): ChatState {
         streaming: true,
         messages: [
           ...state.messages,
-          empty(`${action.id}-u`, "user", action.text),
+          empty(`${action.id}-u`, "user", action.text, action.attachments),
           empty(`${action.id}-a`, "assistant"),
         ],
       };
+    case "load":
+      return { messages: action.messages, streaming: false };
+    case "saved": {
+      // El mensaje del usuario es el penúltimo: el último es la respuesta en curso
+      const messages = [...state.messages];
+      const index = messages.length - 2;
+      messages[index] = { ...messages[index], messageId: action.userMessageId };
+      return { ...state, messages };
+    }
+    case "truncate": {
+      const index = state.messages.findIndex((m) => m.id === action.fromId);
+      return index < 0 ? state : { ...state, messages: state.messages.slice(0, index) };
+    }
     case "delta":
       return updateLast(state, (m) => ({ ...m, text: m.text + action.text }));
     case "tool":
