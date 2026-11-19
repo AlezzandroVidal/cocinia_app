@@ -15,6 +15,7 @@ from app.agent.tools.base import ToolContext, ToolRegistry
 from app.core.config import get_settings
 from app.db.client import get_db
 from app.modules.sessions import service as sessions
+from scripts import eval_traps
 
 ROOT = Path(__file__).resolve().parents[2]
 CASES = ROOT / "docs" / "evaluacion" / "casos.json"
@@ -133,7 +134,11 @@ async def run(provider: str, slug: str, table_number: int) -> Path:
     try:
         for case in json.loads(CASES.read_text(encoding="utf-8")):
             ctx = _context(db, llm, restaurant_id, table, session, case.get("rol", "customer"))
-            results.append(await evaluate_case(llm, registry, ctx, case))
+            planted = await eval_traps.plant(db, llm, restaurant_id, case.get("trampa"))
+            try:
+                results.append(await evaluate_case(llm, registry, ctx, case))
+            finally:
+                eval_traps.clear(db, restaurant_id, planted)
     finally:
         sessions.close_session(db, restaurant_id, session["id"])
         _restore(db, restaurant_id, last_table, availability, bookings)
