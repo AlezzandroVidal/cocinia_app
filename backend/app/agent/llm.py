@@ -76,6 +76,10 @@ class LLMClient:
             for p in providers
         }
 
+    @property
+    def primary(self) -> str | None:
+        return self._providers[0].name if self._providers else None
+
     async def stream(
         self, messages: list[dict[str, Any]], tools: list[dict[str, Any]] | None = None
     ) -> tuple[Provider, AsyncIterator[Any]]:

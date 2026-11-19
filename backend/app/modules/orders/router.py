@@ -9,7 +9,7 @@ from app.core.errors import DomainError
 from app.core.pagination import Page, page_params
 from app.db.client import get_db, run_db
 from app.modules.orders import service
-from app.modules.orders.schemas import DraftItemIn, OrderOut, StatusIn
+from app.modules.orders.schemas import ConfirmIn, DraftItemIn, OrderOut, StatusIn
 from app.modules.orders.status import OrderStatus
 from app.modules.sessions.service import require_open_session
 
@@ -55,9 +55,15 @@ async def remove_item(
 
 
 @router.post("/{order_id}/confirm")
-async def confirm(order_id: UUID, actor: Ordering, db: Db) -> OrderOut:
+async def confirm(
+    order_id: UUID, actor: Ordering, db: Db, body: ConfirmIn | None = None
+) -> OrderOut:
     session_id = actor.session_id if actor.is_customer else None
-    return await run_db(lambda: service.confirm(db, actor.restaurant_id, str(order_id), session_id))
+    # Origen para medir la conversión del bot; el personal siempre cuenta como "staff"
+    source = (body or ConfirmIn()).source if actor.is_customer else "staff"
+    return await run_db(
+        lambda: service.confirm(db, actor.restaurant_id, str(order_id), session_id, source)
+    )
 
 
 @router.get("/mine")

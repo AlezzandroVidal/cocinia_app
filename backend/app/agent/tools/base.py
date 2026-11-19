@@ -17,6 +17,7 @@ class ToolContext:
     session_id: str | None = None
     user_id: str | None = None
     llm: Any = None
+    conversation_id: str | None = None
 
     def table_session(self) -> dict[str, str]:
         if self.table_id is None or self.session_id is None:
