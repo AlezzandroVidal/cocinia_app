@@ -70,6 +70,14 @@ export const router = createBrowserRouter([
             ),
           },
           {
+            path: "admin/reports",
+            ...page(() =>
+              import("@/features/admin/pages/reports-page").then((m) => ({
+                Component: m.ReportsPage,
+              })),
+            ),
+          },
+          {
             path: "admin/menu",
             ...page(() =>
               import("@/features/admin/pages/menu-page").then((m) => ({ Component: m.MenuPage })),
@@ -93,6 +101,14 @@ export const router = createBrowserRouter([
             ...page(() =>
               import("@/features/waiter/pages/floor-page").then((m) => ({
                 Component: m.FloorPage,
+              })),
+            ),
+          },
+          {
+            path: "reservations",
+            ...page(() =>
+              import("@/features/reservations/pages/reservations-page").then((m) => ({
+                Component: m.ReservationsPage,
               })),
             ),
           },
@@ -126,6 +142,14 @@ export const router = createBrowserRouter([
         ],
       },
     ],
+  },
+  {
+    path: "/reservas/cancelar",
+    ...page(() =>
+      import("@/features/customer/pages/cancel-reservation-page").then((m) => ({
+        Component: m.CancelReservationPage,
+      })),
+    ),
   },
   {
     path: "/r/:slug",

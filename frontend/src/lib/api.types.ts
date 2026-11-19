@@ -608,6 +608,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reservations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Reservations */
+        get: operations["list_reservations_api_v1_reservations_get"];
+        put?: never;
+        /** Create Reservation */
+        post: operations["create_reservation_api_v1_reservations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reservations/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Availability */
+        get: operations["availability_api_v1_reservations_availability_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reservations/{reservation_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change Status */
+        patch: operations["change_status_api_v1_reservations__reservation_id__status_patch"];
+        trace?: never;
+    };
+    "/api/v1/public/reservations/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel By Link */
+        post: operations["cancel_by_link_api_v1_public_reservations_cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/weather": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Weather */
+        get: operations["weather_api_v1_weather_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sales */
+        get: operations["sales_api_v1_reports_sales_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/agent/chat": {
         parameters: {
             query?: never;
@@ -640,6 +743,18 @@ export interface components {
         AvailabilityIn: {
             /** Available */
             available: boolean;
+        };
+        /** AvailabilityOut */
+        AvailabilityOut: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Party Size */
+            party_size: number;
+            /** Slots */
+            slots: components["schemas"]["Slot"][];
         };
         /** BillLine */
         BillLine: {
@@ -733,6 +848,11 @@ export interface components {
             /** Resolved At */
             resolved_at: string | null;
         };
+        /** CancelIn */
+        CancelIn: {
+            /** Token */
+            token: string;
+        };
         /** CategoryIn */
         CategoryIn: {
             /** Name */
@@ -792,6 +912,18 @@ export interface components {
             /** Embedded */
             embedded: boolean;
         };
+        /** DaySales */
+        DaySales: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Orders */
+            orders: number;
+            /** Total */
+            total: number;
+        };
         /** DocumentIn */
         DocumentIn: {
             /**
@@ -829,6 +961,13 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HourOrders */
+        HourOrders: {
+            /** Hour */
+            hour: number;
+            /** Orders */
+            orders: number;
         };
         /** ImportIn */
         ImportIn: {
@@ -937,6 +1076,15 @@ export interface components {
             image_url: string | null;
             /** Is Available */
             is_available: boolean;
+        };
+        /** ItemSales */
+        ItemSales: {
+            /** Name */
+            name: string;
+            /** Quantity */
+            quantity: number;
+            /** Total */
+            total: number;
         };
         /** ItemUpdate */
         ItemUpdate: {
@@ -1064,6 +1212,93 @@ export interface components {
             /** Embedded */
             embedded: number | null;
         };
+        /** ReservationIn */
+        ReservationIn: {
+            /** Guest Name */
+            guest_name: string;
+            /** Email */
+            email?: string | null;
+            /** Party Size */
+            party_size: number;
+            /**
+             * Starts At
+             * Format: date-time
+             * @description Sin zona horaria se interpreta en la hora del restaurante
+             */
+            starts_at: string;
+            /**
+             * Area
+             * @default any
+             */
+            area: ("indoor" | "terrace") | "any";
+            /** Notes */
+            notes?: string | null;
+        };
+        /** ReservationOut */
+        ReservationOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Table Id */
+            table_id: string | null;
+            /** Table Number */
+            table_number: number | null;
+            /** Guest Name */
+            guest_name: string;
+            /** Email */
+            email: string | null;
+            /** Party Size */
+            party_size: number;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /**
+             * Area
+             * @enum {string}
+             */
+            area: "indoor" | "terrace";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "confirmed" | "cancelled" | "seated";
+            /** Notes */
+            notes: string | null;
+        };
+        /** ReservationStatusIn */
+        ReservationStatusIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "confirmed" | "cancelled" | "seated";
+        };
+        /** SalesReport */
+        SalesReport: {
+            /** Days */
+            days: number;
+            /** Total */
+            total: number;
+            /** Orders */
+            orders: number;
+            /** Average Ticket */
+            average_ticket: number;
+            /** By Day */
+            by_day: components["schemas"]["DaySales"][];
+            /** Top Items */
+            top_items: components["schemas"]["ItemSales"][];
+            /** By Hour */
+            by_hour: components["schemas"]["HourOrders"][];
+        };
         /** SessionOut */
         SessionOut: {
             /**
@@ -1083,6 +1318,15 @@ export interface components {
             opened_at: string;
             /** Closed At */
             closed_at: string | null;
+        };
+        /** Slot */
+        Slot: {
+            /** Time */
+            time: string;
+            /** Indoor */
+            indoor: boolean;
+            /** Terrace */
+            terrace: boolean;
         };
         /** StaffInvite */
         StaffInvite: {
@@ -1260,6 +1504,19 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** WeatherOut */
+        WeatherOut: {
+            /** Available */
+            available: boolean;
+            /** Rain Probability */
+            rain_probability?: number | null;
+            /** Temperature */
+            temperature?: number | null;
+            /** Summary */
+            summary?: string | null;
+            /** Suggested Area */
+            suggested_area?: ("indoor" | "terrace") | null;
         };
     };
     responses: never;
@@ -2763,6 +3020,250 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReindexOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_reservations_api_v1_reservations_get: {
+        parameters: {
+            query: {
+                day: string;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-table-session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservationOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_reservation_api_v1_reservations_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-table-session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReservationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    availability_api_v1_reservations_availability_get: {
+        parameters: {
+            query: {
+                day: string;
+                party_size: number;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-table-session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_status_api_v1_reservations__reservation_id__status_patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-table-session"?: string | null;
+            };
+            path: {
+                reservation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReservationStatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_by_link_api_v1_public_reservations_cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    weather_api_v1_weather_get: {
+        parameters: {
+            query: {
+                at: string;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-table-session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeatherOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sales_api_v1_reports_sales_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-table-session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesReport"];
                 };
             };
             /** @description Validation Error */
