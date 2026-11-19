@@ -64,21 +64,26 @@ Los importes se devuelven como número con 2 decimales. Los precios de carta **i
 
 ## Contrato de `/agent/chat`
 
-> Planeado para la Fase 5: `conversation_id` en lugar de `history` y respuesta por SSE. El cliente ya se autentica con `X-Table-Session`. El contrato de abajo es el del esqueleto actual.
-
-
-Solicitud:
+Solicitud (con `Authorization` del personal o `X-Table-Session` del comensal):
 
 ```json
-{ "message": "Soy alérgico al maní, ¿qué me recomiendas?",
-  "history": [{ "role": "user", "content": "Hola" }, { "role": "assistant", "content": "¡Hola!" }] }
+{ "message": "Soy alérgico al maní, ¿qué me recomiendas?", "conversation_id": "opcional" }
 ```
 
-Respuesta:
+Respuesta `text/event-stream`. Cada evento es `event: <tipo>` + `data: <json>`:
 
-```json
-{ "reply": "Te recomiendo ...", "actions": [{ "tool": "search_knowledge", "ok": true }] }
-```
+| Evento | Datos | Uso en la interfaz |
+|---|---|---|
+| `meta` | `{conversation_id}` | Guardar para el siguiente mensaje |
+| `tool` | `{name, label, ok}` | Chip "Buscando en la carta…" |
+| `items` | `{items: [{id, name, price, image_url, allergens}]}` | Tarjetas de plato con «Añadir» |
+| `cart` | `{}` | Refrescar el carrito |
+| `confirm` | `{order_id, lines, total}` | Tarjeta «Confirmar pedido» (llama a `POST /orders/{id}/confirm`) |
+| `delta` | `{text}` | Texto de la respuesta mientras llega |
+| `error` | `{code: "llm_unavailable", detail}` | Mensaje amable; el resto del sistema sigue |
+| `done` | `{}` | Fin del turno |
+
+El historial vive en el servidor; un `conversation_id` de otra mesa o usuario se ignora y se abre una conversación nueva.
 
 ## Errores
 
