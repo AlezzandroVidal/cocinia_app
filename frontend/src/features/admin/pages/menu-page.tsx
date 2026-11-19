@@ -62,7 +62,13 @@ export function MenuPage() {
             <Card key={item.id} className="flex items-center gap-4 p-4">
               <div className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-primary-50 text-primary-600">
                 {item.image_url ? (
-                  <img src={item.image_url} alt="" className="size-full object-cover" />
+                  <img
+                    src={item.image_url}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="size-full object-cover"
+                  />
                 ) : (
                   <Soup className="size-6" />
                 )}

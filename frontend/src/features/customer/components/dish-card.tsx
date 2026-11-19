@@ -18,7 +18,13 @@ export function DishCard({ item, onSelect }: { item: MenuItem; onSelect: () => v
     >
       <div className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-md bg-primary-50 text-primary-600">
         {item.image_url ? (
-          <img src={item.image_url} alt="" className="size-full object-cover" />
+          <img
+            src={item.image_url}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="size-full object-cover"
+          />
         ) : (
           <Soup className="size-7" />
         )}
