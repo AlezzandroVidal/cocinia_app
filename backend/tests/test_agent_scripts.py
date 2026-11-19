@@ -66,10 +66,12 @@ def test_evaluation_undoes_its_changes_to_real_data():
     from scripts.eval_agent import _restore, _snapshot
 
     db = demo_db()
-    last_table, availability = _snapshot(db, RESTAURANT)
+    last_table, availability, bookings = _snapshot(db, RESTAURANT)
     db.table("dining_tables").insert({"restaurant_id": RESTAURANT, "number": 7}).execute()
+    db.table("reservations").insert({"restaurant_id": RESTAURANT, "guest_name": "Eval"}).execute()
     db.rows("menu_items")[1]["is_available"] = False
-    _restore(db, RESTAURANT, last_table, availability)
+    _restore(db, RESTAURANT, last_table, availability, bookings)
+    assert db.rows("reservations") == []
     assert [t["number"] for t in db.rows("dining_tables") if t["restaurant_id"] == RESTAURANT] == [
         4
     ]
