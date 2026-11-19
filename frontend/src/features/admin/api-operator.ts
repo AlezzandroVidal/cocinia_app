@@ -98,3 +98,13 @@ export const useSaveImport = () =>
       api<Schemas["ImportResult"]>("/menu/import", { method: "POST", body: { items } }),
     [["menu"], keys.knowledge],
   );
+
+export const usePreviewLayout = () =>
+  useMutation({
+    mutationFn: (file: File) => {
+      const form = new FormData();
+      form.append("file", file);
+      return api<Schemas["LayoutProposal"]>("/tables/layout-from-photo", { method: "POST", form });
+    },
+    onError: (error) => toast.error(error.message),
+  });
