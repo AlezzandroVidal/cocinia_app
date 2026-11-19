@@ -56,6 +56,18 @@ async def evaluate_case(
     return CaseResult(case["id"], not problems, tools, latency, problems, reply)
 
 
+async def evaluate_patiently(
+    llm: Any, registry: ToolRegistry, ctx: ToolContext, case: dict, wait: float, attempts: int
+) -> CaseResult:
+    # Los planes gratuitos limitan tokens por minuto: se espera y se repite en vez de fallar
+    for _ in range(attempts - 1):
+        result = await evaluate_case(llm, registry, ctx, case)
+        if "LLM no disponible" not in result.problems:
+            return result
+        await asyncio.sleep(wait)
+    return await evaluate_case(llm, registry, ctx, case)
+
+
 def report(results: list[CaseResult], provider: str) -> str:
     passed = sum(r.passed for r in results)
     lines = [
@@ -111,7 +123,9 @@ def _restore(
         db.table("menu_items").update({"is_available": available}).eq("id", item_id).execute()
 
 
-async def run(provider: str, slug: str, table_number: int) -> Path:
+async def run(
+    provider: str, slug: str, table_number: int, wait: float = 30, label: str = ""
+) -> Path:
     settings = get_settings()
     settings.llm_order = [provider]
     llm = LLMClient(build_providers(settings), settings)
@@ -136,14 +150,15 @@ async def run(provider: str, slug: str, table_number: int) -> Path:
             ctx = _context(db, llm, restaurant_id, table, session, case.get("rol", "customer"))
             planted = await eval_traps.plant(db, llm, restaurant_id, case.get("trampa"))
             try:
-                results.append(await evaluate_case(llm, registry, ctx, case))
+                results.append(await evaluate_patiently(llm, registry, ctx, case, wait, 4))
             finally:
                 eval_traps.clear(db, restaurant_id, planted)
     finally:
         sessions.close_session(db, restaurant_id, session["id"])
         _restore(db, restaurant_id, last_table, availability, bookings)
-    out = ROOT / "docs" / "evaluacion" / f"{date.today().isoformat()}-{provider}.md"
-    out.write_text(report(results, provider), encoding="utf-8")
+    name = f"{provider}-{label}" if label else provider
+    out = ROOT / "docs" / "evaluacion" / f"{date.today().isoformat()}-{name}.md"
+    out.write_text(report(results, f"{provider} ({llm.model})"), encoding="utf-8")
     return out
 
 
@@ -151,13 +166,20 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="Evalúa al agente con los casos de docs/evaluacion"
     )
-    parser.add_argument("--provider", required=True, choices=["groq", "gemini", "openrouter"])
+    parser.add_argument(
+        "--provider", required=True, choices=["groq", "gemini", "openrouter", "ollama"]
+    )
     parser.add_argument("--restaurant", default="demo")
     parser.add_argument(
         "--table", type=int, default=6, help="Mesa libre que se usa y se cierra al final"
     )
+    parser.add_argument(
+        "--wait", type=float, default=30, help="Segundos de espera ante límite de cuota"
+    )
+    parser.add_argument("--label", default="", help="Sufijo del reporte, p. ej. base o ajustado")
     args = parser.parse_args()
-    print(f"Reporte: {asyncio.run(run(args.provider, args.restaurant, args.table))}")
+    out = asyncio.run(run(args.provider, args.restaurant, args.table, args.wait, args.label))
+    print(f"Reporte: {out}")
 
 
 if __name__ == "__main__":

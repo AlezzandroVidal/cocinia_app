@@ -69,6 +69,11 @@ El cliente canjea el `qr_token` de la mesa en `POST /public/session` y recibe un
 | POST | `/insights/unanswered/{id}/answer` | admin | `{answer}` crea una FAQ y calcula su embedding si hay clave |
 | POST | `/insights/unanswered/{id}/dismiss` | admin | |
 | PUT | `/agent/messages/{id}/rating` | dueño de la conversación | `{rating: 1 | -1 | null}` |
+| GET | `/agent/conversations` | todos | Chats propios (comensal: de su sesión) con título y fecha |
+| GET | `/agent/conversations/{id}/messages` | dueño | Mensajes vigentes del chat (sin los reemplazados) |
+| PATCH | `/agent/conversations/{id}` | dueño | `{title}` renombra |
+| DELETE | `/agent/conversations/{id}` | dueño | Oculta el chat; la auditoría se conserva |
+| POST | `/agent/attachments` | todos | Multipart `file` (imagen, PDF, TXT, MD ≤ 5 MB) → `{name, kind, text}` |
 
 ### Estados del pedido
 
@@ -87,14 +92,19 @@ Los importes se devuelven como número con 2 decimales. Los precios de carta **i
 Solicitud (con `Authorization` del personal o `X-Table-Session` del comensal):
 
 ```json
-{ "message": "Soy alérgico al maní, ¿qué me recomiendas?", "conversation_id": "opcional" }
+{
+  "message": "Soy alérgico al maní, ¿qué me recomiendas?",
+  "conversation_id": "opcional",
+  "edit_message_id": "opcional: id de un mensaje propio que se reescribe",
+  "attachments": [{ "name": "carta.png", "kind": "image", "text": "…" }]
+}
 ```
 
 Respuesta `text/event-stream`. Cada evento es `event: <tipo>` + `data: <json>`:
 
 | Evento | Datos | Uso en la interfaz |
 |---|---|---|
-| `meta` | `{conversation_id}` | Guardar para el siguiente mensaje |
+| `meta` | `{conversation_id, user_message_id}` | Guardar el chat y el id del mensaje (para editarlo) |
 | `tool` | `{name, label, ok}` | Chip "Buscando en la carta…" |
 | `items` | `{items: [{id, name, price, image_url, allergens}]}` | Tarjetas de plato con «Añadir» |
 | `cart` | `{}` | Refrescar el carrito |

@@ -3,8 +3,10 @@ from collections.abc import AsyncIterator
 from time import perf_counter
 from typing import Any
 
+from openai import APIError
+
 from app.agent.events import AgentEvent
-from app.agent.llm import LLMClient
+from app.agent.llm import LLMClient, LLMUnavailableError
 from app.agent.prompts import system_prompt
 from app.agent.stream import StepAccumulator
 from app.agent.tools.base import ToolContext, ToolRegistry
@@ -31,10 +33,14 @@ async def run_agent(
         started = perf_counter()
         provider, stream = await llm.stream(messages, schemas)
         step = StepAccumulator()
-        async for chunk in stream:
-            text = step.add(chunk)
-            if text:
-                yield AgentEvent("delta", {"text": text})
+        try:
+            async for chunk in stream:
+                text = step.add(chunk)
+                if text:
+                    yield AgentEvent("delta", {"text": text})
+        except APIError as exc:
+            # El proveedor puede fallar a mitad de la respuesta (Groq valida las tools así)
+            raise LLMUnavailableError(str(exc)) from exc
         yield AgentEvent(
             "usage",
             {

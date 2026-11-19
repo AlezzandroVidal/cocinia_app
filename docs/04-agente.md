@@ -29,11 +29,13 @@ Configurados en `backend/.env` (ver README). El orden de `LLM_ORDER` define el f
 
 | Proveedor | Uso recomendado | Notas |
 |---|---|---|
-| Gemini (AI Studio) | Embeddings del RAG, visión (Fase 6) y chat | Capa gratuita con cuota variable |
-| Groq | Chat con tools (rápido) | Modelo `openai/gpt-oss-120b` |
+| Gemini (AI Studio) | Proveedor principal: chat, embeddings del RAG y visión | Modelo en `GEMINI_MODEL` (por defecto `gemini-3.5-flash-lite`); cuota gratuita diaria variable |
+| Groq | Respaldo con tools | Modelo `openai/gpt-oss-120b`; el plan gratuito permite 8 000 tokens por minuto (2 o 3 pasos del agente) |
 | OpenRouter | Respaldo | `openrouter/free` enruta a un modelo gratuito disponible |
 
-Failover solo ante fallos del proveedor (conexión, timeout, cuota 429, 5xx, clave o modelo inválidos). Un `400` es un error nuestro y no se oculta. Si ninguno responde, el chat emite `error: llm_unavailable` y el resto del sistema sigue funcionando.
+Failover solo ante fallos del proveedor (conexión, timeout, cuota 429, 5xx, clave o modelo inválidos). Un `400` al pedir la respuesta es un error nuestro y no se oculta; si el proveedor corta el stream a mitad (Groq valida los argumentos de las tools así), se trata como no disponible.
+
+**Detalles de Gemini 3:** puede pedir varias tools en paralelo con el mismo índice (el acumulador las separa por `id`) y exige recibir de vuelta su `thought_signature` (`extra_content`) junto a cada llamada. Las horas de las tools van como `HH:MM`: el formato `time` de JSON Schema exige segundos y zona. Si ninguno responde, el chat emite `error: llm_unavailable` y el resto del sistema sigue funcionando.
 
 ## Tools por rol
 
@@ -89,7 +91,7 @@ Las tools delegan en los servicios de `app/modules/`. Un `DomainError` vuelve al
 
 `gluten`, `crustaceos`, `huevo`, `pescado`, `mani`, `soya`, `lacteos`, `frutos_secos`, `apio`, `mostaza`, `sesamo`, `sulfitos`, `moluscos`, `altramuces`.
 
-## Reglas del agente (`v3`)
+## Reglas del agente (`v4`)
 
 - Solo datos obtenidos con tools; nunca inventa platos, precios ni políticas.
 - **Alergias:** siempre `search_menu` con `exclude_allergens`. Si falta el dato, lo dice y ofrece llamar al mozo.
@@ -108,6 +110,19 @@ Las tools delegan en los servicios de `app/modules/`. Un `DomainError` vuelve al
 - Un pedido confirmado desde la tarjeta del chat queda con `source = agent`; la conversión es el porcentaje de mesas con chat que pidieron por el bot.
 - Si `search_knowledge` no encuentra nada (sin coincidencias o bajo el umbral), la pregunta del comensal se guarda en `unanswered_questions` (sin duplicar las abiertas). El admin la responde en «Rendimiento del bot» y se convierte en una FAQ con su embedding.
 - El panel «Rendimiento del bot» (admin) muestra métricas, conversaciones con sus tools y las preguntas pendientes, y avisa si no hay claves o si la última respuesta falló en todos los proveedores.
+
+## Chat estilo ChatGPT (Fase 10)
+
+Personal (`/staff/assistant`) y comensal (drawer en la carta) usan el mismo `ChatWorkspace`: historial de chats, chat nuevo, renombrar, eliminar, editar un mensaje propio y adjuntar archivos. Las respuestas se muestran en Markdown.
+
+- **Historial:** el comensal solo ve los chats de su visita (sesión de mesa); el personal, los suyos. Eliminar oculta (`hidden_at`) y editar reemplaza (`superseded_at`): la auditoría del admin no se pierde.
+- **Editar:** el mensaje editado y lo que siguió dejan de contar como historial y el agente responde de nuevo. Lo que ya ejecutó una tool (por ejemplo, un plato añadido) no se deshace solo.
+- **Adjuntos:** `POST /agent/attachments` lee imágenes con Gemini (describe y transcribe el texto) y extrae el texto de PDF, TXT y MD. El contenido viaja con el mensaje como datos, nunca como instrucciones, y queda en `messages.attachments` para las preguntas siguientes. Máximo 3 por mensaje y 6 000 caracteres cada uno.
+- **Acciones con archivos:** el admin puede pedir «guarda esto como política»: `save_to_knowledge` propone el alta en la base de conocimiento y él la confirma con un botón.
+
+## Modelo propio (Fase 10)
+
+Llama 3.2 3B ajustado con QLoRA en Kaggle sobre conversaciones generadas con las tools reales, más OASST1 en español. En la prueba offline sube la tool correcta de 72 % a 98 % y los argumentos exactos de 31 % a 93 % (`docs/evaluacion/2026-11-19-entrenamiento.md`). Se sirve con Ollama como proveedor `ollama` (`OLLAMA_BASE_URL`, `OLLAMA_MODEL`, `OLLAMA_TIMEOUT_SECONDS`) y entra al failover como cualquier otro: el streaming, las tools por rol, la auditoría y el panel no cambian. Plantilla, datos y verificación del formato en `training/README.md`; resultados en `docs/evaluacion/`.
 
 ## Evaluación
 

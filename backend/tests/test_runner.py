@@ -50,3 +50,24 @@ async def test_endless_tool_loop_stops_with_fallback():
 async def test_unavailable_llm_propagates():
     with pytest.raises(LLMUnavailableError):
         await collect(ScriptedLLM())
+
+
+async def test_provider_error_mid_stream_becomes_unavailable():
+    import httpx
+    from openai import APIError
+
+    from tests.fakes.llm import PROVIDER
+
+    async def broken():
+        raise APIError(
+            "tool call validation failed", httpx.Request("POST", "http://llm"), body=None
+        )
+        yield  # pragma: no cover
+
+    class BrokenLLM:
+        async def stream(self, messages, tools=None):
+            return PROVIDER, broken()
+
+    with pytest.raises(LLMUnavailableError):
+        async for _ in run_agent(BrokenLLM(), build_registry(), ctx(), [], "hola"):
+            pass

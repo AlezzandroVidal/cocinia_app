@@ -16,6 +16,19 @@
 - [ ] Adaptador WhatsApp Cloud API con número de prueba y webhook público
 - [ ] Mapeo de conversación a mesa o a reserva
 
+## Opción D — Modelo propio
+
+- [x] Dataset de ajuste fino desde las tools reales + OASST1 en español (`make train-data`)
+- [x] QLoRA de Llama 3.2 3B en Kaggle con evaluación offline base vs. ajustado (`make train-push`): tool correcta 72 % → 98 %, argumentos exactos 31 % → 93 %
+- [x] Proveedor `ollama` en el backend con `cocinia-llama` como último respaldo del failover
+
+## Opción E — Chat estilo ChatGPT
+
+- [x] Historial de chats con chat nuevo, renombrar y eliminar (personal y comensal; el comensal solo ve su visita)
+- [x] Editar un mensaje propio y regenerar la respuesta
+- [x] Adjuntar imágenes, PDF y notas como contexto; el admin puede guardarlos en la base de conocimiento con confirmación
+- [x] Respuestas en Markdown y E2E de la demo completa con el agente real
+
 ## Opción C — Voz
 
 - [ ] Entrada y salida de voz en el chat del cliente

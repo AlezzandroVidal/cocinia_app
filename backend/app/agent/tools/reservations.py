@@ -18,7 +18,12 @@ PERIOD_DAYS = {"today": 1, "week": 7, "month": 30}
 
 class WhenArgs(BaseModel):
     date: date
-    time: time
+    # Texto HH:MM: el formato "time" de JSON Schema exige segundos y zona, y Groq lo valida
+    time: str = Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$", description="Hora local HH:MM")
+
+    @property
+    def moment(self) -> datetime:
+        return datetime.combine(self.date, time.fromisoformat(self.time))
 
 
 async def _forecast(ctx: ToolContext, info: dict, moment: datetime) -> weather.Forecast | None:
@@ -29,7 +34,7 @@ async def _forecast(ctx: ToolContext, info: dict, moment: datetime) -> weather.F
 
 async def check_weather(ctx: ToolContext, args: WhenArgs) -> dict[str, Any]:
     info = await run_db(lambda: service.restaurant_info(ctx.db, ctx.restaurant_id))
-    forecast = await _forecast(ctx, info, datetime.combine(args.date, args.time))
+    forecast = await _forecast(ctx, info, args.moment)
     if forecast is None:
         return {"available": False, "note": "No hay pronóstico para esa fecha; no lo inventes."}
     return {
@@ -52,7 +57,7 @@ class ReservationArgs(WhenArgs):
 async def create_reservation(ctx: ToolContext, args: ReservationArgs) -> dict[str, Any]:
     settings = get_settings()
     info = await run_db(lambda: service.restaurant_info(ctx.db, ctx.restaurant_id))
-    local = datetime.combine(args.date, args.time)
+    local = args.moment
     forecast = await _forecast(ctx, info, local) if args.area == "any" else None
     # Si llueve se elige el salón sin preguntar; el agente lo explica al confirmar
     area = "indoor" if forecast and forecast.suggested_area == "indoor" else args.area

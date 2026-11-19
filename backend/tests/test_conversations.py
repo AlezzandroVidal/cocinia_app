@@ -1,4 +1,5 @@
 from app.agent import conversations
+from app.agent.prompts import PROMPT_VERSION
 from app.agent.rag import relevant
 from app.agent.tools.base import ToolContext
 from tests.fakes.data import RESTAURANT, SESSION, TABLE, demo_db
@@ -26,7 +27,7 @@ def test_history_keeps_order_and_skips_tool_messages():
         {"role": "user", "content": "hola"},
         {"role": "assistant", "content": "¡Hola!"},
     ]
-    assert db.rows("messages")[-1]["prompt_version"] == "v3"
+    assert db.rows("messages")[-1]["prompt_version"] == PROMPT_VERSION
 
 
 def test_rag_threshold_keeps_lexical_or_close_matches():

@@ -1,9 +1,10 @@
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
 from app.agent.rag import retrieve
 from app.agent.tools.base import Tool, ToolContext
+from app.agent.tools.common import ADMIN, confirm_action
 from app.db.client import run_db
 from app.modules.insights import unanswered
 
@@ -22,6 +23,23 @@ async def search_knowledge(ctx: ToolContext, args: SearchKnowledgeArgs) -> dict[
     return {"results": chunks}
 
 
+class SaveKnowledgeArgs(BaseModel):
+    title: str = Field(min_length=2, max_length=120)
+    text: str = Field(min_length=3, max_length=6000, description="Texto tal cual del adjunto")
+    source: Literal["faq", "politicas", "documento"] = "documento"
+
+
+async def save_to_knowledge(ctx: ToolContext, args: SaveKnowledgeArgs) -> dict[str, Any]:
+    # Cambia lo que el agente responde a los clientes: lo confirma el admin con un botón
+    return confirm_action(
+        f"Agregar «{args.title}» a la base de conocimiento",
+        args.text[:280],
+        "POST",
+        "/knowledge",
+        args.model_dump(),
+    )
+
+
 TOOLS = [
     Tool(
         name="search_knowledge",
@@ -33,5 +51,16 @@ TOOLS = [
         handler=search_knowledge,
         roles=frozenset({"customer", "waiter", "admin"}),
         label="Consultando información del local…",
+    ),
+    Tool(
+        name="save_to_knowledge",
+        description=(
+            "Propone guardar un texto (por ejemplo, un archivo adjunto) en la base de "
+            "conocimiento del agente. El administrador lo confirma con un botón."
+        ),
+        params=SaveKnowledgeArgs,
+        handler=save_to_knowledge,
+        roles=ADMIN,
+        label="Preparando el documento…",
     ),
 ]
