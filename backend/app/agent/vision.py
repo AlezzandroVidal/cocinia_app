@@ -1,10 +1,8 @@
-import base64
-import json
-import re
 from decimal import Decimal
 
 from pydantic import BaseModel, Field, ValidationError, field_validator
 
+from app.agent.image_reading import describe_photo, load_json
 from app.agent.llm import LLMClient
 from app.core.errors import DomainError
 from app.core.money import Money
@@ -46,18 +44,12 @@ class ImportedMenu(BaseModel):
     items: list[ImportedItem] = Field(max_length=MAX_ITEMS)
 
 
-def _json_block(text: str) -> str:
-    fenced = re.search(r"```(?:json)?\s*(\{.*\})\s*```", text, re.DOTALL)
-    return fenced.group(1) if fenced else text[text.find("{") : text.rfind("}") + 1]
-
-
 def parse_menu(text: str) -> list[ImportedItem]:
-    try:
-        raw = json.loads(_json_block(text))
-    except json.JSONDecodeError as exc:
+    raw = load_json(text)
+    if raw is None:
         raise DomainError(
             "unreadable_menu", "No pude leer la carta; prueba con una foto más nítida"
-        ) from exc
+        )
     valid = []
     for item in raw.get("items", [])[:MAX_ITEMS]:
         try:
@@ -70,5 +62,4 @@ def parse_menu(text: str) -> list[ImportedItem]:
 
 
 async def read_menu_photo(llm: LLMClient, image: bytes, mime: str) -> list[ImportedItem]:
-    data_url = f"data:{mime};base64,{base64.b64encode(image).decode()}"
-    return parse_menu(await llm.describe_image(PROMPT, data_url))
+    return parse_menu(await describe_photo(llm, PROMPT, image, mime))

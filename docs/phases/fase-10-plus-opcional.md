@@ -6,8 +6,8 @@
 
 - [x] Vista de plano con react-konva usando `pos_x`, `pos_y`, `width`, `height` y `shape` de `dining_tables` (adelantado a pedido del equipo; sillas según asientos)
 - [x] Arrastrar y redimensionar mesas; guardar posiciones (`PUT /tables/layout`); vista en vivo para el mozo
-- [ ] Tool de visión: foto del local → rectángulos propuestos en JSON normalizado
-- [ ] El administrador corrige las propuestas antes de guardar
+- [x] Tool de visión: foto del local → rectángulos propuestos en JSON normalizado (`POST /tables/layout-from-photo`, `agent/floor_vision.py`)
+- [x] El administrador corrige las propuestas antes de guardar (botón «Desde foto» en «Plano del salón»; se aplican al borrador)
 - [ ] Opcional: detector de objetos propio (YOLO ajustado) para mesas y sillas, comparado contra el LLM
 
 ## Opción B — Canal de mensajería
