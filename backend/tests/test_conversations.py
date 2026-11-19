@@ -26,7 +26,7 @@ def test_history_keeps_order_and_skips_tool_messages():
         {"role": "user", "content": "hola"},
         {"role": "assistant", "content": "¡Hola!"},
     ]
-    assert db.rows("messages")[-1]["prompt_version"] == "cliente-v1"
+    assert db.rows("messages")[-1]["prompt_version"] == "v2"
 
 
 def test_rag_threshold_keeps_lexical_or_close_matches():

@@ -83,14 +83,44 @@ async def get_bill(ctx: ToolContext, _: NoArgs) -> dict[str, Any]:
 
 
 TOOLS = [
-    Tool("add_order_item", "Añade un plato al pedido en curso de la mesa.", AddItemArgs,
-         add_order_item, CUSTOMER, "Añadiendo al pedido…"),
-    Tool("remove_order_item", "Quita una línea del pedido en curso.", RemoveItemArgs,
-         remove_order_item, CUSTOMER, "Actualizando el pedido…"),
-    Tool("get_order", "Muestra el pedido en curso y el estado de los ya enviados.", NoArgs,
-         get_order, CUSTOMER, "Revisando el pedido…"),
-    Tool("confirm_order", "Prepara el envío a cocina; el comensal debe confirmarlo con un botón.",
-         NoArgs, confirm_order, CUSTOMER, "Preparando la confirmación…"),
-    Tool("get_bill", "Consulta la cuenta de la mesa con IGV.", NoArgs, get_bill, CUSTOMER,
-         "Consultando la cuenta…"),
-]  # fmt: skip
+    Tool(
+        "add_order_item",
+        "Añade un plato al pedido en curso de la mesa.",
+        AddItemArgs,
+        add_order_item,
+        CUSTOMER,
+        "Añadiendo al pedido…",
+    ),
+    Tool(
+        "remove_order_item",
+        "Quita una línea del pedido en curso.",
+        RemoveItemArgs,
+        remove_order_item,
+        CUSTOMER,
+        "Actualizando el pedido…",
+    ),
+    Tool(
+        "get_order",
+        "Muestra el pedido en curso y el estado de los ya enviados.",
+        NoArgs,
+        get_order,
+        CUSTOMER,
+        "Revisando el pedido…",
+    ),
+    Tool(
+        "confirm_order",
+        "Prepara el envío a cocina; el comensal debe confirmarlo con un botón.",
+        NoArgs,
+        confirm_order,
+        CUSTOMER,
+        "Preparando la confirmación…",
+    ),
+    Tool(
+        "get_bill",
+        "Consulta la cuenta de la mesa con IGV.",
+        NoArgs,
+        get_bill,
+        CUSTOMER,
+        "Consultando la cuenta…",
+    ),
+]
