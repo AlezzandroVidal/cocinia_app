@@ -1,58 +1,52 @@
-from types import SimpleNamespace
-from unittest.mock import MagicMock
+import pytest
 
-from app.agent.runner import FALLBACK_REPLY, run_agent
+from app.agent.llm import LLMUnavailableError
+from app.agent.runner import FALLBACK_REPLY, MAX_STEPS, run_agent
 from app.agent.tools import build_registry
 from app.agent.tools.base import ToolContext
+from tests.fakes.data import LOMO, RESTAURANT, SESSION, TABLE, demo_db
+from tests.fakes.llm import ScriptedLLM, text_step, tool_step
 
 
-class FakeMessage:
-    def __init__(self, content=None, tool_calls=None):
-        self.content = content
-        self.tool_calls = tool_calls
-
-    def model_dump(self, **_):
-        return {"role": "assistant", "content": self.content}
+def ctx(db=None):
+    return ToolContext(db=db or demo_db(), restaurant_id=RESTAURANT, role="customer",
+                       table_id=TABLE, session_id=SESSION)  # fmt: skip
 
 
-def completion(message: FakeMessage):
-    return SimpleNamespace(choices=[SimpleNamespace(message=message)])
+async def collect(llm, context=None):
+    return [e async for e in run_agent(llm, build_registry(), context or ctx(), [], "hola")]
 
 
-class ScriptedLLM:
-    def __init__(self, *messages: FakeMessage):
-        self._messages = list(messages)
-
-    async def chat(self, messages, tools=None):
-        return completion(self._messages.pop(0))
-
-
-def ctx(role="customer"):
-    return ToolContext(db=MagicMock(), restaurant_id="r1", role=role, table_id=None)
+async def test_streams_text_and_reports_usage():
+    events = await collect(ScriptedLLM(text_step("¡Hola! ", "¿Qué te sirvo?")))
+    assert [e.data["text"] for e in events if e.type == "delta"] == ["¡Hola! ", "¿Qué te sirvo?"]
+    usage = next(e for e in events if e.type == "usage").data
+    assert (usage["provider"], usage["tokens_in"], usage["tokens_out"]) == ("fake", 10, 5)
+    assert events[-1].type == "final" and events[-1].data["text"] == "¡Hola! ¿Qué te sirvo?"
 
 
-def tool_call(name: str, args: str = "{}"):
-    return SimpleNamespace(id="c1", function=SimpleNamespace(name=name, arguments=args))
-
-
-async def test_plain_reply_without_tools():
-    llm = ScriptedLLM(FakeMessage(content="¡Hola!"))
-    result = await run_agent(llm, build_registry(), ctx(), [], "hola")
-    assert result.reply == "¡Hola!"
-    assert result.actions == []
-
-
-async def test_tool_call_then_reply_records_action():
+async def test_tool_call_emits_ui_events_and_feeds_result_back():
+    db = demo_db()
     llm = ScriptedLLM(
-        FakeMessage(tool_calls=[tool_call("call_waiter")]),
-        FakeMessage(content="Listo"),
+        tool_step("search_menu", {"query": "lomo"}),
+        tool_step("add_order_item", {"menu_item_id": LOMO, "quantity": 2}, "call-2"),
+        text_step("Añadí 2 lomos."),
     )
-    result = await run_agent(llm, build_registry(), ctx(), [], "llama al mozo")
-    assert result.reply == "Listo"
-    assert result.actions == [{"tool": "call_waiter", "ok": False}]
+    events = await collect(llm, ctx(db))
+    types = [e.type for e in events]
+    assert types.count("tool") == 2 and "items" in types and "cart" in types
+    tool_message = llm.calls[1][-1]
+    assert tool_message["role"] == "tool" and "Lomo saltado" in tool_message["content"]
+    assert '"ui"' not in tool_message["content"]
+    assert db.rows("order_items")[0]["quantity"] == 2
 
 
 async def test_endless_tool_loop_stops_with_fallback():
-    llm = ScriptedLLM(*[FakeMessage(tool_calls=[tool_call("call_waiter")]) for _ in range(10)])
-    result = await run_agent(llm, build_registry(), ctx(), [], "x")
-    assert result.reply == FALLBACK_REPLY
+    llm = ScriptedLLM(*[tool_step("get_order", {}) for _ in range(MAX_STEPS)])
+    events = await collect(llm)
+    assert events[-1].data["text"] == FALLBACK_REPLY
+
+
+async def test_unavailable_llm_propagates():
+    with pytest.raises(LLMUnavailableError):
+        await collect(ScriptedLLM())

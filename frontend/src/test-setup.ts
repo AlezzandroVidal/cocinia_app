@@ -16,3 +16,4 @@ window.matchMedia ??= (query: string) =>
 // Vaul captura el puntero al arrastrar; jsdom tampoco lo implementa
 Element.prototype.setPointerCapture ??= () => {};
 Element.prototype.releasePointerCapture ??= () => {};
+Element.prototype.scrollIntoView ??= () => {};

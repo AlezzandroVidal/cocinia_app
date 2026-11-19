@@ -16,6 +16,12 @@ class ToolContext:
     table_id: str | None = None
     session_id: str | None = None
     user_id: str | None = None
+    llm: Any = None
+
+    def table_session(self) -> dict[str, str]:
+        if self.table_id is None or self.session_id is None:
+            raise DomainError("no_table", "Solo disponible desde una mesa")
+        return {"id": self.session_id, "table_id": self.table_id}
 
 
 Handler = Callable[[ToolContext, Any], Awaitable[dict[str, Any]]]
@@ -28,6 +34,7 @@ class Tool:
     params: type[BaseModel]
     handler: Handler
     roles: frozenset[str]
+    label: str = "Consultando…"
 
     def schema(self) -> dict[str, Any]:
         return {
@@ -43,6 +50,10 @@ class Tool:
 class ToolRegistry:
     def __init__(self, tools: list[Tool]) -> None:
         self._tools = {tool.name: tool for tool in tools}
+
+    def label(self, name: str) -> str:
+        tool = self._tools.get(name)
+        return tool.label if tool else name
 
     def schemas(self, role: str) -> list[dict[str, Any]]:
         return [t.schema() for t in self._tools.values() if role in t.roles]

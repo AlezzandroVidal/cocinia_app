@@ -1,38 +1,32 @@
-from functools import lru_cache
-from typing import Annotated, Any, Literal
+from collections.abc import AsyncIterator
+from functools import lru_cache, partial
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from supabase import Client
 
+from app.agent import conversations
 from app.agent.llm import LLMClient, LLMUnavailableError, build_providers
 from app.agent.runner import run_agent
+from app.agent.sse import sse
 from app.agent.tools import build_registry
 from app.agent.tools.base import ToolContext, ToolRegistry
 from app.core.config import get_settings
 from app.core.deps import Actor, get_actor
-from app.core.errors import llm_unavailable
 from app.core.rate_limit import chat_limit, limiter
-from app.db.client import get_db
+from app.db.client import get_db, run_db
 
 router = APIRouter(prefix="/agent", tags=["agent"])
 
 MAX_TEXT = 2000
-
-
-class HistoryMessage(BaseModel):
-    role: Literal["user", "assistant"]
-    content: str = Field(max_length=MAX_TEXT)
+UNAVAILABLE = "El asistente no está disponible ahora. Puedes pedir desde la carta o llamar al mozo."
 
 
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=MAX_TEXT)
-    history: list[HistoryMessage] = Field(default_factory=list, max_length=20)
-
-
-class ChatResponse(BaseModel):
-    reply: str
-    actions: list[dict[str, Any]]
+    conversation_id: str | None = Field(default=None, max_length=64)
 
 
 @lru_cache
@@ -46,6 +40,40 @@ def get_registry() -> ToolRegistry:
     return build_registry()
 
 
+async def _events(
+    ctx: ToolContext, registry: ToolRegistry, body: ChatRequest
+) -> AsyncIterator[str]:
+    db = ctx.db
+    conversation_id = await run_db(lambda: conversations.resolve(db, ctx, body.conversation_id))
+    past = await run_db(lambda: conversations.history(db, conversation_id))
+    await run_db(lambda: conversations.save(db, conversation_id, "user", body.message))
+    yield sse("meta", {"conversation_id": conversation_id})
+
+    metrics: dict = {}
+    try:
+        async for event in run_agent(ctx.llm, registry, ctx, past, body.message):
+            if event.type == "usage":
+                metrics = event.data
+            elif event.type == "final":
+                text = event.data["text"]
+                await run_db(
+                    partial(conversations.save, db, conversation_id, "assistant", text, **metrics)
+                )
+            else:
+                if event.type == "tool":
+                    name = event.data["name"]
+                    await run_db(
+                        partial(
+                            conversations.save, db, conversation_id, "tool", name, tool_name=name
+                        )
+                    )
+                yield sse(event.type, event.data)
+    except LLMUnavailableError:
+        yield sse("error", {"code": "llm_unavailable", "detail": UNAVAILABLE})
+        return
+    yield sse("done", {})
+
+
 @router.post("/chat")
 @limiter.limit(chat_limit)
 async def chat(
@@ -55,7 +83,7 @@ async def chat(
     db: Annotated[Client, Depends(get_db)],
     llm: Annotated[LLMClient, Depends(get_llm)],
     registry: Annotated[ToolRegistry, Depends(get_registry)],
-) -> ChatResponse:
+) -> StreamingResponse:
     ctx = ToolContext(
         db=db,
         restaurant_id=actor.restaurant_id,
@@ -63,10 +91,9 @@ async def chat(
         table_id=actor.table_id,
         session_id=actor.session_id,
         user_id=actor.user_id,
+        llm=llm,
     )
-    history = [m.model_dump() for m in body.history]
-    try:
-        result = await run_agent(llm, registry, ctx, history, body.message)
-    except LLMUnavailableError as exc:
-        raise llm_unavailable() from exc
-    return ChatResponse(reply=result.reply, actions=result.actions)
+    headers = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
+    return StreamingResponse(
+        _events(ctx, registry, body), media_type="text/event-stream", headers=headers
+    )

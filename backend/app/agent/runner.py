@@ -1,19 +1,16 @@
 import json
-from dataclasses import dataclass, field
+from collections.abc import AsyncIterator
+from time import perf_counter
 from typing import Any
 
+from app.agent.events import AgentEvent
 from app.agent.llm import LLMClient
 from app.agent.prompts import system_prompt
+from app.agent.stream import StepAccumulator
 from app.agent.tools.base import ToolContext, ToolRegistry
 
 MAX_STEPS = 6
 FALLBACK_REPLY = "No pude completar la solicitud. ¿Puedes reformularla?"
-
-
-@dataclass
-class AgentResult:
-    reply: str
-    actions: list[dict[str, Any]] = field(default_factory=list)
 
 
 async def run_agent(
@@ -22,27 +19,51 @@ async def run_agent(
     ctx: ToolContext,
     history: list[dict[str, str]],
     user_message: str,
-) -> AgentResult:
+) -> AsyncIterator[AgentEvent]:
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": system_prompt(ctx.role)},
         *history,
         {"role": "user", "content": user_message},
     ]
     schemas = registry.schemas(ctx.role)
-    actions: list[dict[str, Any]] = []
 
     for _ in range(MAX_STEPS):
-        response = await llm.chat(messages, schemas)
-        message = response.choices[0].message
-        if not message.tool_calls:
-            return AgentResult(message.content or FALLBACK_REPLY, actions)
+        started = perf_counter()
+        provider, stream = await llm.stream(messages, schemas)
+        step = StepAccumulator()
+        async for chunk in stream:
+            text = step.add(chunk)
+            if text:
+                yield AgentEvent("delta", {"text": text})
+        yield AgentEvent(
+            "usage",
+            {
+                "provider": provider.name,
+                "model": provider.model,
+                "latency_ms": round((perf_counter() - started) * 1000),
+                "tokens_in": step.tokens_in,
+                "tokens_out": step.tokens_out,
+            },
+        )
+        if not step.tool_calls:
+            yield AgentEvent("final", {"text": step.text or FALLBACK_REPLY})
+            return
 
-        messages.append(message.model_dump(exclude_none=True))
-        for call in message.tool_calls:
-            result = await registry.run(ctx, call.function.name, call.function.arguments)
-            actions.append({"tool": call.function.name, "ok": "error" not in result})
-            messages.append(
-                {"role": "tool", "tool_call_id": call.id, "content": json.dumps(result)}
+        messages.append(step.assistant_message())
+        for call in step.tool_calls:
+            result = await registry.run(ctx, call.name, call.arguments)
+            ui = result.pop("ui", None)
+            yield AgentEvent(
+                "tool",
+                {
+                    "name": call.name,
+                    "label": registry.label(call.name),
+                    "ok": "error" not in result,
+                },
             )
+            if ui:
+                yield AgentEvent(ui["type"], ui["data"])
+            content = json.dumps(result, ensure_ascii=False, default=str)
+            messages.append({"role": "tool", "tool_call_id": call.id, "content": content})
 
-    return AgentResult(FALLBACK_REPLY, actions)
+    yield AgentEvent("final", {"text": FALLBACK_REPLY})
