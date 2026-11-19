@@ -1,4 +1,4 @@
-.PHONY: setup api web test lint db-push db-seed db-test db-types db-images create-staff api-types
+.PHONY: setup api web test lint db-push db-seed db-test db-types db-images create-staff api-types index-knowledge eval-agent
 
 setup:
 	cd backend && uv sync
@@ -41,3 +41,10 @@ create-staff:
 # Requiere la API corriendo (make api)
 api-types:
 	cd frontend && npx -y openapi-typescript@7.13.0 http://localhost:8000/openapi.json -o src/lib/api.types.ts
+
+# Requieren GEMINI_API_KEY (embeddings) y la clave del proveedor a evaluar
+index-knowledge:
+	cd backend && uv run python -m scripts.index_knowledge
+
+eval-agent:
+	cd backend && uv run python -m scripts.eval_agent --provider $(or $(PROVIDER),gemini)
