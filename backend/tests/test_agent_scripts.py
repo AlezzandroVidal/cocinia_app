@@ -1,0 +1,62 @@
+from app.agent.tools import build_registry
+from app.agent.tools.base import ToolContext
+from scripts.eval_agent import evaluate_case, report
+from scripts.index_knowledge import embed_missing, rebuild_menu_chunks
+from tests.fakes.data import RESTAURANT, SESSION, TABLE, demo_db
+from tests.fakes.llm import ScriptedLLM, text_step, tool_step
+
+CASE = {
+    "id": "pago",
+    "mensaje": "¿Aceptan Yape?",
+    "herramientas_esperadas": ["search_menu"],
+    "herramientas_prohibidas": ["create_tables"],
+    "debe_incluir_alguna": ["Yape"],
+    "no_debe_incluir": ["gratis"],
+}
+
+
+def ctx(db):
+    return ToolContext(
+        db=db, restaurant_id=RESTAURANT, role="customer", table_id=TABLE, session_id=SESSION
+    )
+
+
+async def test_case_passes_when_tools_and_reply_match():
+    llm = ScriptedLLM(
+        tool_step("search_menu", {"query": "chicha"}), text_step("Sí, aceptamos Yape.")
+    )
+    result = await evaluate_case(llm, build_registry(), ctx(demo_db()), CASE)
+    assert result.passed and result.tools == ["search_menu"]
+
+
+async def test_case_reports_every_problem():
+    llm = ScriptedLLM(text_step("Es gratis."))
+    result = await evaluate_case(llm, build_registry(), ctx(demo_db()), CASE)
+    assert not result.passed
+    assert set(result.problems) == {
+        "faltó search_menu",
+        "respuesta sin la información esperada",
+        "dijo «gratis»",
+    }
+    assert "❌" in report([result], "fake")
+
+
+class FakeEmbeddings:
+    async def embed(self, texts):
+        return [[0.1] * 3 for _ in texts]
+
+
+async def test_indexer_rebuilds_menu_chunks_and_embeds_missing():
+    db = demo_db()
+    db.table("knowledge_chunks").insert(
+        {"restaurant_id": RESTAURANT, "source": "menu", "content": "viejo", "embedding": None}
+    ).execute()
+    db.table("knowledge_chunks").insert(
+        {"restaurant_id": RESTAURANT, "source": "faq", "content": "Yape", "embedding": None}
+    ).execute()
+    assert rebuild_menu_chunks(db, RESTAURANT) == 3
+    chunks = db.rows("knowledge_chunks")
+    assert not any(c["content"] == "viejo" for c in chunks)
+    assert any("Lomo saltado" in c["content"] and "soya" in c["content"] for c in chunks)
+    assert await embed_missing(db, FakeEmbeddings(), RESTAURANT) == 4
+    assert all(c["embedding"] == [0.1] * 3 for c in db.rows("knowledge_chunks"))
