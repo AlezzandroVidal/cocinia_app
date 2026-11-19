@@ -119,7 +119,9 @@ def remove_item(db: Client, session: Row, line_id: str) -> Row:
     return build_view(db, draft)
 
 
-def confirm(db: Client, restaurant_id: str, order_id: str, session_id: str | None) -> Row:
+def confirm(
+    db: Client, restaurant_id: str, order_id: str, session_id: str | None, source: str = "menu"
+) -> Row:
     order = _get_order(db, restaurant_id, order_id)
     if session_id is not None and order["session_id"] != session_id:
         raise not_found("Pedido no encontrado")
@@ -131,7 +133,7 @@ def confirm(db: Client, restaurant_id: str, order_id: str, session_id: str | Non
     # Condicional: un segundo toque simultáneo no lo envía dos veces
     updated = (
         db.table("orders")
-        .update({"status": "pending"})
+        .update({"status": "pending", "source": source})
         .eq("id", order_id)
         .eq("status", "draft")
         .execute()

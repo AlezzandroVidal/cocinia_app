@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field
@@ -12,6 +13,10 @@ class DraftItemIn(BaseModel):
     quantity: int = Field(default=1, ge=1, le=20)
     notes: str | None = Field(default=None, max_length=200)
     table_id: UUID | None = None
+
+
+class ConfirmIn(BaseModel):
+    source: Literal["menu", "agent"] = "menu"
 
 
 class StatusIn(BaseModel):

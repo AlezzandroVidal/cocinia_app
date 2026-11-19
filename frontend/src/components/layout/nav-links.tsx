@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  BotMessageSquare,
   CalendarDays,
   ChartColumn,
   Database,
@@ -33,6 +34,12 @@ const NAV: NavItem[] = [
   { to: "/staff/kitchen", label: "Cocina", icon: ChefHat, roles: ["kitchen", "admin"] },
   { to: "/staff/reservations", label: "Reservas", icon: CalendarDays, roles: ["waiter", "admin"] },
   { to: "/staff/admin/reports", label: "Reportes", icon: ChartColumn, roles: ["admin"] },
+  {
+    to: "/staff/admin/assistant",
+    label: "Rendimiento del bot",
+    icon: BotMessageSquare,
+    roles: ["admin"],
+  },
   { to: "/staff/admin/tables", label: "Mesas y QR", icon: QrCode, roles: ["admin"] },
   {
     to: "/staff/admin/floor-plan",

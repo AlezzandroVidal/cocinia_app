@@ -3,10 +3,10 @@ import { useState } from "react";
 import { CardGridSkeleton } from "@/components/feedback/card-grid-skeleton";
 import { ErrorState } from "@/components/feedback/error-state";
 import { PageHeader } from "@/components/feedback/page-header";
-import { Card } from "@/components/ui/card";
+import { Stat } from "@/components/feedback/stat";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useSalesReport, type ReportDays } from "@/features/admin/api-reports";
-import { ChartCard } from "@/features/admin/components/charts/chart-card";
+import { ChartCard } from "@/components/charts/chart-card";
 import { HoursChart } from "@/features/admin/components/charts/hours-chart";
 import { SalesByDayChart } from "@/features/admin/components/charts/sales-by-day-chart";
 import { TopItemsChart } from "@/features/admin/components/charts/top-items-chart";
@@ -17,15 +17,6 @@ const PERIODS: { days: ReportDays; label: string }[] = [
   { days: 7, label: "7 días" },
   { days: 30, label: "30 días" },
 ];
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <Card className="p-5">
-      <div className="text-sm text-muted-foreground">{label}</div>
-      <div className="text-3xl font-extrabold tracking-tight text-ink">{value}</div>
-    </Card>
-  );
-}
 
 export function ReportsPage() {
   const [days, setDays] = useState<ReportDays>(7);

@@ -69,3 +69,5 @@ Para la exposición, lo más seguro es correr todo desde el Codespace con puerto
 ## CI
 
 `.github/workflows/ci.yml` ejecuta ruff, pytest, ESLint, tipos, Vitest y build en cada push y pull request.
+
+`.github/workflows/eval-agent.yml` evalúa al agente cada semana con los secretos del repositorio (ver `08-pruebas.md`).

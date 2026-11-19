@@ -1,8 +1,8 @@
 import { Bar, BarChart, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 import type { SalesReport } from "@/features/admin/api-reports";
-import { ChartTooltip } from "@/features/admin/components/charts/chart-tooltip";
-import { CHART } from "@/features/admin/components/charts/chart-theme";
+import { ChartTooltip } from "@/components/charts/chart-tooltip";
+import { CHART } from "@/components/charts/chart-theme";
 import { formatPrice } from "@/lib/utils";
 
 export function TopItemsChart({ data }: { data: SalesReport["top_items"] }) {

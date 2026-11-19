@@ -8,6 +8,7 @@ from time import perf_counter
 from typing import Any
 
 from app.agent.llm import LLMClient, LLMUnavailableError, build_providers
+from app.agent.prompts import PROMPT_VERSION
 from app.agent.runner import run_agent
 from app.agent.tools import build_registry
 from app.agent.tools.base import ToolContext, ToolRegistry
@@ -57,7 +58,7 @@ async def evaluate_case(
 def report(results: list[CaseResult], provider: str) -> str:
     passed = sum(r.passed for r in results)
     lines = [
-        f"# Evaluación del agente · {provider} · {date.today().isoformat()}",
+        f"# Evaluación del agente · {provider} · prompt {PROMPT_VERSION} · {date.today()}",
         "",
         f"Casos superados: **{passed}/{len(results)}**. Fuente: `docs/evaluacion/casos.json`.",
         "",

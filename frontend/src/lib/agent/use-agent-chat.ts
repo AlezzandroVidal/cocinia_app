@@ -7,8 +7,9 @@ import {
   type ChatConfirm,
   type ChatDish,
   type ChatTool,
+  type Rating,
 } from "@/lib/agent/chat-state";
-import { apiFetch, type ApiOptions } from "@/lib/api";
+import { api, apiFetch, type ApiOptions } from "@/lib/api";
 import { readSse } from "@/lib/sse";
 
 interface AgentChatOptions {
@@ -39,6 +40,7 @@ export function useAgentChat({ auth, storageKey, onOrderChange }: AgentChatOptio
 
   const send = async (text: string) => {
     dispatch({ type: "send", id: crypto.randomUUID(), text });
+    let messageId: number | null = null;
     try {
       const response = await apiFetch("/agent/chat", {
         method: "POST",
@@ -60,12 +62,23 @@ export function useAgentChat({ auth, storageKey, onOrderChange }: AgentChatOptio
         if (event === "confirm_action")
           dispatch({ type: "action", action: payload as unknown as ChatAction });
         if (event === "error") dispatch({ type: "error", detail: payload.detail as string });
+        if (event === "done") messageId = payload.message_id as number | null;
       });
-      dispatch({ type: "done" });
+      dispatch({ type: "done", messageId });
     } catch (error) {
       dispatch({ type: "error", detail: (error as Error).message });
     }
   };
 
-  return { ...state, send };
+  const rate = async (id: number, rating: Rating, previous: Rating) => {
+    dispatch({ type: "rate", messageId: id, rating });
+    try {
+      await api(`/agent/messages/${id}/rating`, { method: "PUT", body: { rating }, ...auth });
+    } catch {
+      // Valorar es opcional: si falla se revierte sin interrumpir la conversación
+      dispatch({ type: "rate", messageId: id, rating: previous });
+    }
+  };
+
+  return { ...state, send, rate };
 }

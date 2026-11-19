@@ -43,6 +43,7 @@ async def run_agent(
                 "latency_ms": round((perf_counter() - started) * 1000),
                 "tokens_in": step.tokens_in,
                 "tokens_out": step.tokens_out,
+                "failover": provider.name != getattr(llm, "primary", provider.name),
             },
         )
         if not step.tool_calls:
@@ -60,6 +61,7 @@ async def run_agent(
                     "label": registry.label(call.name),
                     "ok": "error" not in result,
                     "args": call.arguments,
+                    "result": result,
                 },
             )
             if ui:
