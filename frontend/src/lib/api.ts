@@ -4,7 +4,7 @@ export type Schemas = components["schemas"];
 
 const API_URL = import.meta.env.VITE_API_URL ?? "";
 
-interface ApiOptions extends Omit<RequestInit, "body"> {
+export interface ApiOptions extends Omit<RequestInit, "body"> {
   body?: unknown;
   tableSession?: string;
   anonymous?: boolean;
@@ -27,7 +27,7 @@ async function staffToken() {
   return data.session?.access_token;
 }
 
-export async function api<T>(path: string, options: ApiOptions = {}): Promise<T> {
+export async function apiFetch(path: string, options: ApiOptions = {}): Promise<Response> {
   const { body, tableSession, anonymous, headers, ...init } = options;
   const token = tableSession || anonymous ? undefined : await staffToken();
   const response = await fetch(`${API_URL}/api/v1${path}`, {
@@ -44,5 +44,10 @@ export async function api<T>(path: string, options: ApiOptions = {}): Promise<T>
     const error = await response.json().catch(() => ({}));
     throw new ApiError(response.status, error.code ?? "error", error.detail ?? "Error de red");
   }
+  return response;
+}
+
+export async function api<T>(path: string, options: ApiOptions = {}): Promise<T> {
+  const response = await apiFetch(path, options);
   return (response.status === 204 ? undefined : response.json()) as Promise<T>;
 }
