@@ -12,9 +12,10 @@ Guía para armar el informe y la presentación. No es texto para copiar: redacta
 | d. RAG | Datos propios, chunking, embeddings (Gemini, 768 dim.), búsqueda híbrida en pgvector, umbral de similitud | `evaluacion/dataset-rag.md`, `evaluacion/dataset-rag.json`, `backend/app/agent/rag.py`, migración `hybrid_search` |
 | e. Implementación en Python | Módulos FastAPI, servicios compartidos entre API y agente, pruebas | `backend/`, `10-convenciones-codigo.md` |
 | f. Datos y pruebas | Los 5 casos reales + negativos + inyección, métricas por proveedor, carga, E2E, cobertura | `08-pruebas.md`, `evaluacion/*.md`, `evaluacion/revision-seguridad.md` |
-| Mejoramiento | Modo operador, onboarding por foto, observabilidad y evaluación continua | Fases 6–8 en `phases/` |
+| Mejoramiento | Modo operador, onboarding por foto, observabilidad y evaluación continua, chat estilo ChatGPT con historial y adjuntos | Fases 6–8 y 10 en `phases/` |
+| Entrenamiento | Dataset propio generado con las tools reales, QLoRA en Kaggle, curva de pérdida, base vs. ajustado y su integración como respaldo | `training/README.md`, `evaluacion/2026-11-19-entrenamiento.md` |
 
-Incluye capturas de: chat del comensal con tarjeta de confirmación, pantalla de cocina en vivo, panel «Rendimiento del bot» y la tabla de una corrida de `make eval-agent`.
+Incluye capturas de: chat del comensal con tarjeta de confirmación, historial de chats, pantalla de cocina en vivo, panel «Rendimiento del bot», la tabla de `evaluacion/2026-11-19-resumen.md` y la curva de pérdida del entrenamiento.
 
 ## Presentación (5 min por integrante)
 
@@ -26,7 +27,7 @@ Reparto sugerido; cada integrante escribe su propio guion:
 | 2 | Arquitectura y RAG (a, d) | Pregunta de alergia al maní |
 | 3 | Tools y seguridad (c) | Pedido por chat → confirmar → aparece en cocina |
 | 4 | Pruebas y resultados (f) | Reserva con clima; tabla de evaluación |
-| 5 | Mejoramiento | Mozo: «se acabó la trucha»; panel de rendimiento |
+| 5 | Mejoramiento y entrenamiento | Mozo: «se acabó la trucha»; panel de rendimiento; base vs. ajustado |
 
 **Plan B:** si falla el proveedor principal, cambia `LLM_ORDER` en `backend/.env` y reinicia `make api`; si falla la red del Codespace, usa el despliegue de Render y Vercel (`09-despliegue.md`).
 

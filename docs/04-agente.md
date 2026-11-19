@@ -122,7 +122,7 @@ Personal (`/staff/assistant`) y comensal (drawer en la carta) usan el mismo `Cha
 
 ## Modelo propio (Fase 10)
 
-Llama 3.2 3B ajustado con QLoRA en Kaggle sobre conversaciones generadas con las tools reales, más OASST1 en español. Se sirve con Ollama como proveedor `ollama` (`OLLAMA_BASE_URL`, `OLLAMA_MODEL`, `OLLAMA_TIMEOUT_SECONDS`) y entra al failover como cualquier otro: el streaming, las tools por rol, la auditoría y el panel no cambian. Plantilla, datos y verificación del formato en `training/README.md`; resultados en `docs/evaluacion/`.
+Llama 3.2 3B ajustado con QLoRA en Kaggle sobre conversaciones generadas con las tools reales, más OASST1 en español. En la prueba offline sube la tool correcta de 72 % a 98 % y los argumentos exactos de 31 % a 93 % (`docs/evaluacion/2026-11-19-entrenamiento.md`). Se sirve con Ollama como proveedor `ollama` (`OLLAMA_BASE_URL`, `OLLAMA_MODEL`, `OLLAMA_TIMEOUT_SECONDS`) y entra al failover como cualquier otro: el streaming, las tools por rol, la auditoría y el panel no cambian. Plantilla, datos y verificación del formato en `training/README.md`; resultados en `docs/evaluacion/`.
 
 ## Evaluación
 
