@@ -78,6 +78,14 @@ export const router = createBrowserRouter([
             ),
           },
           {
+            path: "admin/assistant",
+            ...page(() =>
+              import("@/features/insights/pages/insights-page").then((m) => ({
+                Component: m.InsightsPage,
+              })),
+            ),
+          },
+          {
             path: "admin/menu",
             ...page(() =>
               import("@/features/admin/pages/menu-page").then((m) => ({ Component: m.MenuPage })),

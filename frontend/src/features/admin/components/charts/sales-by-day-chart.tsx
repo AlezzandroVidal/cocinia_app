@@ -1,8 +1,8 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 import type { SalesReport } from "@/features/admin/api-reports";
-import { ChartTooltip } from "@/features/admin/components/charts/chart-tooltip";
-import { CHART, moneyTick } from "@/features/admin/components/charts/chart-theme";
+import { ChartTooltip } from "@/components/charts/chart-tooltip";
+import { CHART, moneyTick } from "@/components/charts/chart-theme";
 import { formatPrice } from "@/lib/utils";
 
 const dayLabel = new Intl.DateTimeFormat("es-PE", {

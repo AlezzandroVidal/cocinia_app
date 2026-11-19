@@ -35,7 +35,11 @@ export interface ChatMessage {
   confirm?: ChatConfirm;
   actions: ChatAction[];
   error?: string;
+  messageId?: number;
+  rating?: Rating;
 }
+
+export type Rating = 1 | -1 | null;
 
 export interface ChatState {
   messages: ChatMessage[];
@@ -50,7 +54,8 @@ export type ChatEvent =
   | { type: "confirm"; confirm: ChatConfirm }
   | { type: "action"; action: ChatAction }
   | { type: "error"; detail: string }
-  | { type: "done" };
+  | { type: "done"; messageId?: number | null }
+  | { type: "rate"; messageId: number; rating: Rating };
 
 export const initialChat: ChatState = { messages: [], streaming: false };
 
@@ -93,6 +98,16 @@ export function chatReducer(state: ChatState, action: ChatEvent): ChatState {
     case "error":
       return { ...updateLast(state, (m) => ({ ...m, error: action.detail })), streaming: false };
     case "done":
-      return { ...state, streaming: false };
+      return {
+        ...updateLast(state, (m) => ({ ...m, messageId: action.messageId ?? undefined })),
+        streaming: false,
+      };
+    case "rate":
+      return {
+        ...state,
+        messages: state.messages.map((m) =>
+          m.messageId === action.messageId ? { ...m, rating: action.rating } : m,
+        ),
+      };
   }
 }
