@@ -65,6 +65,10 @@ Las pantallas en vivo (salón, pedidos, cocina) se actualizan con Supabase Realt
 - Las alertas salen abajo a la derecha en escritorio (no tapan la cabecera) y arriba al centro en móvil (abajo están el carrito y el asistente).
 - **Notificaciones del personal**: la campana de la cabecera guarda los llamados y pedidos del turno con contador de no leídos; cada evento suena y muestra una alerta según el rol.
 
+## Gráficos
+
+Una serie por gráfico en el color `primary` (validado con el método de la skill `dataviz`), barras de 24 px como máximo con extremo redondeado de 4 px, cuadrícula fina y texto siempre en tokens de texto. Cada gráfico tiene tooltip al pasar el cursor y una pestaña «Tabla» como alternativa accesible.
+
 ## Componentes y librerías
 
 | Necesidad | Librería |

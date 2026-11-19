@@ -46,6 +46,7 @@ cocinia/
 | `make db-test` | Pruebas de RLS con pgTAP (necesita Docker) |
 | `make db-types` | Genera los tipos TypeScript de la BD |
 | `make create-staff ARGS='…'` | Crea o actualiza un usuario del personal |
+| `make db-demo-history` | 30 días de pedidos de ejemplo para los reportes (`ARGS=--clear` los borra) |
 | `make api-types` | Regenera los tipos TypeScript de la API (con `make api` corriendo) |
 | `cd frontend && npm run e2e` | Prueba E2E con Playwright; requiere `make api`, `make web` y las variables `E2E_WAITER_EMAIL`, `E2E_WAITER_PASSWORD`, `E2E_KITCHEN_EMAIL`, `E2E_KITCHEN_PASSWORD` y `E2E_CUSTOMER_QR` (QR de una mesa libre, desde Mesas y QR) |
 

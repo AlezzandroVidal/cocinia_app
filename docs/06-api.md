@@ -46,8 +46,13 @@ El cliente canjea el `qr_token` de la mesa en `POST /public/session` y recibe un
 | GET | `/calls` | staff | Pendientes, con número de mesa |
 | PATCH | `/calls/{id}/resolve` | front | |
 | POST | `/agent/chat` | todos | Ver contrato abajo (Fase 5) |
-| GET / POST | `/reservations` | staff, customer (POST) | Fase 7 |
-| GET | `/reports/sales` | admin | Fase 7 |
+| GET | `/reservations?day=` | staff | Reservas del día con número de mesa |
+| POST | `/reservations` | customer, front | `{guest_name, email?, party_size, starts_at, area: any|indoor|terrace, notes?}`; hora sin zona = hora del restaurante; `409 outside_hours`, `no_availability`, `400 past_time` |
+| GET | `/reservations/availability?day=&party_size=` | customer, front | Huecos de 30 min con disponibilidad por zona |
+| PATCH | `/reservations/{id}/status` | front | `confirmed`, `seated`, `cancelled` |
+| POST | `/public/reservations/cancel` | público | `{token}` del enlace del correo (un solo uso) |
+| GET | `/weather?at=` | customer, front | Pronóstico Open-Meteo y zona sugerida |
+| GET | `/reports/sales?days=` | admin | Total, pedidos, ticket promedio, por día, platos y horas |
 | GET / POST | `/staff` | admin | POST `{email, full_name, role}` devuelve `temporary_password` una sola vez; no reutiliza cuentas (`409 email_in_use`) |
 | PATCH | `/staff/{id}` | admin | `{role?, is_active?}`; nunca sobre uno mismo (`409 cannot_change_self`) |
 | GET / POST | `/knowledge` | admin | Fragmentos con estado de embedding; POST `{source, title, text}` |

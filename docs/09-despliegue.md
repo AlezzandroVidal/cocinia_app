@@ -36,6 +36,10 @@ make create-staff ARGS='--email admin@tu-dominio --password <clave> --role admin
 | `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY` | Al menos una |
 | `LLM_ORDER` | Orden de failover, p. ej. `groq,gemini,openrouter` |
 | `TABLE_SESSION_SECRET` | Firma de las sesiones de mesa (mín. 32 caracteres; `setup.sh` la genera) |
+| `EMAIL_PROVIDER` | `console` (el correo va al log) o `resend` |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Clave de Resend y remitente verificado |
+| `PUBLIC_APP_URL` | URL del frontend para el enlace de cancelación del correo |
+| `RESERVATION_MINUTES` | Duración de una reserva (por defecto 120) |
 | `RATE_LIMIT_PUBLIC`, `RATE_LIMIT_CHAT` | Opcionales; por defecto `60/minute` y `20/minute` |
 | `CORS_ORIGINS` | Orígenes permitidos del frontend |
 
