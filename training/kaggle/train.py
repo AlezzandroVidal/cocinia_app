@@ -88,7 +88,8 @@ def train(model, tokenizer, train_rows, validation_rows):
         per_device_eval_batch_size=2,
         gradient_accumulation_steps=4,
         learning_rate=2e-4,
-        warmup_ratio=0.03,
+        # transformers 5: un float menor que 1 es la fracción de pasos de calentamiento
+        warmup_steps=0.03,
         lr_scheduler_type="cosine",
         weight_decay=0.01,
         optim="adamw_8bit",
@@ -98,7 +99,6 @@ def train(model, tokenizer, train_rows, validation_rows):
         save_strategy="no",
         bf16=bf16,
         fp16=not bf16,
-        group_by_length=True,
         seed=7,
         report_to="none",
     )

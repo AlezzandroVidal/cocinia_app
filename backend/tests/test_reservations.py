@@ -121,3 +121,13 @@ def test_sales_report_groups_by_day_item_and_hour():
     assert report["top_items"][0] == {"name": "Lomo saltado", "quantity": 2, "total": 84}
     assert len(report["by_day"]) == 7 and report["by_day"][-2]["orders"] == 1
     assert report["by_hour"] == [{"hour": 20, "orders": 1}]
+
+
+def test_tool_time_is_plain_hh_mm_for_strict_providers():
+    from app.agent.tools.reservations import WhenArgs
+
+    schema = WhenArgs.model_json_schema()["properties"]["time"]
+    assert "format" not in schema and schema["pattern"]
+    assert WhenArgs(date="2026-12-01", time="20:00").moment.hour == 20
+    with pytest.raises(ValueError):
+        WhenArgs(date="2026-12-01", time="8pm")

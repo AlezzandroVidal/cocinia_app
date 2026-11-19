@@ -68,3 +68,11 @@ def test_ollama_needs_url_and_uses_its_own_timeout(monkeypatch):
     assert llm._clients["ollama"].timeout == settings.ollama_timeout_seconds
     assert llm._clients["groq"].timeout == settings.llm_timeout_seconds
     assert llm.primary == "ollama"
+
+
+def test_gemini_model_comes_from_settings(monkeypatch):
+    monkeypatch.setenv("LLM_ORDER", "gemini")
+    monkeypatch.setenv("GEMINI_API_KEY", "g")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-nuevo")
+    [gemini] = build_providers(Settings(_env_file=None))
+    assert gemini.model == "gemini-nuevo"

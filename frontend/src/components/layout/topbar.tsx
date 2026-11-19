@@ -11,7 +11,7 @@ export function Topbar({ profile }: { profile: StaffProfile }) {
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm text-muted-foreground">{profile.restaurantName}</div>
       </div>
-      <StaffAssistant profile={profile} />
+      <StaffAssistant />
       <NotificationBell />
       <div className="flex items-center gap-3">
         <div className="grid size-10 place-items-center rounded-full bg-primary-100 font-bold text-primary-700">

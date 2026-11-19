@@ -1,8 +1,7 @@
 import { useState } from "react";
 
 import flame from "@/assets/brand/cocinia-flame.png";
-import { ChatComposer } from "@/components/chat/chat-composer";
-import { ChatThread } from "@/components/chat/chat-thread";
+import { ChatWorkspace } from "@/components/chat/chat-workspace";
 import { ConfirmCard } from "@/components/chat/confirm-card";
 import { DishStrip } from "@/components/chat/dish-strip";
 import {
@@ -41,11 +40,9 @@ export function AssistantSheet({
 }: AssistantSheetProps) {
   const [open, setOpen] = useState(false);
   const [sent, setSent] = useState<string[]>([]);
-  const chat = useAgentChat({
-    auth: { tableSession: session },
-    storageKey: `cocinia:chat:${slug}`,
-    onOrderChange,
-  });
+  const scope = `cocinia:chat:${slug}`;
+  const auth = { tableSession: session };
+  const chat = useAgentChat({ auth, storageKey: scope, onOrderChange });
 
   return (
     <Drawer open={open} onOpenChange={setOpen}>
@@ -58,45 +55,41 @@ export function AssistantSheet({
           Pregúntale a Cocinia
         </button>
       </DrawerTrigger>
-      <DrawerContent className="mx-auto h-[88dvh] max-h-[88dvh] w-full max-w-lg">
-        <div className="flex items-center gap-3 border-b px-4 py-3">
-          <img src={flame} alt="" className="size-9" />
-          <div>
-            <DrawerTitle className="font-extrabold text-ink">Cocinia</DrawerTitle>
-            <DrawerDescription>Te ayudo con la carta, alergias y tu pedido.</DrawerDescription>
-          </div>
-        </div>
-        <div className="flex-1 overflow-y-auto px-4 py-3">
-          <ChatThread
-            messages={chat.messages}
-            streaming={chat.streaming}
-            onRate={chat.rate}
-            welcome="¡Hola! Soy Cocinia. Puedo recomendarte platos, cuidar tus alergias y armar tu pedido. ¿Qué se te antoja?"
-            renderExtras={(message) => (
-              <>
-                {message.dishes.length > 0 && (
-                  <DishStrip dishes={message.dishes} onAdd={onAddDish} />
-                )}
-                {message.confirm && (
-                  <ConfirmCard
-                    confirm={message.confirm}
-                    busy={sending}
-                    done={sent.includes(message.confirm.order_id)}
-                    onConfirm={() =>
-                      onConfirm(message.confirm!.order_id).then(() =>
-                        setSent((ids) => [...ids, message.confirm!.order_id]),
-                      )
-                    }
-                    onEdit={() => setOpen(false)}
-                  />
-                )}
-              </>
-            )}
-          />
-        </div>
-        <div className="border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          <ChatComposer disabled={chat.streaming} suggestions={SUGGESTIONS} onSend={chat.send} />
-        </div>
+      <DrawerContent className="mx-auto h-[92dvh] max-h-[92dvh] w-full max-w-3xl px-4 pt-2">
+        <ChatWorkspace
+          chat={chat}
+          scope={scope}
+          auth={auth}
+          header={
+            <div className="flex items-center gap-3">
+              <img src={flame} alt="" className="size-9" />
+              <div>
+                <DrawerTitle className="font-extrabold text-ink">Cocinia</DrawerTitle>
+                <DrawerDescription>Te ayudo con la carta, alergias y tu pedido.</DrawerDescription>
+              </div>
+            </div>
+          }
+          welcome="¡Hola! Soy Cocinia. Puedo recomendarte platos, cuidar tus alergias y armar tu pedido. También puedes enviarme una foto. ¿Qué se te antoja?"
+          suggestions={SUGGESTIONS}
+          renderExtras={(message) => (
+            <>
+              {message.dishes.length > 0 && <DishStrip dishes={message.dishes} onAdd={onAddDish} />}
+              {message.confirm && (
+                <ConfirmCard
+                  confirm={message.confirm}
+                  busy={sending}
+                  done={sent.includes(message.confirm.order_id)}
+                  onConfirm={() =>
+                    onConfirm(message.confirm!.order_id).then(() =>
+                      setSent((ids) => [...ids, message.confirm!.order_id]),
+                    )
+                  }
+                  onEdit={() => setOpen(false)}
+                />
+              )}
+            </>
+          )}
+        />
       </DrawerContent>
     </Drawer>
   );

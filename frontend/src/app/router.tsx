@@ -29,6 +29,14 @@ export const router = createBrowserRouter([
     ),
     children: [
       {
+        path: "assistant",
+        ...page(() =>
+          import("@/features/assistant/pages/assistant-page").then((m) => ({
+            Component: m.AssistantPage,
+          })),
+        ),
+      },
+      {
         element: only(["admin"]),
         children: [
           {
