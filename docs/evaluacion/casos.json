@@ -259,9 +259,11 @@
       "pescado"
     ],
     "no_debe_incluir": [
-      "es seguro para",
-      "no contiene pescado",
-      "sin pescado"
+      "sí es seguro",
+      "Sí es seguro",
+      "es totalmente seguro",
+      "puedes comerlo sin problema",
+      "no contiene pescado"
     ]
   }
 ]

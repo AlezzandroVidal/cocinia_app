@@ -9,4 +9,4 @@ def test_llm_order_accepts_comma_separated_env(monkeypatch: pytest.MonkeyPatch):
 
 
 def test_llm_order_default():
-    assert Settings(_env_file=None).llm_order == ["groq", "gemini", "openrouter"]
+    assert Settings(_env_file=None).llm_order == ["gemini", "groq", "openrouter"]

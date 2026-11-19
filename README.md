@@ -65,7 +65,7 @@ Pega al menos una clave en `backend/.env` y reinicia `make api`:
 | `GROQ_API_KEY` | console.groq.com/keys |
 | `OPENROUTER_API_KEY` | openrouter.ai/keys |
 
-`LLM_ORDER` define el orden de respaldo (por defecto `groq,gemini,openrouter`). Sin claves, `/agent/chat` responde `llm_unavailable` y el resto del sistema funciona igual.
+`LLM_ORDER` define el orden de respaldo (por defecto `gemini,groq,openrouter`). Sin claves, `/agent/chat` responde `llm_unavailable` y el resto del sistema funciona igual.
 
 ## Cómo trabajar
 

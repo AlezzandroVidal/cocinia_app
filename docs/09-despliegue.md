@@ -34,7 +34,7 @@ make create-staff ARGS='--email admin@tu-dominio --password <clave> --role admin
 |---|---|
 | `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` | Proyecto y clave de servicio |
 | `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY` | Al menos una |
-| `LLM_ORDER` | Orden de failover, p. ej. `groq,gemini,openrouter` |
+| `LLM_ORDER` | Orden de failover, p. ej. `gemini,groq,openrouter` |
 | `TABLE_SESSION_SECRET` | Firma de las sesiones de mesa (mín. 32 caracteres; `setup.sh` la genera) |
 | `EMAIL_PROVIDER` | `console` (el correo va al log) o `resend` |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Clave de Resend y remitente verificado |
