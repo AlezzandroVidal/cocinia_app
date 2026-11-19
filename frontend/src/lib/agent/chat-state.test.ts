@@ -1,0 +1,31 @@
+import { chatReducer, initialChat } from "./chat-state";
+
+describe("chatReducer", () => {
+  it("arma la respuesta del asistente a partir de los eventos", () => {
+    let state = chatReducer(initialChat, { type: "send", id: "1", text: "Quiero un lomo" });
+    state = chatReducer(state, {
+      type: "tool",
+      tool: { name: "search_menu", label: "Buscando en la carta…", ok: true },
+    });
+    state = chatReducer(state, {
+      type: "items",
+      dishes: [{ id: "m1", name: "Lomo", price: 42, image_url: null, allergens: [] }],
+    });
+    state = chatReducer(state, { type: "delta", text: "Te " });
+    state = chatReducer(state, { type: "delta", text: "recomiendo el lomo." });
+    state = chatReducer(state, { type: "done" });
+    const [user, assistant] = state.messages;
+    expect(user).toMatchObject({ role: "user", text: "Quiero un lomo" });
+    expect(assistant).toMatchObject({ role: "assistant", text: "Te recomiendo el lomo." });
+    expect(assistant.tools).toHaveLength(1);
+    expect(assistant.dishes[0].name).toBe("Lomo");
+    expect(state.streaming).toBe(false);
+  });
+
+  it("un error termina el turno y queda en el mensaje", () => {
+    let state = chatReducer(initialChat, { type: "send", id: "1", text: "hola" });
+    state = chatReducer(state, { type: "error", detail: "No disponible" });
+    expect(state.streaming).toBe(false);
+    expect(state.messages[1].error).toBe("No disponible");
+  });
+});
