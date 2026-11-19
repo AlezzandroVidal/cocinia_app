@@ -12,6 +12,14 @@ export interface ChatConfirm {
   total: string;
 }
 
+export interface ChatAction {
+  title: string;
+  description: string;
+  method: "POST" | "PATCH" | "DELETE";
+  path: string;
+  body: Record<string, unknown> | null;
+}
+
 export interface ChatTool {
   name: string;
   label: string;
@@ -25,6 +33,7 @@ export interface ChatMessage {
   tools: ChatTool[];
   dishes: ChatDish[];
   confirm?: ChatConfirm;
+  actions: ChatAction[];
   error?: string;
 }
 
@@ -33,12 +42,13 @@ export interface ChatState {
   streaming: boolean;
 }
 
-export type ChatAction =
+export type ChatEvent =
   | { type: "send"; id: string; text: string }
   | { type: "delta"; text: string }
   | { type: "tool"; tool: ChatTool }
   | { type: "items"; dishes: ChatDish[] }
   | { type: "confirm"; confirm: ChatConfirm }
+  | { type: "action"; action: ChatAction }
   | { type: "error"; detail: string }
   | { type: "done" };
 
@@ -50,6 +60,7 @@ const empty = (id: string, role: ChatMessage["role"], text = ""): ChatMessage =>
   text,
   tools: [],
   dishes: [],
+  actions: [],
 });
 
 function updateLast(state: ChatState, patch: (message: ChatMessage) => ChatMessage): ChatState {
@@ -58,7 +69,7 @@ function updateLast(state: ChatState, patch: (message: ChatMessage) => ChatMessa
   return { ...state, messages };
 }
 
-export function chatReducer(state: ChatState, action: ChatAction): ChatState {
+export function chatReducer(state: ChatState, action: ChatEvent): ChatState {
   switch (action.type) {
     case "send":
       return {
@@ -77,6 +88,8 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
       return updateLast(state, (m) => ({ ...m, dishes: action.dishes }));
     case "confirm":
       return updateLast(state, (m) => ({ ...m, confirm: action.confirm }));
+    case "action":
+      return updateLast(state, (m) => ({ ...m, actions: [...m.actions, action.action] }));
     case "error":
       return { ...updateLast(state, (m) => ({ ...m, error: action.detail })), streaming: false };
     case "done":

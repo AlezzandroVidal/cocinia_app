@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
 import flame from "@/assets/brand/cocinia-flame.png";
 import { ChatComposer } from "@/components/chat/chat-composer";
+import { ChatThread } from "@/components/chat/chat-thread";
 import { ConfirmCard } from "@/components/chat/confirm-card";
 import { DishStrip } from "@/components/chat/dish-strip";
-import { MessageBubble } from "@/components/chat/message-bubble";
 import {
   Drawer,
   DrawerContent,
@@ -46,12 +46,6 @@ export function AssistantSheet({
     storageKey: `cocinia:chat:${slug}`,
     onOrderChange,
   });
-  const end = useRef<HTMLDivElement>(null);
-  const last = chat.messages.at(-1);
-
-  useEffect(() => {
-    end.current?.scrollIntoView({ block: "end", behavior: "smooth" });
-  }, [chat.messages]);
 
   return (
     <Drawer open={open} onOpenChange={setOpen}>
@@ -73,19 +67,12 @@ export function AssistantSheet({
           </div>
         </div>
         <div className="flex-1 overflow-y-auto px-4 py-3">
-          <ul className="flex flex-col gap-4">
-            {chat.messages.length === 0 && (
-              <li className="rounded-lg border bg-card px-4 py-3 text-sm text-ink">
-                ¡Hola! Soy Cocinia. Puedo recomendarte platos, cuidar tus alergias y armar tu
-                pedido. ¿Qué se te antoja?
-              </li>
-            )}
-            {chat.messages.map((message) => (
-              <MessageBubble
-                key={message.id}
-                message={message}
-                pending={chat.streaming && message === last}
-              >
+          <ChatThread
+            messages={chat.messages}
+            streaming={chat.streaming}
+            welcome="¡Hola! Soy Cocinia. Puedo recomendarte platos, cuidar tus alergias y armar tu pedido. ¿Qué se te antoja?"
+            renderExtras={(message) => (
+              <>
                 {message.dishes.length > 0 && (
                   <DishStrip dishes={message.dishes} onAdd={onAddDish} />
                 )}
@@ -102,10 +89,9 @@ export function AssistantSheet({
                     onEdit={() => setOpen(false)}
                   />
                 )}
-              </MessageBubble>
-            ))}
-          </ul>
-          <div ref={end} />
+              </>
+            )}
+          />
         </div>
         <div className="border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <ChatComposer disabled={chat.streaming} suggestions={SUGGESTIONS} onSend={chat.send} />

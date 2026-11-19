@@ -1,10 +1,14 @@
 import { CircleAlert, CircleCheck, Info, LoaderCircle, TriangleAlert } from "lucide-react";
 import { Toaster } from "sonner";
 
+import { useMediaQuery } from "@/lib/use-media-query";
+
 export function AppToaster() {
+  // Arriba a la derecha tapaba la cabecera; en móvil abajo están el carrito y el asistente
+  const desktop = useMediaQuery("(min-width: 1024px)");
   return (
     <Toaster
-      position="top-right"
+      position={desktop ? "bottom-right" : "top-center"}
       offset={16}
       mobileOffset={12}
       gap={10}

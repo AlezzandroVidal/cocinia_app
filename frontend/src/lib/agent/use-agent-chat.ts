@@ -3,6 +3,7 @@ import { useReducer, useRef } from "react";
 import {
   chatReducer,
   initialChat,
+  type ChatAction,
   type ChatConfirm,
   type ChatDish,
   type ChatTool,
@@ -11,7 +12,7 @@ import { apiFetch, type ApiOptions } from "@/lib/api";
 import { readSse } from "@/lib/sse";
 
 interface AgentChatOptions {
-  auth: Pick<ApiOptions, "tableSession">;
+  auth?: Pick<ApiOptions, "tableSession">;
   storageKey: string;
   onOrderChange?: () => void;
 }
@@ -56,6 +57,8 @@ export function useAgentChat({ auth, storageKey, onOrderChange }: AgentChatOptio
         if (event === "confirm")
           dispatch({ type: "confirm", confirm: payload as unknown as ChatConfirm });
         if (event === "cart") onOrderChange?.();
+        if (event === "confirm_action")
+          dispatch({ type: "action", action: payload as unknown as ChatAction });
         if (event === "error") dispatch({ type: "error", detail: payload.detail as string });
       });
       dispatch({ type: "done" });
