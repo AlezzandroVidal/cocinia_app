@@ -74,3 +74,20 @@ def test_evaluation_undoes_its_changes_to_real_data():
         4
     ]
     assert db.rows("menu_items")[1]["is_available"] is True
+
+
+def test_demo_history_is_reproducible_marked_and_replaceable():
+    import random
+    from datetime import date
+
+    from scripts.demo_history import MARK, build_history, write_history
+
+    db = demo_db()
+    first = build_history(db, RESTAURANT, 14, date(2026, 11, 18), random.Random(1))
+    again = build_history(db, RESTAURANT, 14, date(2026, 11, 18), random.Random(1))
+    assert first == again and len(first) > 50
+    write_history(db, RESTAURANT, first)
+    write_history(db, RESTAURANT, first)
+    orders = db.rows("orders")
+    assert len(orders) == len(first) and {o["notes"] for o in orders} == {MARK}
+    assert all(o["status"] == "served" for o in orders)

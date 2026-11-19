@@ -12,6 +12,8 @@ from app.modules.knowledge.router import router as knowledge_router
 from app.modules.menu.import_router import router as menu_import_router
 from app.modules.menu.router import router as menu_router
 from app.modules.orders.router import router as orders_router
+from app.modules.reports.router import router as reports_router
+from app.modules.reservations.router import router as reservations_router
 from app.modules.restaurants.router import router as restaurants_router
 from app.modules.sessions.router import router as sessions_router
 from app.modules.staff.router import router as staff_router
@@ -28,6 +30,8 @@ API_ROUTERS = [
     calls_router,
     staff_router,
     knowledge_router,
+    reservations_router,
+    reports_router,
     agent_router,
 ]
 

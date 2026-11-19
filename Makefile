@@ -1,4 +1,4 @@
-.PHONY: setup api web test lint db-push db-seed db-test db-types db-images create-staff api-types index-knowledge eval-agent
+.PHONY: setup api web test lint db-push db-seed db-test db-types db-images create-staff api-types index-knowledge eval-agent db-demo-history
 
 setup:
 	cd backend && uv sync
@@ -49,3 +49,7 @@ index-knowledge:
 
 eval-agent:
 	cd backend && uv run python -m scripts.eval_agent --provider $(or $(PROVIDER),gemini)
+
+# Pedidos servidos de ejemplo (30 días) para los reportes; ARGS=--clear los borra
+db-demo-history:
+	cd backend && uv run python -m scripts.demo_history $(ARGS)
