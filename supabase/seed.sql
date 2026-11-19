@@ -87,3 +87,9 @@ update public.dining_tables t
 set area = case when t.shape = 'round' then 'terrace' else 'indoor' end
 from public.restaurants r
 where r.slug = 'demo' and t.restaurant_id = r.id;
+
+-- Una mesa de 6 en el salón y otra en la terraza: el caso 3 del enunciado reserva para 6
+update public.dining_tables t
+set seats = 6
+from public.restaurants r
+where r.slug = 'demo' and t.restaurant_id = r.id and t.number in (4, 6);

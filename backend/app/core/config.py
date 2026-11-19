@@ -32,7 +32,7 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.5-flash-lite"
     groq_api_key: str = ""
     openrouter_api_key: str = ""
-    llm_order: Annotated[list[str], NoDecode] = ["groq", "gemini", "openrouter"]
+    llm_order: Annotated[list[str], NoDecode] = ["gemini", "groq", "openrouter"]
     # Modelo propio servido con Ollama (training/README.md); vacío lo desactiva
     ollama_base_url: str = ""
     ollama_model: str = "cocinia-llama"

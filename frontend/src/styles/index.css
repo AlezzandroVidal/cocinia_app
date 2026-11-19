@@ -79,6 +79,28 @@
   }
 }
 
+/* Respuestas del asistente en Markdown: solo espaciado y listas, con los tokens del tema */
+@layer components {
+  .chat-markdown > * + * {
+    @apply mt-2;
+  }
+  .chat-markdown ul {
+    @apply list-disc pl-5;
+  }
+  .chat-markdown ol {
+    @apply list-decimal pl-5;
+  }
+  .chat-markdown li + li {
+    @apply mt-1;
+  }
+  .chat-markdown strong {
+    @apply font-bold text-ink;
+  }
+  .chat-markdown a {
+    @apply text-primary-600 underline;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
