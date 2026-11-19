@@ -70,6 +70,7 @@ export function AssistantSheet({
           <ChatThread
             messages={chat.messages}
             streaming={chat.streaming}
+            onRate={chat.rate}
             welcome="¡Hola! Soy Cocinia. Puedo recomendarte platos, cuidar tus alergias y armar tu pedido. ¿Qué se te antoja?"
             renderExtras={(message) => (
               <>

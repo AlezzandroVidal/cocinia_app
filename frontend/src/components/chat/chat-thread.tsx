@@ -1,16 +1,24 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 import { MessageBubble } from "@/components/chat/message-bubble";
-import type { ChatMessage } from "@/lib/agent/chat-state";
+import { RatingButtons } from "@/components/chat/rating-buttons";
+import type { ChatMessage, Rating } from "@/lib/agent/chat-state";
 
 interface ChatThreadProps {
   messages: ChatMessage[];
   streaming: boolean;
   welcome: string;
   renderExtras?: (message: ChatMessage) => ReactNode;
+  onRate?: (messageId: number, rating: Rating, previous: Rating) => void;
 }
 
-export function ChatThread({ messages, streaming, welcome, renderExtras }: ChatThreadProps) {
+export function ChatThread({
+  messages,
+  streaming,
+  welcome,
+  renderExtras,
+  onRate,
+}: ChatThreadProps) {
   const end = useRef<HTMLDivElement>(null);
   const last = messages.at(-1);
 
@@ -27,6 +35,12 @@ export function ChatThread({ messages, streaming, welcome, renderExtras }: ChatT
         {messages.map((message) => (
           <MessageBubble key={message.id} message={message} pending={streaming && message === last}>
             {renderExtras?.(message)}
+            {onRate && message.messageId && (
+              <RatingButtons
+                rating={message.rating}
+                onRate={(rating) => onRate(message.messageId!, rating, message.rating ?? null)}
+              />
+            )}
           </MessageBubble>
         ))}
       </ul>

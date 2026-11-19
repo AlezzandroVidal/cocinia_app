@@ -711,6 +711,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/insights/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Summary */
+        get: operations["summary_api_v1_insights_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/insights/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Conversations */
+        get: operations["conversations_api_v1_insights_conversations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/insights/conversations/{conversation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Conversation */
+        get: operations["conversation_api_v1_insights_conversations__conversation_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/insights/unanswered": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Unanswered Questions */
+        get: operations["unanswered_questions_api_v1_insights_unanswered_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/insights/unanswered/{question_id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer Question */
+        post: operations["answer_question_api_v1_insights_unanswered__question_id__answer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/insights/unanswered/{question_id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dismiss Question */
+        post: operations["dismiss_question_api_v1_insights_unanswered__question_id__dismiss_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/agent/chat": {
         parameters: {
             query?: never;
@@ -728,6 +830,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/agent/messages/{message_id}/rating": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Rate Message */
+        put: operations["rate_message_api_v1_agent_messages__message_id__rating_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -738,6 +857,20 @@ export interface components {
             chunks: number;
             /** Embedded */
             embedded: number | null;
+        };
+        /** AgentHealth */
+        AgentHealth: {
+            /** Configured Providers */
+            configured_providers: string[];
+            /** Last Error At */
+            last_error_at: string | null;
+            /** Last Reply Failed */
+            last_reply_failed: boolean;
+        };
+        /** AnswerIn */
+        AnswerIn: {
+            /** Answer */
+            answer: string;
         };
         /** AvailabilityIn */
         AvailabilityIn: {
@@ -912,6 +1045,157 @@ export interface components {
             /** Embedded */
             embedded: boolean;
         };
+        /** ConfirmIn */
+        ConfirmIn: {
+            /**
+             * Source
+             * @default menu
+             * @enum {string}
+             */
+            source: "menu" | "agent";
+        };
+        /** ConversationDetail */
+        ConversationDetail: {
+            /** Id */
+            id: string;
+            /**
+             * Actor
+             * @enum {string}
+             */
+            actor: "customer" | "waiter" | "kitchen" | "admin";
+            /** Table Number */
+            table_number: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** First Message */
+            first_message: string;
+            /** Messages */
+            messages: number;
+            /** Tools */
+            tools: number;
+            /** Errors */
+            errors: number;
+            /** Thumbs Up */
+            thumbs_up: number;
+            /** Thumbs Down */
+            thumbs_down: number;
+            /** Bot Order */
+            bot_order: boolean;
+            /** Items */
+            items: components["schemas"]["ConversationItem"][];
+        };
+        /** ConversationItem */
+        ConversationItem: {
+            /** Id */
+            id: number;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "user" | "assistant" | "tool";
+            /** Content */
+            content: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Tool Name */
+            tool_name?: string | null;
+            /** Args */
+            args?: string | null;
+            /** Ok */
+            ok?: boolean | null;
+            /** Result */
+            result?: string | null;
+            /** Provider */
+            provider?: string | null;
+            /** Model */
+            model?: string | null;
+            /** Latency Ms */
+            latency_ms?: number | null;
+            /** Tokens In */
+            tokens_in?: number | null;
+            /** Tokens Out */
+            tokens_out?: number | null;
+            /** Prompt Version */
+            prompt_version?: string | null;
+            /** Rating */
+            rating?: number | null;
+            /** Error */
+            error?: string | null;
+            /** Failover */
+            failover?: boolean | null;
+        };
+        /** ConversationSummary */
+        ConversationSummary: {
+            /** Id */
+            id: string;
+            /**
+             * Actor
+             * @enum {string}
+             */
+            actor: "customer" | "waiter" | "kitchen" | "admin";
+            /** Table Number */
+            table_number: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** First Message */
+            first_message: string;
+            /** Messages */
+            messages: number;
+            /** Tools */
+            tools: number;
+            /** Errors */
+            errors: number;
+            /** Thumbs Up */
+            thumbs_up: number;
+            /** Thumbs Down */
+            thumbs_down: number;
+            /** Bot Order */
+            bot_order: boolean;
+        };
+        /** Conversion */
+        Conversion: {
+            /** Chat Sessions */
+            chat_sessions: number;
+            /** Sessions With Bot Order */
+            sessions_with_bot_order: number;
+            /** Rate */
+            rate: number;
+        };
+        /** DayPerformance */
+        DayPerformance: {
+            /** Replies */
+            replies: number;
+            /** P50 Ms */
+            p50_ms: number | null;
+            /** P95 Ms */
+            p95_ms: number | null;
+            /** Errors */
+            errors: number;
+            /** Failovers */
+            failovers: number;
+            /** Tokens In */
+            tokens_in: number;
+            /** Tokens Out */
+            tokens_out: number;
+            /** Thumbs Up */
+            thumbs_up: number;
+            /** Thumbs Down */
+            thumbs_down: number;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+        };
         /** DaySales */
         DaySales: {
             /**
@@ -1027,6 +1311,30 @@ export interface components {
             ingredients?: string[];
             /** Allergens */
             allergens?: string[];
+        };
+        /** InsightsSummary */
+        InsightsSummary: {
+            /** Days */
+            days: number;
+            /** Conversations */
+            conversations: number;
+            /** By Actor */
+            by_actor: {
+                [key: string]: number;
+            };
+            conversion: components["schemas"]["Conversion"];
+            /** Tickets */
+            tickets: components["schemas"]["Ticket"][];
+            performance: components["schemas"]["Performance"];
+            /** By Day */
+            by_day: components["schemas"]["DayPerformance"][];
+            /** Providers */
+            providers: components["schemas"]["ProviderPerformance"][];
+            /** Prompt Versions */
+            prompt_versions: components["schemas"]["PromptPerformance"][];
+            /** Tools */
+            tools: components["schemas"]["ToolUsage"][];
+            health: components["schemas"]["AgentHealth"];
         };
         /** ItemIn */
         ItemIn: {
@@ -1173,6 +1481,73 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** Performance */
+        Performance: {
+            /** Replies */
+            replies: number;
+            /** P50 Ms */
+            p50_ms: number | null;
+            /** P95 Ms */
+            p95_ms: number | null;
+            /** Errors */
+            errors: number;
+            /** Failovers */
+            failovers: number;
+            /** Tokens In */
+            tokens_in: number;
+            /** Tokens Out */
+            tokens_out: number;
+            /** Thumbs Up */
+            thumbs_up: number;
+            /** Thumbs Down */
+            thumbs_down: number;
+        };
+        /** PromptPerformance */
+        PromptPerformance: {
+            /** Replies */
+            replies: number;
+            /** P50 Ms */
+            p50_ms: number | null;
+            /** P95 Ms */
+            p95_ms: number | null;
+            /** Errors */
+            errors: number;
+            /** Failovers */
+            failovers: number;
+            /** Tokens In */
+            tokens_in: number;
+            /** Tokens Out */
+            tokens_out: number;
+            /** Thumbs Up */
+            thumbs_up: number;
+            /** Thumbs Down */
+            thumbs_down: number;
+            /** Version */
+            version: string;
+        };
+        /** ProviderPerformance */
+        ProviderPerformance: {
+            /** Replies */
+            replies: number;
+            /** P50 Ms */
+            p50_ms: number | null;
+            /** P95 Ms */
+            p95_ms: number | null;
+            /** Errors */
+            errors: number;
+            /** Failovers */
+            failovers: number;
+            /** Tokens In */
+            tokens_in: number;
+            /** Tokens Out */
+            tokens_out: number;
+            /** Thumbs Up */
+            thumbs_up: number;
+            /** Thumbs Down */
+            thumbs_down: number;
+            /** Provider */
+            provider: string;
+        };
         /** PublicCategory */
         PublicCategory: {
             /** Id */
@@ -1204,6 +1579,11 @@ export interface components {
              * Format: uuid
              */
             qr_token: string;
+        };
+        /** RatingIn */
+        RatingIn: {
+            /** Rating */
+            rating: (-1 | 1) | null;
         };
         /** ReindexOut */
         ReindexOut: {
@@ -1491,6 +1871,48 @@ export interface components {
              * @default 4
              */
             seats: number;
+        };
+        /** Ticket */
+        Ticket: {
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "menu" | "agent" | "staff";
+            /** Orders */
+            orders: number;
+            /** Total */
+            total: number;
+            /** Average Ticket */
+            average_ticket: number;
+        };
+        /** ToolUsage */
+        ToolUsage: {
+            /** Name */
+            name: string;
+            /** Calls */
+            calls: number;
+            /** Errors */
+            errors: number;
+        };
+        /** UnansweredOut */
+        UnansweredOut: {
+            /** Id */
+            id: string;
+            /** Question */
+            question: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "answered" | "dismissed";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Conversation Id */
+            conversation_id: string | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -2526,7 +2948,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ConfirmIn"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -3277,6 +3703,214 @@ export interface operations {
             };
         };
     };
+    summary_api_v1_insights_summary_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-table-session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightsSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    conversations_api_v1_insights_conversations_get: {
+        parameters: {
+            query?: {
+                days?: number;
+                role?: ("customer" | "waiter" | "kitchen" | "admin") | null;
+                table?: number | null;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-table-session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    conversation_api_v1_insights_conversations__conversation_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-table-session"?: string | null;
+            };
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unanswered_questions_api_v1_insights_unanswered_get: {
+        parameters: {
+            query?: {
+                status?: "open" | "answered" | "dismissed";
+            };
+            header?: {
+                authorization?: string | null;
+                "x-table-session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnansweredOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_question_api_v1_insights_unanswered__question_id__answer_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-table-session"?: string | null;
+            };
+            path: {
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dismiss_question_api_v1_insights_unanswered__question_id__dismiss_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-table-session"?: string | null;
+            };
+            path: {
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     chat_api_v1_agent_chat_post: {
         parameters: {
             query?: never;
@@ -3301,6 +3935,42 @@ export interface operations {
                 content: {
                     "application/json": unknown;
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rate_message_api_v1_agent_messages__message_id__rating_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-table-session"?: string | null;
+            };
+            path: {
+                message_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RatingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
