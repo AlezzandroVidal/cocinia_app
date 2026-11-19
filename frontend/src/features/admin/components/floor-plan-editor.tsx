@@ -1,11 +1,18 @@
 import { Circle, RotateCcw, Save, Square } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 
 import { FloorPlan } from "@/components/floor/floor-plan";
 import type { TablePatch } from "@/components/floor/types";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useSaveLayout } from "@/features/admin/api";
+import { LayoutPhotoButton } from "@/features/admin/components/layout-photo-button";
+import {
+  applyProposals,
+  proposalSummary,
+  type ProposedTable,
+} from "@/features/admin/lib/layout-proposals";
 import type { Table } from "@/lib/resources/tables";
 
 export function FloorPlanEditor({ tables }: { tables: Table[] }) {
@@ -22,6 +29,15 @@ export function FloorPlanEditor({ tables }: { tables: Table[] }) {
     if (!selected) return;
     const side = Math.max(selected.width, selected.height);
     update(selected.id, shape === "round" ? { shape, width: side, height: side } : { shape });
+  };
+
+  const propose = (proposals: ProposedTable[]) => {
+    const applied = applyProposals(draft, proposals);
+    setDraft(applied.tables);
+    setSelectedId(null);
+    toast.success(`${proposals.length} mesas detectadas`, {
+      description: proposalSummary(applied),
+    });
   };
 
   return (
@@ -62,6 +78,7 @@ export function FloorPlanEditor({ tables }: { tables: Table[] }) {
             Redonda
           </Button>
         </div>
+        <LayoutPhotoButton onPropose={propose} />
         <Button variant="ghost" disabled={!dirty} onClick={() => setDraft(tables)}>
           <RotateCcw />
           Descartar

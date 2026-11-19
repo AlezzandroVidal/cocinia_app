@@ -91,6 +91,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tables/layout-from-photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Propose Layout */
+        post: operations["propose_layout_api_v1_tables_layout_from_photo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/session": {
         parameters: {
             query?: never;
@@ -932,6 +949,11 @@ export interface components {
             /** File */
             file: string;
         };
+        /** Body_propose_layout_api_v1_tables_layout_from_photo_post */
+        Body_propose_layout_api_v1_tables_layout_from_photo_post: {
+            /** File */
+            file: string;
+        };
         /** Body_upload_document_api_v1_knowledge_upload_post */
         Body_upload_document_api_v1_knowledge_upload_post: {
             /** File */
@@ -1427,6 +1449,11 @@ export interface components {
             /** Tables */
             tables: components["schemas"]["TableLayout"][];
         };
+        /** LayoutProposal */
+        LayoutProposal: {
+            /** Tables */
+            tables: components["schemas"]["ProposedTable"][];
+        };
         /** OrderLineOut */
         OrderLineOut: {
             /**
@@ -1524,6 +1551,22 @@ export interface components {
             thumbs_down: number;
             /** Version */
             version: string;
+        };
+        /** ProposedTable */
+        ProposedTable: {
+            /** Pos X */
+            pos_x: number;
+            /** Pos Y */
+            pos_y: number;
+            /** Width */
+            width: number;
+            /** Height */
+            height: number;
+            /**
+             * Shape
+             * @enum {string}
+             */
+            shape: "square" | "round";
         };
         /** ProviderPerformance */
         ProviderPerformance: {
@@ -2168,6 +2211,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TableOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    propose_layout_api_v1_tables_layout_from_photo_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-table-session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_propose_layout_api_v1_tables_layout_from_photo_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LayoutProposal"];
                 };
             };
             /** @description Validation Error */
