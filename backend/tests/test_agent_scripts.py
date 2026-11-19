@@ -1,7 +1,7 @@
 from app.agent.tools import build_registry
 from app.agent.tools.base import ToolContext
+from app.modules.knowledge.indexing import embed_missing, rebuild_menu_chunks
 from scripts.eval_agent import evaluate_case, report
-from scripts.index_knowledge import embed_missing, rebuild_menu_chunks
 from tests.fakes.data import RESTAURANT, SESSION, TABLE, demo_db
 from tests.fakes.llm import ScriptedLLM, text_step, tool_step
 
@@ -60,3 +60,17 @@ async def test_indexer_rebuilds_menu_chunks_and_embeds_missing():
     assert any("Lomo saltado" in c["content"] and "soya" in c["content"] for c in chunks)
     assert await embed_missing(db, FakeEmbeddings(), RESTAURANT) == 4
     assert all(c["embedding"] == [0.1] * 3 for c in db.rows("knowledge_chunks"))
+
+
+def test_evaluation_undoes_its_changes_to_real_data():
+    from scripts.eval_agent import _restore, _snapshot
+
+    db = demo_db()
+    last_table, availability = _snapshot(db, RESTAURANT)
+    db.table("dining_tables").insert({"restaurant_id": RESTAURANT, "number": 7}).execute()
+    db.rows("menu_items")[1]["is_available"] = False
+    _restore(db, RESTAURANT, last_table, availability)
+    assert [t["number"] for t in db.rows("dining_tables") if t["restaurant_id"] == RESTAURANT] == [
+        4
+    ]
+    assert db.rows("menu_items")[1]["is_available"] is True

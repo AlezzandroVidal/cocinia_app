@@ -1,10 +1,13 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from app.agent.llm import get_llm
 from app.core.deps import Actor, get_actor
 from app.db.client import get_db
 from app.main import create_app
+from tests.fakes.auth import with_auth
 from tests.fakes.data import LOMO, RESTAURANT, SESSION, TABLE, demo_db
+from tests.fakes.llm import ScriptedLLM
 
 ACTORS = {
     "admin": Actor("admin", RESTAURANT, user_id="u-admin"),
@@ -13,6 +16,7 @@ ACTORS = {
     "customer": Actor("customer", RESTAURANT, table_id=TABLE, session_id=SESSION),
 }
 ALL = set(ACTORS)
+INVITE = {"email": "nuevo@cocinia.pe", "full_name": "Nuevo", "role": "kitchen"}
 LAYOUT = {
     "tables": [{"id": TABLE, "pos_x": 10, "pos_y": 10, "width": 80, "height": 80, "shape": "round"}]
 }
@@ -38,13 +42,19 @@ MATRIX = [
     ("get", f"/api/v1/sessions/{SESSION}/bill", None, STAFF),
     ("get", "/api/v1/public/bill", None, {"customer"}),
     ("get", "/api/v1/public/restaurant", None, {"customer"}),
+    ("get", "/api/v1/knowledge", None, {"admin"}),
+    ("get", "/api/v1/staff", None, {"admin"}),
+    ("post", "/api/v1/staff", INVITE, {"admin"}),
+    ("post", "/api/v1/knowledge", {"text": "Aceptamos Yape"}, {"admin"}),
+    ("post", "/api/v1/knowledge/reindex", None, {"admin"}),
     ("get", "/api/v1/orders/mine", None, {"customer"}),
 ]  # fmt: skip
 
 
 def client_as(role: str) -> TestClient:
     app = create_app()
-    db = demo_db()
+    db = with_auth(demo_db())
+    app.dependency_overrides[get_llm] = lambda: ScriptedLLM()
     app.dependency_overrides[get_actor] = lambda: ACTORS[role]
     app.dependency_overrides[get_db] = lambda: db
     return TestClient(app)

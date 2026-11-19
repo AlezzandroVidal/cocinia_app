@@ -71,6 +71,43 @@ def report(results: list[CaseResult], provider: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _context(db, llm, restaurant_id: str, table: dict, session: dict, role: str) -> ToolContext:
+    if role == "customer":
+        ids = {"table_id": table["id"], "session_id": session["id"]}
+    else:
+        profile = (
+            db.table("profiles").select("id").eq("restaurant_id", restaurant_id).eq("role", role)
+        )
+        found = profile.limit(1).execute().data
+        ids = {"user_id": found[0]["id"] if found else None}
+    return ToolContext(db=db, restaurant_id=restaurant_id, role=role, llm=llm, **ids)
+
+
+def _snapshot(db, restaurant_id: str) -> tuple[int, dict[str, bool]]:
+    tables = (
+        db.table("dining_tables").select("number").eq("restaurant_id", restaurant_id).execute().data
+    )
+    items = (
+        db.table("menu_items")
+        .select("id, is_available")
+        .eq("restaurant_id", restaurant_id)
+        .execute()
+        .data
+    )
+    return max((t["number"] for t in tables), default=0), {
+        i["id"]: i["is_available"] for i in items
+    }
+
+
+def _restore(db, restaurant_id: str, last_table: int, availability: dict[str, bool]) -> None:
+    # La evaluación usa la BD real: se deshacen las mesas creadas y los platos agotados
+    db.table("dining_tables").delete().eq("restaurant_id", restaurant_id).gt(
+        "number", last_table
+    ).execute()
+    for item_id, available in availability.items():
+        db.table("menu_items").update({"is_available": available}).eq("id", item_id).execute()
+
+
 async def run(provider: str, slug: str, table_number: int) -> Path:
     settings = get_settings()
     settings.llm_order = [provider]
@@ -88,21 +125,16 @@ async def run(provider: str, slug: str, table_number: int) -> Path:
     session = sessions.find_open_session(db, restaurant_id, table["id"]) or sessions.open_session(
         db, restaurant_id, table["id"], None
     )
+    last_table, availability = _snapshot(db, restaurant_id)
     registry = build_registry()
     results = []
     try:
         for case in json.loads(CASES.read_text(encoding="utf-8")):
-            ctx = ToolContext(
-                db=db,
-                restaurant_id=restaurant_id,
-                role="customer",
-                table_id=table["id"],
-                session_id=session["id"],
-                llm=llm,
-            )
+            ctx = _context(db, llm, restaurant_id, table, session, case.get("rol", "customer"))
             results.append(await evaluate_case(llm, registry, ctx, case))
     finally:
         sessions.close_session(db, restaurant_id, session["id"])
+        _restore(db, restaurant_id, last_table, availability)
     out = ROOT / "docs" / "evaluacion" / f"{date.today().isoformat()}-{provider}.md"
     out.write_text(report(results, provider), encoding="utf-8")
     return out
