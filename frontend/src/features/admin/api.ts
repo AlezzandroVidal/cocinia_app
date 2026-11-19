@@ -40,6 +40,15 @@ export const useUpdateTable = () =>
     queryKeys.tables,
   );
 
+export type TableLayout = Schemas["TableLayout"];
+
+export const useSaveLayout = () =>
+  useApiMutation(
+    (tables: TableLayout[]) => api<Table[]>("/tables/layout", { method: "PUT", body: { tables } }),
+    queryKeys.tables,
+    "Plano guardado",
+  );
+
 export const useRegenerateQr = () =>
   useApiMutation(
     (id: string) => api<Table>(`/tables/${id}/regenerate-qr`, { method: "POST" }),
