@@ -1,12 +1,14 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response
 from supabase import Client
 
+from app.agent.llm import LLMClient, get_llm
 from app.core.deps import STAFF, Actor, require_roles
 from app.core.rate_limit import limiter, public_limit
 from app.db.client import get_db, run_db
+from app.modules.knowledge.indexing import embed_if_possible, refresh_menu_item
 from app.modules.menu import service
 from app.modules.menu.schemas import (
     AvailabilityIn,
@@ -25,6 +27,13 @@ Db = Annotated[Client, Depends(get_db)]
 Staff = Annotated[Actor, Depends(require_roles(*STAFF))]
 Admin = Annotated[Actor, Depends(require_roles("admin"))]
 Customer = Annotated[Actor, Depends(require_roles("customer"))]
+Llm = Annotated[LLMClient, Depends(get_llm)]
+
+
+async def _reindex_item(db: Client, llm: LLMClient, restaurant_id: str, item_id: str) -> None:
+    # El agente debe ver el cambio de la carta sin esperar a un reindexado manual
+    await run_db(lambda: refresh_menu_item(db, restaurant_id, item_id))
+    await embed_if_possible(db, llm, restaurant_id)
 
 
 @router.get("/menu/categories")
@@ -59,20 +68,31 @@ async def list_items(actor: Staff, db: Db) -> list[ItemOut]:
 
 
 @router.post("/menu/items", status_code=201)
-async def create_item(body: ItemIn, actor: Admin, db: Db) -> ItemOut:
+async def create_item(
+    body: ItemIn, actor: Admin, db: Db, llm: Llm, tasks: BackgroundTasks
+) -> ItemOut:
     data = body.model_dump(mode="json")
-    return await run_db(lambda: service.create_item(db, actor.restaurant_id, data))
+    item = await run_db(lambda: service.create_item(db, actor.restaurant_id, data))
+    tasks.add_task(_reindex_item, db, llm, actor.restaurant_id, item["id"])
+    return item
 
 
 @router.patch("/menu/items/{item_id}")
-async def update_item(item_id: UUID, body: ItemUpdate, actor: Admin, db: Db) -> ItemOut:
+async def update_item(
+    item_id: UUID, body: ItemUpdate, actor: Admin, db: Db, llm: Llm, tasks: BackgroundTasks
+) -> ItemOut:
     data = body.model_dump(mode="json", exclude_unset=True)
-    return await run_db(lambda: service.update_item(db, actor.restaurant_id, str(item_id), data))
+    item = await run_db(lambda: service.update_item(db, actor.restaurant_id, str(item_id), data))
+    tasks.add_task(_reindex_item, db, llm, actor.restaurant_id, str(item_id))
+    return item
 
 
 @router.delete("/menu/items/{item_id}", status_code=204)
-async def delete_item(item_id: UUID, actor: Admin, db: Db) -> Response:
+async def delete_item(
+    item_id: UUID, actor: Admin, db: Db, llm: Llm, tasks: BackgroundTasks
+) -> Response:
     await run_db(lambda: service.delete_item(db, actor.restaurant_id, str(item_id)))
+    tasks.add_task(_reindex_item, db, llm, actor.restaurant_id, str(item_id))
     return Response(status_code=204)
 
 

@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CallsList } from "@/features/waiter/components/calls-list";
 import { FloorPlanView } from "@/features/waiter/components/floor-plan-view";
 import { TableCard } from "@/features/waiter/components/table-card";
+import { WaitAlert } from "@/features/waiter/components/wait-alert";
 import { useFloorRealtime } from "@/features/waiter/hooks/use-floor-realtime";
 import { tableStatus } from "@/features/waiter/lib/table-status";
 import { useOpenCalls } from "@/lib/resources/calls";
@@ -28,6 +29,7 @@ export function FloorPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="Salón" description={`${occupied} de ${active.length} mesas ocupadas`} />
+      <WaitAlert />
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
         <section className="min-w-0 flex-1">
           {queries.some((q) => q.isError) ? (

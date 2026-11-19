@@ -48,8 +48,14 @@ El cliente canjea el `qr_token` de la mesa en `POST /public/session` y recibe un
 | POST | `/agent/chat` | todos | Ver contrato abajo (Fase 5) |
 | GET / POST | `/reservations` | staff, customer (POST) | Fase 7 |
 | GET | `/reports/sales` | admin | Fase 7 |
-| GET / POST / DELETE | `/staff` | admin | Fase 6 |
-| POST | `/menu/import-image` | admin | Fase 6 |
+| GET / POST | `/staff` | admin | POST `{email, full_name, role}` devuelve `temporary_password` una sola vez; no reutiliza cuentas (`409 email_in_use`) |
+| PATCH | `/staff/{id}` | admin | `{role?, is_active?}`; nunca sobre uno mismo (`409 cannot_change_self`) |
+| GET / POST | `/knowledge` | admin | Fragmentos con estado de embedding; POST `{source, title, text}` |
+| POST | `/knowledge/upload` | admin | Multipart `file` (.txt, .md, .pdf ≤ 5 MB) y `source` |
+| DELETE | `/knowledge/{id}` | admin | |
+| POST | `/knowledge/reindex` | admin | Regenera la carta y calcula embeddings si hay clave |
+| POST | `/menu/import-image` | admin | Multipart `file` (JPEG, PNG, WebP ≤ 5 MB) → vista previa sin guardar |
+| POST | `/menu/import` | admin | `{items}` crea categorías y platos; omite repetidos |
 
 ### Estados del pedido
 
@@ -80,6 +86,7 @@ Respuesta `text/event-stream`. Cada evento es `event: <tipo>` + `data: <json>`:
 | `items` | `{items: [{id, name, price, image_url, allergens}]}` | Tarjetas de plato con «Añadir» |
 | `cart` | `{}` | Refrescar el carrito |
 | `confirm` | `{order_id, lines, total}` | Tarjeta «Confirmar pedido» (llama a `POST /orders/{id}/confirm`) |
+| `confirm_action` | `{title, description, method, path, body}` | Tarjeta «Confirmar» del personal: llama a ese endpoint con su token |
 | `delta` | `{text}` | Texto de la respuesta mientras llega |
 | `error` | `{code: "llm_unavailable", detail}` | Mensaje amable; el resto del sistema sigue |
 | `done` | `{}` | Fin del turno |

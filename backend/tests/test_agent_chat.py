@@ -2,7 +2,7 @@ import json
 
 from fastapi.testclient import TestClient
 
-from app.agent.router import get_llm
+from app.agent.llm import get_llm
 from app.core.deps import Actor, get_actor
 from app.db.client import get_db
 from app.main import create_app
@@ -66,3 +66,13 @@ def test_history_comes_from_the_server_not_the_client():
 def test_without_providers_sends_a_friendly_error_event():
     stream = events(chat(demo_db(), ScriptedLLM(), {"message": "hola"}))
     assert stream[-1][0] == "error" and stream[-1][1]["code"] == "llm_unavailable"
+
+
+def test_tool_arguments_are_audited_but_not_streamed():
+    db = demo_db()
+    llm = ScriptedLLM(tool_step("search_menu", {"query": "chicha"}), text_step("Listo."))
+    stream = events(chat(db, llm, {"message": "chicha"}))
+    tool_event = next(data for kind, data in stream if kind == "tool")
+    assert "args" not in tool_event
+    audit = json.loads(next(m for m in db.rows("messages") if m["role"] == "tool")["content"])
+    assert audit == {"args": '{"query": "chicha"}', "ok": True}

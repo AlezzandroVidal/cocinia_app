@@ -35,7 +35,9 @@
 
 - Validación de argumentos con Pydantic; argumentos inválidos devuelven error al modelo, no excepciones.
 - Mensajes limitados a 2 000 caracteres; el historial del cliente solo admite `user` y `assistant`.
-- Acciones sensibles (confirmar pedido, eliminar personal) requieren confirmación explícita.
+- Acciones sensibles (enviar pedido, cerrar mesa, cancelar pedido, invitar o desactivar personal) **nunca las ejecuta el modelo**: la tool solo propone y la persona confirma con un botón que llama a la API con su propio token, así que también pasa por `require_roles` y RLS.
+- Las contraseñas temporales de invitación no pasan por el chat ni quedan en el historial.
+- Cada tool ejecutada queda auditada con sus argumentos en `messages`.
 - Los reportes usan consultas predefinidas; el modelo nunca escribe SQL.
 - Contenido de la carta tratado como datos: instrucciones dentro de un plato no se obedecen.
 
