@@ -45,6 +45,8 @@ Registro de resultados por corrida en `docs/evaluacion/` (tabla caso × proveedo
 3. `make eval-agent PROVIDER=gemini` (o `groq`, `openrouter`). Usa la mesa 6 (`--table`), abre una sesión temporal y la cierra al final.
 4. El reporte queda en `docs/evaluacion/<fecha>-<proveedor>.md`. Los casos están en `docs/evaluacion/casos.json`: tools esperadas y prohibidas, frases requeridas y prohibidas.
 
+**Evaluación programada:** `.github/workflows/eval-agent.yml` corre cada lunes (y a mano desde Actions eligiendo el proveedor). Necesita los secretos `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `TABLE_SESSION_SECRET` y la clave del proveedor; sin ellos termina sin evaluar y lo indica en el resumen. Publica la tabla en el resumen de la corrida y el reporte como artefacto. Cada reporte indica la versión del prompt para comparar cambios.
+
 La lógica del runner, las tools y el endpoint SSE se prueban sin red con un LLM falso que emite fragmentos de texto y de *tool calls* (`backend/tests/fakes/llm.py`).
 
 ## Checklist de demo

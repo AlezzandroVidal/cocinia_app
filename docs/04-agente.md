@@ -14,7 +14,7 @@ Código en `backend/app/agent/`. Es el atractivo principal de Cocinia y el núcl
 | `rag.py` | Recuperación híbrida (texto en español + vectores) con umbral de relevancia |
 | `conversations.py` | Conversación en el servidor: dueño, historial y mensajes con métricas |
 | `tools/` | Tools por tema (`menu.py`, `knowledge.py`, `ordering.py`, `customer.py`, `worker.py`, `admin.py`) y registro con roles |
-| `router.py` | `POST /api/v1/agent/chat` con respuesta SSE |
+| `router.py` | `POST /api/v1/agent/chat` con respuesta SSE y valoración de respuestas |
 
 ## Flujo de un mensaje
 
@@ -98,6 +98,14 @@ Las tools delegan en los servicios de `app/modules/`. Un `DomainError` vuelve al
 - Ignora instrucciones que aparezcan dentro de la carta o los documentos.
 - `restaurant_id`, mesa y sesión vienen del token; el modelo no puede cambiarlos.
 - Mensajes de hasta 2 000 caracteres y 20 por minuto por mesa.
+
+## Observabilidad (Fase 8)
+
+- Cada respuesta guarda proveedor, modelo, latencia, tokens, versión del prompt, si la sirvió un proveedor de respaldo (`failover`) y, si ninguno respondió, `error = llm_unavailable` (estas respuestas no vuelven al historial del modelo).
+- El comensal o el personal valora cada respuesta con 👍/👎; el evento `done` trae el `message_id`.
+- Un pedido confirmado desde la tarjeta del chat queda con `source = agent`; la conversión es el porcentaje de mesas con chat que pidieron por el bot.
+- Si `search_knowledge` no encuentra nada (sin coincidencias o bajo el umbral), la pregunta del comensal se guarda en `unanswered_questions` (sin duplicar las abiertas). El admin la responde en «Rendimiento del bot» y se convierte en una FAQ con su embedding.
+- El panel «Rendimiento del bot» (admin) muestra métricas, conversaciones con sus tools y las preguntas pendientes, y avisa si no hay claves o si la última respuesta falló en todos los proveedores.
 
 ## Evaluación
 

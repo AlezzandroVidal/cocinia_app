@@ -39,7 +39,7 @@ El cliente canjea el `qr_token` de la mesa en `POST /public/session` y recibe un
 | GET | `/orders/draft` | customer, front | Personal: `?table_id=` |
 | POST | `/orders/draft/items` | customer, front | `{menu_item_id, quantity, notes, table_id?}`; mismo plato y nota suma cantidad; `409 item_unavailable` |
 | DELETE | `/orders/draft/items/{line_id}` | customer, front | Personal: `?table_id=` |
-| POST | `/orders/{id}/confirm` | customer, front | `draft → pending`, idempotente; `409 empty_order` |
+| POST | `/orders/{id}/confirm` | customer, front | `draft → pending`, idempotente; `409 empty_order`. Cuerpo opcional `{source: menu|agent}` (el personal siempre queda como `staff`) |
 | GET | `/orders` | staff | `?status=pending&status=preparing`, `limit`, `offset` |
 | PATCH | `/orders/{id}/status` | staff | Según rol (ver abajo); `409 invalid_transition` |
 | POST | `/calls` | customer | `{kind: waiter | bill}`; no duplica uno pendiente |
@@ -61,6 +61,13 @@ El cliente canjea el `qr_token` de la mesa en `POST /public/session` y recibe un
 | POST | `/knowledge/reindex` | admin | Regenera la carta y calcula embeddings si hay clave |
 | POST | `/menu/import-image` | admin | Multipart `file` (JPEG, PNG, WebP ≤ 5 MB) → vista previa sin guardar |
 | POST | `/menu/import` | admin | `{items}` crea categorías y platos; omite repetidos |
+| GET | `/insights/summary?days=` | admin | Conversaciones, conversión, ticket bot vs. manual, latencia p50/p95, errores, respaldo, tokens por día, proveedores, versiones del prompt, tools y estado |
+| GET | `/insights/conversations?days=&role=&table=` | admin | Últimas 50 conversaciones con resumen |
+| GET | `/insights/conversations/{id}` | admin | Mensajes y tools con argumentos, resultado y métricas |
+| GET | `/insights/unanswered?status=` | admin | Preguntas sin respuesta |
+| POST | `/insights/unanswered/{id}/answer` | admin | `{answer}` crea una FAQ y calcula su embedding si hay clave |
+| POST | `/insights/unanswered/{id}/dismiss` | admin | |
+| PUT | `/agent/messages/{id}/rating` | dueño de la conversación | `{rating: 1 | -1 | null}` |
 
 ### Estados del pedido
 
@@ -94,7 +101,7 @@ Respuesta `text/event-stream`. Cada evento es `event: <tipo>` + `data: <json>`:
 | `confirm_action` | `{title, description, method, path, body}` | Tarjeta «Confirmar» del personal: llama a ese endpoint con su token |
 | `delta` | `{text}` | Texto de la respuesta mientras llega |
 | `error` | `{code: "llm_unavailable", detail}` | Mensaje amable; el resto del sistema sigue |
-| `done` | `{}` | Fin del turno |
+| `done` | `{message_id}` | Fin del turno; el id permite valorar la respuesta |
 
 El historial vive en el servidor; un `conversation_id` de otra mesa o usuario se ignora y se abre una conversación nueva.
 
