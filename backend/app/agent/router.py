@@ -9,7 +9,8 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from supabase import Client
 
-from app.agent import conversations
+from app.agent import conversations, threads
+from app.agent.attachments import MAX_ATTACHMENTS, Attachment, with_attachments
 from app.agent.events import AgentEvent
 from app.agent.llm import LLMClient, LLMUnavailableError, get_llm
 from app.agent.runner import run_agent
@@ -34,6 +35,8 @@ CurrentActor = Annotated[Actor, Depends(get_actor)]
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=MAX_TEXT)
     conversation_id: str | None = Field(default=None, max_length=64)
+    edit_message_id: int | None = Field(default=None, description="Mensaje propio que se reescribe")
+    attachments: list[Attachment] = Field(default_factory=list, max_length=MAX_ATTACHMENTS)
 
 
 class RatingIn(BaseModel):
@@ -45,7 +48,7 @@ def get_registry() -> ToolRegistry:
     return build_registry()
 
 
-def _context(actor: Actor, db: Client, llm: LLMClient | None = None) -> ToolContext:
+def tool_context(actor: Actor, db: Client, llm: LLMClient | None = None) -> ToolContext:
     return ToolContext(
         db=db,
         restaurant_id=actor.restaurant_id,
@@ -73,13 +76,17 @@ async def _events(
     conversation_id = await run_db(lambda: conversations.resolve(db, ctx, body.conversation_id))
     ctx = replace(ctx, conversation_id=conversation_id)
     past = await run_db(lambda: conversations.history(db, conversation_id))
-    await run_db(lambda: conversations.save(db, conversation_id, "user", body.message))
-    yield sse("meta", {"conversation_id": conversation_id})
+    files = [a.model_dump() for a in body.attachments]
+    user_message_id = await run_db(
+        lambda: conversations.save(db, conversation_id, "user", body.message, attachments=files)
+    )
+    yield sse("meta", {"conversation_id": conversation_id, "user_message_id": user_message_id})
 
     metrics: dict = {}
     message_id = None
     try:
-        async for event in run_agent(ctx.llm, registry, ctx, past, body.message):
+        prompt = with_attachments(body.message, files)
+        async for event in run_agent(ctx.llm, registry, ctx, past, prompt):
             if event.type == "usage":
                 metrics = event.data
             elif event.type == "final":
@@ -124,9 +131,16 @@ async def chat(
     llm: Annotated[LLMClient, Depends(get_llm)],
     registry: Annotated[ToolRegistry, Depends(get_registry)],
 ) -> StreamingResponse:
+    if body.edit_message_id is not None:
+        # Se valida antes de abrir el stream para responder un error HTTP normal
+        ctx, cid, mid = tool_context(actor, db), body.conversation_id or "", body.edit_message_id
+        kept = await run_db(lambda: threads.supersede_from(db, ctx, cid, mid))
+        # Editar el texto conserva los archivos del mensaje original
+        if not body.attachments:
+            body.attachments = [Attachment(**a) for a in kept]
     headers = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
     return StreamingResponse(
-        _events(_context(actor, db, llm), registry, body),
+        _events(tool_context(actor, db, llm), registry, body),
         media_type="text/event-stream",
         headers=headers,
     )
@@ -134,6 +148,6 @@ async def chat(
 
 @router.put("/messages/{message_id}/rating", status_code=204)
 async def rate_message(message_id: int, body: RatingIn, actor: CurrentActor, db: Db) -> Response:
-    ctx = _context(actor, db)
+    ctx = tool_context(actor, db)
     await run_db(lambda: conversations.rate(db, ctx, message_id, body.rating))
     return Response(status_code=204)

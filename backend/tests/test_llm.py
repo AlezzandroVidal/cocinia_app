@@ -49,3 +49,30 @@ def test_only_providers_with_key_in_order(monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "g")
     monkeypatch.setenv("LLM_ORDER", "gemini,groq")
     assert [p.name for p in build_providers(Settings(_env_file=None))] == ["groq"]
+
+
+def test_ollama_needs_url_and_uses_its_own_timeout(monkeypatch):
+    monkeypatch.setenv("LLM_ORDER", "ollama,groq")
+    monkeypatch.setenv("GROQ_API_KEY", "g")
+    assert [p.name for p in build_providers(Settings(_env_file=None))] == ["groq"]
+    monkeypatch.setenv("OLLAMA_BASE_URL", "http://localhost:11434/v1")
+    monkeypatch.setenv("OLLAMA_MODEL", "cocinia-llama")
+    settings = Settings(_env_file=None)
+    ollama, groq = build_providers(settings)
+    assert (ollama.name, ollama.model, ollama.base_url) == (
+        "ollama",
+        "cocinia-llama",
+        "http://localhost:11434/v1",
+    )
+    llm = LLMClient([ollama, groq], settings)
+    assert llm._clients["ollama"].timeout == settings.ollama_timeout_seconds
+    assert llm._clients["groq"].timeout == settings.llm_timeout_seconds
+    assert llm.primary == "ollama"
+
+
+def test_gemini_model_comes_from_settings(monkeypatch):
+    monkeypatch.setenv("LLM_ORDER", "gemini")
+    monkeypatch.setenv("GEMINI_API_KEY", "g")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-nuevo")
+    [gemini] = build_providers(Settings(_env_file=None))
+    assert gemini.model == "gemini-nuevo"

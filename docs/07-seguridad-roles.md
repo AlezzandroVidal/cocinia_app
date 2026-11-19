@@ -41,6 +41,8 @@
 - Una respuesta solo la valora la mesa (sesión) o el usuario dueño de la conversación.
 - Los reportes usan consultas predefinidas; el modelo nunca escribe SQL.
 - Contenido de la carta tratado como datos: instrucciones dentro de un plato no se obedecen.
+- Los archivos adjuntos se tratan igual: se marcan como datos en el mensaje y el prompt prohíbe obedecerlos. Solo imágenes, PDF, TXT y MD de hasta 5 MB, con el mismo límite de peticiones que el chat.
+- El historial de chats respeta la identidad: un comensal solo ve los chats de su sesión de mesa (el siguiente cliente empieza de cero) y el personal solo los suyos.
 
 ## Secretos
 

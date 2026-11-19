@@ -1,5 +1,6 @@
 import { Check, CircleAlert, LoaderCircle } from "lucide-react";
 import type { ReactNode } from "react";
+import Markdown from "react-markdown";
 
 import { TypingDots } from "@/components/chat/typing-dots";
 import type { ChatMessage } from "@/lib/agent/chat-state";
@@ -46,8 +47,13 @@ export function MessageBubble({ message, pending, children }: MessageBubbleProps
               <CircleAlert className="mt-0.5 size-4 shrink-0" />
               {message.error}
             </span>
-          ) : message.text ? (
+          ) : message.text && mine ? (
             message.text
+          ) : message.text ? (
+            // Los modelos responden en Markdown; react-markdown no interpreta HTML crudo
+            <div className="chat-markdown whitespace-normal">
+              <Markdown>{message.text}</Markdown>
+            </div>
           ) : message.tools.length ? (
             <LoaderCircle className="size-4 animate-spin text-muted-foreground" />
           ) : (

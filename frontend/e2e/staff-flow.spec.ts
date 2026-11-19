@@ -1,27 +1,15 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+
+import { floorList, kitchen, staffLogin, waiter } from "./helpers";
 
 const TABLE = "Mesa 5";
-const waiter = { email: process.env.E2E_WAITER_EMAIL, password: process.env.E2E_WAITER_PASSWORD };
-const kitchen = {
-  email: process.env.E2E_KITCHEN_EMAIL,
-  password: process.env.E2E_KITCHEN_PASSWORD,
-};
 
 test.skip(!waiter.email || !kitchen.email, "Define E2E_WAITER_* y E2E_KITCHEN_* (ver README)");
 
-async function login(browser: Browser, user: typeof waiter): Promise<Page> {
-  const page = await (await browser.newContext()).newPage();
-  await page.goto("/login");
-  await page.getByLabel("Correo").fill(user.email!);
-  await page.getByLabel("Contraseña").fill(user.password!);
-  await page.getByRole("button", { name: "Ingresar" }).click();
-  await page.waitForURL(/\/staff\//);
-  return page;
-}
-
 test("mozo envía un pedido, cocina lo prepara en vivo y el mozo cobra", async ({ browser }) => {
-  const cook = await login(browser, kitchen);
-  const mozo = await login(browser, waiter);
+  const cook = await staffLogin(browser, kitchen);
+  const mozo = await staffLogin(browser, waiter);
+  await floorList(mozo);
 
   const card = mozo.getByRole("group", { name: TABLE, exact: true });
   await expect(card).toBeVisible();
@@ -45,7 +33,7 @@ test("mozo envía un pedido, cocina lo prepara en vivo y el mozo cobra", async (
   await mozo.getByRole("button", { name: "Servido" }).first().click();
   await expect(mozo.getByText("Nada listo por ahora")).toBeVisible();
 
-  await mozo.goto("/staff/floor");
+  await floorList(mozo);
   await card.getByRole("button", { name: "Cuenta" }).click();
   const dialog = mozo.getByRole("dialog");
   await expect(dialog.getByText(/54\.00/).last()).toBeVisible();

@@ -2,6 +2,7 @@ from typing import Any
 
 from supabase import Client
 
+from app.agent.attachments import with_attachments
 from app.agent.prompts import PROMPT_VERSION
 from app.agent.tools.base import ToolContext
 from app.core.errors import not_found
@@ -9,7 +10,7 @@ from app.core.errors import not_found
 HISTORY_LIMIT = 20
 
 
-def _owned(db: Client, ctx: ToolContext, conversation_id: str) -> bool:
+def owned(db: Client, ctx: ToolContext, conversation_id: str) -> bool:
     query = (
         db.table("conversations")
         .select("id")
@@ -25,7 +26,7 @@ def _owned(db: Client, ctx: ToolContext, conversation_id: str) -> bool:
 
 
 def resolve(db: Client, ctx: ToolContext, conversation_id: str | None) -> str:
-    if conversation_id and _owned(db, ctx, conversation_id):
+    if conversation_id and owned(db, ctx, conversation_id):
         return conversation_id
     row = {
         "restaurant_id": ctx.restaurant_id,
@@ -40,16 +41,20 @@ def resolve(db: Client, ctx: ToolContext, conversation_id: str | None) -> str:
 def history(db: Client, conversation_id: str) -> list[dict[str, str]]:
     rows = (
         db.table("messages")
-        .select("role, content")
+        .select("role, content, attachments")
         .eq("conversation_id", conversation_id)
         .in_("role", ["user", "assistant"])
         .is_("error", "null")
+        .is_("superseded_at", "null")
         .order("id", desc=True)
         .limit(HISTORY_LIMIT)
         .execute()
         .data
     )
-    return [{"role": r["role"], "content": r["content"]} for r in reversed(rows)]
+    return [
+        {"role": r["role"], "content": with_attachments(r["content"], r["attachments"] or [])}
+        for r in reversed(rows)
+    ]
 
 
 def save(db: Client, conversation_id: str, role: str, content: str, **metrics: Any) -> int:
@@ -72,6 +77,6 @@ def rate(db: Client, ctx: ToolContext, message_id: int, rating: int | None) -> N
         .execute()
         .data
     )
-    if not rows or not _owned(db, ctx, rows[0]["conversation_id"]):
+    if not rows or not owned(db, ctx, rows[0]["conversation_id"]):
         raise not_found("Mensaje no encontrado")
     db.table("messages").update({"rating": rating}).eq("id", message_id).execute()

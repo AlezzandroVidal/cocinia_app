@@ -1,0 +1,35 @@
+# Plantilla propia de Cocinia: backend/scripts/training/prompt_format.py genera el mismo texto para entrenar
+FROM ./output/cocinia-llama.Q4_K_M.gguf
+
+TEMPLATE """
+{{- range $i, $_ := .Messages }}
+{{- $last := eq (len (slice $.Messages $i)) 1 }}
+{{- if eq .Role "system" }}<|start_header_id|>system<|end_header_id|>
+
+{{ .Content }}
+{{- if $.Tools }}
+
+Herramientas disponibles. Para usar una responde solo con {"name": nombre, "parameters": argumentos}:
+{{- range $.Tools }}
+{{ . }}
+{{- end }}
+{{- end }}<|eot_id|>
+{{- else if eq .Role "user" }}<|start_header_id|>user<|end_header_id|>
+
+{{ .Content }}<|eot_id|>
+{{- else if eq .Role "assistant" }}<|start_header_id|>assistant<|end_header_id|>
+
+{{ if .ToolCalls }}{{ range .ToolCalls }}{"name": "{{ .Function.Name }}", "parameters": {{ .Function.Arguments }}}{{ end }}{{ else }}{{ .Content }}{{ end }}<|eot_id|>
+{{- else if eq .Role "tool" }}<|start_header_id|>ipython<|end_header_id|>
+
+{{ .Content }}<|eot_id|>
+{{- end }}
+{{- if and $last (ne .Role "assistant") }}<|start_header_id|>assistant<|end_header_id|>
+
+{{ end }}
+{{- end }}"""
+
+PARAMETER stop "<|eot_id|>"
+PARAMETER stop "<|start_header_id|>"
+PARAMETER temperature 0.2
+PARAMETER num_ctx 4096

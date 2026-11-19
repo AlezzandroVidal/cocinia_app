@@ -13,7 +13,7 @@ Fuente: *Redes Neuronales Artificiales 2026-2 — Proyecto del Curso*, opción *
 | Implementación en Python | Backend FastAPI + agente |
 | Interfaz de despliegue web | `frontend/` (React) |
 | O chatbot en WhatsApp/Telegram | Plus opcional, Fase 10 |
-| Mejoramiento al proyecto base | Multi-restaurante, modo operador, onboarding por foto, observabilidad y mejora continua del agente |
+| Mejoramiento al proyecto base | Multi-restaurante, modo operador, onboarding por foto, observabilidad y mejora continua del agente, modelo propio ajustado (`training/`) |
 
 ## Rúbrica
 
@@ -28,7 +28,7 @@ Fuente: *Redes Neuronales Artificiales 2026-2 — Proyecto del Curso*, opción *
 | e. Implementación en Python | `backend/` | 2–7 |
 | f. Datos y mínimo 5 pruebas con casos reales | `08-pruebas.md`, `docs/evaluacion/` | 5, 8, 9 |
 
-**Entrenamiento y despliegue (4 pts):** interfaz web (Fases 3–4), mejoramiento (Fases 6, 7, 8 y 10).
+**Entrenamiento y despliegue (4 pts):** interfaz web (Fases 3–4), mejoramiento (Fases 6, 7, 8 y 10) y ajuste fino de Llama 3.2 3B con evaluación base vs. ajustado (`training/README.md`, resultados en `docs/evaluacion/2026-11-19-entrenamiento.md`).
 
 ## Entregables finales
 
