@@ -1,9 +1,14 @@
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 from app.agent.llm import LLMUnavailableError
-from app.agent.tools.base import ToolContext
 from app.core.config import get_settings
 from app.db.client import run_db
+
+if TYPE_CHECKING:
+    # Las tools importan este módulo: importarlas aquí sería circular
+    from app.agent.tools.base import ToolContext
 
 Row = dict[str, Any]
 
