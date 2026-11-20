@@ -1,10 +1,11 @@
 import { ChartCard } from "@/components/charts/chart-card";
 import { Stat } from "@/components/feedback/stat";
-import type { InsightsSummary } from "@/features/insights/api";
+import type { InsightsSummary } from "@/lib/resources/insights";
 import { HealthBanner } from "@/features/insights/components/health-banner";
 import { LatencyChart } from "@/features/insights/components/latency-chart";
 import { TableCard } from "@/features/insights/components/table-card";
-import { formatMs, satisfaction, SOURCE_LABEL } from "@/features/insights/lib/format";
+import { SOURCE_LABEL } from "@/features/insights/lib/format";
+import { formatMs, satisfaction } from "@/lib/metrics";
 import { formatPrice } from "@/lib/utils";
 
 const count = (n: number) => n.toLocaleString("es-PE");

@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
-import logo from "@/assets/brand/cocinia-logo-dark.png";
+import { BrandLogo } from "@/components/layout/brand-logo";
 
 interface StatusScreenProps {
   icon: LucideIcon;
@@ -13,7 +13,7 @@ interface StatusScreenProps {
 export function StatusScreen({ icon: Icon, title, description, action }: StatusScreenProps) {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-5 bg-canvas p-6 text-center">
-      <img src={logo} alt="Cocinia" className="h-6 w-auto" />
+      <BrandLogo className="h-6" />
       <div className="grid size-16 place-items-center rounded-full bg-primary-50 text-primary-600">
         <Icon className="size-8" />
       </div>

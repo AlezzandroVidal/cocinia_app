@@ -1,4 +1,4 @@
-.PHONY: setup api web test lint db-push db-seed db-test db-types db-images create-staff api-types index-knowledge eval-agent db-demo-history load-test demo-qr export-dataset train-data train-push train-status train-pull model-create
+.PHONY: setup api web test lint db-push db-seed db-test db-types db-images create-staff api-types index-knowledge eval-agent db-demo-history load-test demo-qr export-dataset train-data train-push train-status train-pull model-create model-card
 
 setup:
 	cd backend && uv sync
@@ -87,3 +87,7 @@ train-pull:
 
 model-create:
 	cd training && $(OLLAMA) create cocinia-llama -f Modelfile
+
+# Ficha del modelo propio para el panel (lee training/output/metrics.json)
+model-card:
+	cd backend && uv run python -m scripts.training.model_card

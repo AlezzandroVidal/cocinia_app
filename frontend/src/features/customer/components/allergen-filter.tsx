@@ -16,7 +16,7 @@ export function AllergenFilter({ value, onChange }: AllergenFilterProps) {
       title="¿Qué debes evitar?"
       description="Ocultamos los platos que lo contienen según la carta. Ante una alergia grave, confirma trazas con el mozo."
       trigger={
-        <Button variant={value.length ? "soft" : "outline"} className="min-h-11 shrink-0">
+        <Button variant={value.length ? "soft" : "outline"} className="min-h-12 shrink-0">
           <ShieldCheck />
           Alergias{value.length ? ` (${value.length})` : ""}
         </Button>

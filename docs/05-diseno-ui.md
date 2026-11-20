@@ -4,29 +4,31 @@ Referencias: maquetación de `docs/design/referencia-pos.png` (POS de tarjetas b
 
 ## Principios
 
-1. **Limpio y aireado:** mucho espacio, tarjetas blancas sobre fondo crema.
+1. **Limpio y aireado:** mucho espacio, tarjetas gris claro sobre fondo blanco; modo claro y oscuro.
 2. **Una acción principal por pantalla**, en rojo llama y en píldora.
 3. **Rápido de usar con una mano** en móvil (cliente y mozo).
 4. **Movimiento sutil:** feedback, no decoración.
 
 ## Tokens
 
-Definidos en `frontend/src/styles/index.css` (Tailwind 4 `@theme`).
+Definidos en `frontend/src/styles/index.css` (Tailwind 4 `@theme`). El modo oscuro redefine las variables bajo la clase `.dark` en `<html>`; el botón de luna o sol de la cabecera lo cambia (`src/lib/theme.ts`) y la elección se guarda. Sin elección guardada se usa la del sistema, aplicada antes del primer pintado por un script en `index.html`.
 
-| Token | Valor | Uso |
-|---|---|---|
-| `canvas` | `#FAF6EF` | Fondo de la app (crema del logo) |
-| `surface` | `#FFFFFF` | Tarjetas y paneles |
-| `ink` | `#1C1714` | Títulos y texto fuerte (16.5:1) |
-| `muted-foreground` | `#6F6259` | Texto secundario (5.5:1) |
-| `line` | `#EDE4D8` | Bordes |
-| `flame` | `#FA2E14` | Color de marca: logo, iconos y acentos grandes (no para texto pequeño) |
-| `primary-500` | `#D9260E` | Acción principal con texto blanco (4.96:1) |
-| `primary-600` | `#B81F0A` | Hover y texto de acento |
-| `primary-50` | `#FFF0EC` | Ítem activo, chips, fondos suaves |
-| `cream` | `#F2E8D3` | Detalles de marca |
-| `danger` | `#B4183C` | Errores, eliminar y descuentos (carmesí, distinto del rojo de marca) |
-| `success` | `#15803D` | Estado "Listo" y confirmaciones |
+| Token | Claro | Oscuro | Uso |
+|---|---|---|---|
+| `canvas` | `#FFFFFF` | `#0F0F11` | Fondo de la app |
+| `surface` (`card`) | `#F5F5F6` | `#1A1A1D` | Tarjetas, barra lateral y paneles (contraste suave con el fondo) |
+| `popover` | `#FFFFFF` | `#202024` | Menús, diálogos y toasts |
+| `ink` | `#1C1714` | `#F4F2EF` | Títulos y texto fuerte |
+| `muted` | `#EBEBED` | `#26262B` | Pistas de píldoras, barras y fondos neutros |
+| `muted-foreground` | `#64646C` | `#A3A3AD` | Texto secundario |
+| `line` | `#E3E3E6` | `#2D2D33` | Bordes |
+| `flame` | `#FA2E14` | `#FA2E14` | Color de marca: logo, iconos y acentos grandes (no para texto pequeño) |
+| `primary-500` | `#D9260E` | `#EC3A20` | Acción principal con texto blanco |
+| `primary-600` | `#B81F0A` | `#FF8F7A` | Hover y texto de acento |
+| `primary-50` | `#FFF0EC` | `#3A1611` | Ítem activo del menú, iconos de métricas |
+| `cream` | `#F2E8D3` | `#2E2722` | Detalles de marca |
+| `danger` | `#B4183C` | `#E5486B` | Errores, eliminar y descuentos (carmesí, distinto del rojo de marca) |
+| `success` | `#15803D` | `#22C55E` | Estado "Listo" y confirmaciones |
 | Radio tarjeta | `1.25rem` | Tarjetas y paneles |
 | Radio botón | `9999px` | Botones y chips |
 | Fuente | Plus Jakarta Sans Variable | Todo el texto |
@@ -35,7 +37,7 @@ Definidos en `frontend/src/styles/index.css` (Tailwind 4 `@theme`).
 
 | Rol | Inicio | Pantallas |
 |---|---|---|
-| Admin | `/staff` (panel) | Todas, más Reportes, Rendimiento del bot (métricas, conversaciones y preguntas sin respuesta), Mesas y QR, Carta y Ajustes |
+| Admin | `/staff` (resumen) | Todas, más Reportes, Rendimiento del bot (métricas, conversaciones y preguntas sin respuesta), Mesas y QR, Carta y Ajustes |
 | Mozo | `/staff/floor` (salón) | Salón, Pedidos y POS por mesa |
 | Cocina | `/staff/kitchen` | Cocina (KDS) |
 
@@ -43,8 +45,9 @@ Las pantallas en vivo (salón, pedidos, cocina) se actualizan con Supabase Realt
 
 ## Layouts
 
-- **Panel de personal (escritorio):** barra lateral de 220 px (ítem activo con fondo `primary-50`), cabecera con búsqueda, notificaciones y usuario, contenido en rejilla y panel derecho de "Pedido en curso" de 320 px.
-- **Cliente (móvil):** una columna; carta con chips de categorías, tarjetas de plato y botón flotante del agente; pedido en un drawer inferior (Vaul).
+- **Panel de personal (escritorio):** barra lateral de 240 px dividida en secciones (General, Servicio, Análisis, Gestión) con su propia barra de desplazamiento fina; ítem activo en píldora `primary-50`. Cabecera con asistente, modo claro u oscuro, notificaciones y usuario.
+- **Resumen del admin (`/staff`):** 8 indicadores (ventas y ticket de hoy, ventas de 7 días, plato estrella, mesas ocupadas, pedidos en curso, llamados y reservas de hoy), ventas de la semana, servicio en vivo (pedidos por etapa, llamados, reservas), platos más pedidos, horas pico, asistente IA (conversión, latencia, tools y cadena de proveedores) y la ficha del modelo propio (datos, curva de pérdida, antes y después por escenario y evaluación del agente completo, de `GET /insights/model`).
+- **Cliente:** en el celular, una columna con la carta y un botón flotante que abre el chat a pantalla completa; desde 1024 px, la carta en dos columnas y el chat fijo a la derecha, siempre visible. Pedido en un drawer inferior (Vaul).
 - **Cocina (KDS):** columnas por estado (Pendiente, Preparando, Listo) con tarjetas grandes y temporizador.
 
 ## Plano del salón
@@ -87,9 +90,9 @@ Añade componentes con `npx shadcn@latest add <nombre>`; nunca construyas versio
 
 ## Patrones de la referencia
 
-- **Logo:** `cocinia-logo-dark.png` sobre fondos claros, `cocinia-logo-light.png` sobre oscuros, `cocinia-flame.png` como icono (favicon, avatar del asistente).
+- **Logo:** `BrandLogo` muestra `cocinia-logo-dark.png` en modo claro y `cocinia-logo-light.png` en oscuro; `cocinia-flame.png` como icono (favicon, avatar del asistente).
 - **Barra lateral:** logo arriba; icono + etiqueta; activo en `primary-50` con texto `primary-600`.
-- **Chips de categoría:** cuadrados redondeados con icono y etiqueta; seleccionado con borde `primary` y fondo `primary-50`.
+- **Filtros en píldoras:** las categorías y las pestañas (periodo, gráfico o tabla, plano o lista) van agrupadas en una pista `muted` redondeada; la opción elegida es una píldora (roja en categorías, blanca con texto de acento en pestañas). El filtro de alergias es una píldora al lado.
 - **Tarjeta de plato:** imagen redonda arriba, nombre, precio en negrita, botón píldora "+ Añadir".
 - **Panel de pedido:** líneas numeradas con precio y papelera, nota, resumen (subtotal, descuento en rojo, total grande) y dos botones: "Guardar" (suave) y "Enviar a cocina" (sólido).
 - **Insignias de beneficios** al pie de landing: tarjeta blanca con icono `flame`.

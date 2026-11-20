@@ -1,6 +1,7 @@
 import { Clock } from "lucide-react";
 
 import flame from "@/assets/brand/cocinia-flame.png";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 
 interface CustomerHeaderProps {
   restaurantName: string;
@@ -17,6 +18,7 @@ export function CustomerHeader({ restaurantName, tableNumber, isOpen }: Customer
           <h1 className="truncate text-xl font-extrabold text-ink">{restaurantName}</h1>
           <p className="text-sm text-muted-foreground">Mesa {tableNumber}</p>
         </div>
+        <ThemeToggle />
       </div>
       {isOpen === false && (
         <p className="flex items-center gap-2 rounded-md bg-primary-50 p-3 text-sm font-medium text-primary-600">

@@ -1,7 +1,7 @@
 import { Menu } from "lucide-react";
 import { useState } from "react";
 
-import logo from "@/assets/brand/cocinia-logo-dark.png";
+import { BrandLogo } from "@/components/layout/brand-logo";
 import { NavLinks } from "@/components/layout/nav-links";
 import { SignOutButton } from "@/components/layout/sign-out-button";
 import { Button } from "@/components/ui/button";
@@ -17,12 +17,13 @@ export function MobileNav({ role }: { role: StaffRole }) {
           <Menu />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="w-64 p-4">
-        <SheetTitle asChild>
-          <img src={logo} alt="Cocinia" className="mb-4 h-7 w-auto self-start px-3" />
-        </SheetTitle>
+      <SheetContent side="left" className="flex w-72 flex-col gap-4 p-4">
+        <SheetTitle className="sr-only">Menú</SheetTitle>
+        <BrandLogo className="h-7 self-start px-3" />
         <NavLinks role={role} onNavigate={() => setOpen(false)} />
-        <SignOutButton />
+        <div className="border-t pt-3">
+          <SignOutButton />
+        </div>
       </SheetContent>
     </Sheet>
   );

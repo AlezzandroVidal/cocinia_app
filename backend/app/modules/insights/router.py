@@ -5,9 +5,11 @@ from fastapi import APIRouter, Depends, Query, Response
 from supabase import Client
 
 from app.agent.llm import LLMClient, get_llm
+from app.core.config import get_settings
 from app.core.deps import Actor, require_roles
 from app.db.client import get_db, run_db
-from app.modules.insights import history, service, unanswered
+from app.modules.insights import history, model, service, unanswered
+from app.modules.insights.model_schemas import ModelOverview
 from app.modules.insights.schemas import (
     Actor as ActorRole,
 )
@@ -31,6 +33,11 @@ Days = Annotated[int, Query(ge=1, le=90)]
 @router.get("/summary")
 async def summary(actor: Admin, db: Db, days: Days = 7) -> InsightsSummary:
     return await run_db(lambda: service.summary(db, actor.restaurant_id, days))
+
+
+@router.get("/model")
+async def model_overview(actor: Admin) -> ModelOverview:
+    return model.overview(get_settings())
 
 
 @router.get("/conversations")
