@@ -52,10 +52,11 @@ Las pantallas en vivo (salón, pedidos, cocina) se actualizan con Supabase Realt
 
 ## Plano del salón
 
-- Lienzo de 1000 × 700 unidades (`react-konva`) que se escala al ancho disponible; las mesas guardan `pos_x`, `pos_y`, `width`, `height` y `shape` (`square` o `round`).
+- Lienzo de 1000 × 700 unidades por piso (`react-konva`) que se escala al ancho disponible; las mesas guardan `pos_x`, `pos_y`, `width`, `height`, `shape` (`square` o `round`), `rotation` y su piso.
+- **Pisos:** selector en píldoras (un piso o «Todos» para la vista completa) y botón 2D / 3D. La vista 3D (`src/components/floor3d/`, three.js con React Three Fiber y drei) dibuja mesas, sillas y elementos con su alto real, apila los pisos en la vista completa, se carga de forma diferida y solo renderiza cuando algo cambia.
 - Las sillas se dibujan según los asientos: una por lado en mesas cuadradas (enfrentadas si son 2) y en círculo en mesas redondas (`src/lib/floor/geometry.ts`).
-- **Admin** (`/staff/admin/floor-plan`): arrastrar con ajuste a una cuadrícula de 10, redimensionar desde las esquinas, cambiar la forma y guardar todo con `PUT /tables/layout`.
-- **Mozo** (Salón → Plano): cada mesa con el color de su estado (libre, ocupada, llama al mozo, pide la cuenta) en vivo; al tocarla se abre su panel lateral. La pestaña Lista es la alternativa accesible.
+- **Admin** (`/staff/admin/floor-plan`): agregar mesas (cuadradas, redondas, rectangulares) y elementos (barra, pared, puerta, ventana, cocina, caja, baños, escalera, planta, zona), y pisos (agregar, renombrar, quitar si no tienen mesas). En 2D se arrastra con ajuste a una cuadrícula de 10, se redimensiona desde las esquinas y se gira con el tirador; en 3D se arrastra sobre el piso. El inspector cambia número, sillas, forma, zona, piso, tamaño y giro, y permite duplicar o quitar (también con Suprimir). Todo se guarda de una vez con `PUT /tables/floor`; la foto del salón propone posiciones y crea las mesas que falten.
+- **Mozo** (Salón → Plano): mismo selector de pisos y 2D / 3D; cada mesa con el color de su estado (libre, ocupada, llama al mozo, pide la cuenta) en vivo; al tocarla se abre su panel lateral. La pestaña Lista es la alternativa accesible.
 - Konva dibuja en canvas: los colores se obtienen de las clases de token (`src/lib/floor/theme.ts`), nunca de valores sueltos.
 
 ## Paneles, alertas y notificaciones
@@ -92,7 +93,8 @@ Añade componentes con `npx shadcn@latest add <nombre>`; nunca construyas versio
 
 - **Logo:** `BrandLogo` muestra `cocinia-logo-dark.png` en modo claro y `cocinia-logo-light.png` en oscuro; `cocinia-flame.png` como icono (favicon, avatar del asistente).
 - **Barra lateral:** logo arriba; icono + etiqueta; activo en `primary-50` con texto `primary-600`.
-- **Filtros en píldoras:** las categorías y las pestañas (periodo, gráfico o tabla, plano o lista) van agrupadas en una pista `muted` redondeada; la opción elegida es una píldora (roja en categorías, blanca con texto de acento en pestañas). El filtro de alergias es una píldora al lado.
+- **Fechas:** `DateRangeFilter` (`src/components/filters/`) combina atajos en píldoras (Hoy, 7 días, 30 días, Este mes; en reservas, Próximos 7 días) con el calendario de rango de shadcn/ui (react-day-picker) en un popover, en español. Lo usan Reportes, el historial de Pedidos y Reservas.
+- **Filtros en píldoras:** las categorías y las pestañas (periodo, gráfico o tabla, plano o lista, estados) van agrupadas en una pista `muted` redondeada; la opción elegida es una píldora (roja en categorías, blanca con texto de acento en pestañas). El filtro de alergias es una píldora al lado. Las filas de píldoras se deslizan sin mostrar barra (`scrollbar-none`).
 - **Tarjeta de plato:** imagen redonda arriba, nombre, precio en negrita, botón píldora "+ Añadir".
 - **Panel de pedido:** líneas numeradas con precio y papelera, nota, resumen (subtotal, descuento en rojo, total grande) y dos botones: "Guardar" (suave) y "Enviar a cocina" (sólido).
 - **Insignias de beneficios** al pie de landing: tarjeta blanca con icono `flame`.

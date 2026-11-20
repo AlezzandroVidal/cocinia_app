@@ -1,12 +1,17 @@
+import { useState } from "react";
 import { CheckCheck, ClipboardList } from "lucide-react";
 
 import { CardGridSkeleton } from "@/components/feedback/card-grid-skeleton";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
+import { DateRangeFilter } from "@/components/filters/date-range-filter";
 import { PageHeader } from "@/components/feedback/page-header";
+import { OrderHistory } from "@/components/orders/order-history";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useFloorRealtime } from "@/features/waiter/hooks/use-floor-realtime";
+import { PAST_PRESETS, periodQuery } from "@/lib/periods";
 import { useChangeOrderStatus, useOrders, type Order } from "@/lib/resources/orders";
 
 const STATUS_LABEL = { pending: "Pendiente", preparing: "Preparando", ready: "Listo" } as const;
@@ -38,6 +43,31 @@ function OrderRow({ order, onServe }: { order: Order; onServe?: () => void }) {
 }
 
 export function OrdersPage() {
+  const [period, setPeriod] = useState(PAST_PRESETS[0].period);
+  return (
+    <Tabs defaultValue="live" className="gap-6">
+      <PageHeader
+        title="Pedidos"
+        description="Lo que está en curso y el historial por fechas."
+        actions={
+          <TabsList aria-label="Vista de pedidos">
+            <TabsTrigger value="live">En curso</TabsTrigger>
+            <TabsTrigger value="history">Historial</TabsTrigger>
+          </TabsList>
+        }
+      />
+      <TabsContent value="live">
+        <LiveOrders />
+      </TabsContent>
+      <TabsContent value="history" className="flex flex-col gap-4">
+        <DateRangeFilter value={period} onChange={setPeriod} presets={PAST_PRESETS} />
+        <OrderHistory key={periodQuery(period)} period={period} />
+      </TabsContent>
+    </Tabs>
+  );
+}
+
+function LiveOrders() {
   useFloorRealtime();
   const orders = useOrders(ACTIVE);
   const change = useChangeOrderStatus();
@@ -49,7 +79,9 @@ export function OrdersPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Pedidos" description="Lleva a la mesa lo que cocina marcó como listo." />
+      <p className="text-sm text-muted-foreground">
+        Lleva a la mesa lo que cocina marcó como listo.
+      </p>
       <section className="flex flex-col gap-3">
         <h2 className="font-bold text-ink">Listos para servir</h2>
         {ready.length === 0 ? (

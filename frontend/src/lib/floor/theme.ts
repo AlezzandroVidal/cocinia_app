@@ -13,6 +13,7 @@ const PROBES = {
   flame: "text-flame",
   cream: "text-cream",
   canvas: "text-canvas",
+  success: "text-success",
 } as const;
 
 export type FloorTheme = Record<keyof typeof PROBES, string> & { font: string };

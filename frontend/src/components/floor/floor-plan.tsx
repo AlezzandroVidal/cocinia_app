@@ -2,8 +2,9 @@ import type Konva from "konva";
 import { useEffect, useRef } from "react";
 import { Layer, Line, Stage, Transformer } from "react-konva";
 
+import { ElementNode } from "@/components/floor/element-node";
 import { TableNode } from "@/components/floor/table-node";
-import type { FloorTable, TableLook, TablePatch } from "@/components/floor/types";
+import type { BoxPatch, FloorElement, FloorTable, TableLook } from "@/components/floor/types";
 import { PLAN_HEIGHT, PLAN_WIDTH } from "@/lib/floor/geometry";
 import { useFloorTheme, type FloorTheme } from "@/lib/floor/theme";
 import { useElementWidth } from "@/lib/use-element-width";
@@ -12,12 +13,13 @@ const GRID_STEP = 50;
 
 interface FloorPlanProps {
   tables: FloorTable[];
+  elements?: FloorElement[];
   label: string;
   look?: (table: FloorTable, theme: FloorTheme) => TableLook;
   editable?: boolean;
   selectedId?: string | null;
   onSelect?: (id: string | null) => void;
-  onChange?: (id: string, patch: TablePatch) => void;
+  onChange?: (id: string, patch: BoxPatch) => void;
 }
 
 const defaultLook = (_: FloorTable, theme: FloorTheme): TableLook => ({
@@ -61,6 +63,7 @@ function GridLines({ theme }: { theme: FloorTheme }) {
 
 export function FloorPlan({
   tables,
+  elements = [],
   label,
   look = defaultLook,
   editable = false,
@@ -74,12 +77,16 @@ export function FloorPlan({
   const transformer = useRef<Konva.Transformer>(null);
   const nodes = useRef(new Map<string, Konva.Group>());
   const scale = width / PLAN_WIDTH;
-  const selectedShape = tables.find((t) => t.id === selectedId)?.shape;
+  const keepRatio =
+    tables.find((t) => t.id === selectedId)?.shape === "round" ||
+    elements.find((e) => e.id === selectedId)?.kind === "plant";
+  const register = (id: string, node: Konva.Group | null) =>
+    node ? nodes.current.set(id, node) : nodes.current.delete(id);
 
   useEffect(() => {
     const node = selectedId ? nodes.current.get(selectedId) : undefined;
     transformer.current?.nodes(editable && node ? [node] : []);
-  }, [selectedId, tables, editable]);
+  }, [selectedId, tables, elements, editable]);
 
   return (
     <div
@@ -99,6 +106,18 @@ export function FloorPlan({
         >
           <Layer>
             {editable && <GridLines theme={theme} />}
+            {elements.map((element) => (
+              <ElementNode
+                key={element.id}
+                element={element}
+                theme={theme}
+                editable={editable}
+                selected={element.id === selectedId}
+                register={register}
+                onSelect={() => onSelect?.(element.id)}
+                onChange={(patch) => onChange?.(element.id, patch)}
+              />
+            ))}
             {tables.map((table) => (
               <TableNode
                 key={table.id}
@@ -107,9 +126,7 @@ export function FloorPlan({
                 theme={theme}
                 editable={editable}
                 selected={table.id === selectedId}
-                register={(id, node) =>
-                  node ? nodes.current.set(id, node) : nodes.current.delete(id)
-                }
+                register={register}
                 onSelect={() => onSelect?.(table.id)}
                 onChange={(patch) => onChange?.(table.id, patch)}
               />
@@ -117,13 +134,13 @@ export function FloorPlan({
             {editable && (
               <Transformer
                 ref={transformer}
-                rotateEnabled={false}
-                keepRatio={selectedShape === "round"}
+                rotationSnaps={[0, 45, 90, 135, 180, 225, 270, 315]}
+                keepRatio={keepRatio}
                 enabledAnchors={["top-left", "top-right", "bottom-left", "bottom-right"]}
                 anchorStroke={theme.primary}
                 borderStroke={theme.primary}
                 boundBoxFunc={(old, next) =>
-                  next.width < 40 * scale || next.height < 40 * scale ? old : next
+                  next.width < 10 * scale || next.height < 10 * scale ? old : next
                 }
               />
             )}

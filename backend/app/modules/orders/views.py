@@ -6,14 +6,17 @@ from supabase import Client
 from app.core.money import to_money
 
 Row = dict[str, Any]
-ORDER_COLUMNS = "id, table_id, session_id, status, notes, created_at"
+BATCH = 100
+ORDER_COLUMNS = "id, table_id, session_id, status, source, notes, created_at"
 
 
 def _items_by_order(db: Client, order_ids: list[str]) -> dict[str, list[Row]]:
-    query = db.table("order_items").select(
-        "id, order_id, menu_item_id, quantity, unit_price, notes"
-    )
-    items = query.in_("order_id", order_ids).execute().data
+    columns = "id, order_id, menu_item_id, quantity, unit_price, notes"
+    # Por lotes: una lista larga de ids no cabe en la URL de PostgREST
+    items = []
+    for start in range(0, len(order_ids), BATCH):
+        chunk = order_ids[start : start + BATCH]
+        items += db.table("order_items").select(columns).in_("order_id", chunk).execute().data
     names = {}
     if items:
         ids = list({i["menu_item_id"] for i in items})

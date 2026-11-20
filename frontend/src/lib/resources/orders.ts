@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { api, type Schemas } from "@/lib/api";
+import { periodQuery, type Period } from "@/lib/periods";
 import { queryKeys } from "@/lib/query-keys";
 
 export type Order = Schemas["OrderOut"];
@@ -13,6 +14,19 @@ export function useOrders(statuses: readonly OrderStatus[]) {
   return useQuery({
     queryKey: queryKeys.orders(statuses),
     queryFn: () => api<Order[]>(`/orders?${query}`),
+  });
+}
+
+export const HISTORY_PAGE = 25;
+
+export function useOrderHistory(period: Period, statuses: readonly OrderStatus[], page: number) {
+  const query = new URLSearchParams(statuses.map((s) => ["status", s]));
+  query.set("limit", String(HISTORY_PAGE));
+  query.set("offset", String(page * HISTORY_PAGE));
+  return useQuery({
+    queryKey: [...queryKeys.allOrders, "history", period, statuses, page],
+    queryFn: () => api<Order[]>(`/orders/history?${periodQuery(period)}&${query}`),
+    placeholderData: (previous) => previous,
   });
 }
 

@@ -16,7 +16,7 @@ export function CategoryChips({ categories, value, onChange }: CategoryChipsProp
     <div
       role="tablist"
       aria-label="Categorías"
-      className="scrollbar-thin flex w-fit max-w-full gap-1 overflow-x-auto rounded-full border bg-muted p-1"
+      className="scrollbar-none flex w-fit max-w-full gap-1 overflow-x-auto rounded-full border bg-muted p-1"
     >
       {options.map((category) => {
         const Icon = category.id === ALL ? ALL_ICON : categoryIcon(category.name);

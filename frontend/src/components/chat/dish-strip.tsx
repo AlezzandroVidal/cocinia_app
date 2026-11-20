@@ -11,7 +11,10 @@ interface DishStripProps {
 
 export function DishStrip({ dishes, onAdd }: DishStripProps) {
   return (
-    <ul className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" aria-label="Platos sugeridos">
+    <ul
+      className="scrollbar-none -mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
+      aria-label="Platos sugeridos"
+    >
       {dishes.map((dish) => (
         <li
           key={dish.id}

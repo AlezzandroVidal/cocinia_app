@@ -37,6 +37,14 @@
 - [x] Resumen del admin con indicadores, servicio en vivo, ventas, asistente y ficha del modelo entrenado
 - [x] Chat del cliente siempre visible en escritorio y a pantalla completa en el celular; carta responsive
 
+## Historial, calendario y salón completo
+
+- [x] Calendario de rango (shadcn/ui) en Reportes, historial de Pedidos y Reservas
+- [x] Historial de pedidos paginado por fechas y estado; ventas por mesa
+- [x] Reservas por rango, agrupadas por día y filtradas por estado; reservas de demo (`make db-demo-reservations`)
+- [x] Editor del salón: crear mesas, sillas, tamaño, giro, zona, elementos (barra, paredes, escalera…) y guardado completo
+- [x] Pisos con vista por piso y vista completa, en 2D y 3D
+
 ## Opción C — Voz
 
 - [ ] Entrada y salida de voz en el chat del cliente
