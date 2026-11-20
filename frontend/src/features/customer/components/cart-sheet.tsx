@@ -28,7 +28,7 @@ export function CartSheet({ draft, sending, onRemove, onSend }: CartSheetProps) 
       trigger={
         <Button
           size="lg"
-          className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-lg justify-between shadow-card"
+          className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-lg justify-between shadow-card lg:right-[calc(26rem+3rem)] lg:left-6 lg:mx-0 lg:max-w-none"
         >
           <span className="flex items-center gap-2">
             <ShoppingBag />

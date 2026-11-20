@@ -1,3 +1,5 @@
+import { useTheme, type Theme } from "@/lib/theme";
+
 // Konva dibuja en canvas y no entiende clases: se le pasa el color que resuelve cada clase de token
 const PROBES = {
   card: "text-card",
@@ -27,4 +29,13 @@ export function readFloorTheme(): FloorTheme {
   );
   probe.remove();
   return { ...colors, font: getComputedStyle(document.body).fontFamily } as FloorTheme;
+}
+
+// Los colores salen del CSS: se leen una vez por modo (claro u oscuro)
+const byMode = new Map<Theme, FloorTheme>();
+
+export function useFloorTheme(): FloorTheme {
+  const mode = useTheme();
+  if (!byMode.has(mode)) byMode.set(mode, readFloorTheme());
+  return byMode.get(mode)!;
 }

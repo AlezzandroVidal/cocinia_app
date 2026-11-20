@@ -7,7 +7,7 @@ export function SignOutButton() {
   return (
     <button
       onClick={signOut}
-      className="flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted"
+      className="flex min-h-11 w-full items-center gap-3 rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-ink"
     >
       <LogOut className="size-5" />
       Cerrar sesión

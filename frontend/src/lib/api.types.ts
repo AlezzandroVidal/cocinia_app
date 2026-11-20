@@ -745,6 +745,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/insights/model": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Model Overview */
+        get: operations["model_overview_api_v1_insights_model_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/insights/conversations": {
         parameters: {
             query?: never;
@@ -943,6 +960,17 @@ export interface components {
             chunks: number;
             /** Embedded */
             embedded: number | null;
+        };
+        /** AgentEval */
+        AgentEval: {
+            /** Model */
+            model: string;
+            /** Passed */
+            passed: number;
+            /** Total */
+            total: number;
+            /** P50 S */
+            p50_s: number;
         };
         /** AgentHealth */
         AgentHealth: {
@@ -1295,6 +1323,21 @@ export interface components {
             /** Rate */
             rate: number;
         };
+        /** DatasetInfo */
+        DatasetInfo: {
+            /** Train */
+            train: number;
+            /** Validation */
+            validation: number;
+            /** Test */
+            test: number;
+            /** Own */
+            own: number;
+            /** External */
+            external: number;
+            /** External Source */
+            external_source: string;
+        };
         /** DayPerformance */
         DayPerformance: {
             /** Replies */
@@ -1365,6 +1408,34 @@ export interface components {
             notes?: string | null;
             /** Table Id */
             table_id?: string | null;
+        };
+        /** FineTunedCard */
+        FineTunedCard: {
+            /** Name */
+            name: string;
+            /** Base Model */
+            base_model: string;
+            /** Method */
+            method: string;
+            /** Hardware */
+            hardware: string;
+            /** Epochs */
+            epochs: number;
+            /** Steps */
+            steps: number;
+            /** Runtime Minutes */
+            runtime_minutes: number;
+            /** Quantization */
+            quantization: string;
+            dataset: components["schemas"]["DatasetInfo"];
+            loss: components["schemas"]["LossRange"];
+            /** Curve */
+            curve: components["schemas"]["LossPoint"][];
+            offline: components["schemas"]["OfflineEval"];
+            /** Scenarios */
+            scenarios: components["schemas"]["ScenarioScore"][];
+            /** Agent Eval */
+            agent_eval: components["schemas"]["AgentEval"][];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -1557,6 +1628,44 @@ export interface components {
             /** Tables */
             tables: components["schemas"]["ProposedTable"][];
         };
+        /** LossPoint */
+        LossPoint: {
+            /** Step */
+            step: number;
+            /** Train */
+            train: number;
+            /** Validation */
+            validation: number | null;
+        };
+        /** LossRange */
+        LossRange: {
+            /** First */
+            first: number;
+            /** Last */
+            last: number;
+        };
+        /** ModelOverview */
+        ModelOverview: {
+            /** Providers */
+            providers: components["schemas"]["ProviderInfo"][];
+            fine_tuned: components["schemas"]["FineTunedCard"];
+        };
+        /** OfflineEval */
+        OfflineEval: {
+            base: components["schemas"]["OfflineScore"];
+            tuned: components["schemas"]["OfflineScore"];
+        };
+        /** OfflineScore */
+        OfflineScore: {
+            /** N */
+            n: number;
+            /** Decision */
+            decision: number;
+            /** Tool */
+            tool: number;
+            /** Args Exact */
+            args_exact: number;
+        };
         /** OrderLineOut */
         OrderLineOut: {
             /**
@@ -1670,6 +1779,13 @@ export interface components {
              * @enum {string}
              */
             shape: "square" | "round";
+        };
+        /** ProviderInfo */
+        ProviderInfo: {
+            /** Name */
+            name: string;
+            /** Model */
+            model: string;
         };
         /** ProviderPerformance */
         ProviderPerformance: {
@@ -1829,6 +1945,19 @@ export interface components {
             top_items: components["schemas"]["ItemSales"][];
             /** By Hour */
             by_hour: components["schemas"]["HourOrders"][];
+        };
+        /** ScenarioScore */
+        ScenarioScore: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Train Examples */
+            train_examples: number;
+            /** Base Tool */
+            base_tool: number | null;
+            /** Tuned Tool */
+            tuned_tool: number | null;
         };
         /** SessionOut */
         SessionOut: {
@@ -3939,6 +4068,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InsightsSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    model_overview_api_v1_insights_model_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-table-session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelOverview"];
                 };
             };
             /** @description Validation Error */

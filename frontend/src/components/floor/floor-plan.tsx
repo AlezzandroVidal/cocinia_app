@@ -1,11 +1,11 @@
 import type Konva from "konva";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Layer, Line, Stage, Transformer } from "react-konva";
 
 import { TableNode } from "@/components/floor/table-node";
 import type { FloorTable, TableLook, TablePatch } from "@/components/floor/types";
 import { PLAN_HEIGHT, PLAN_WIDTH } from "@/lib/floor/geometry";
-import { readFloorTheme, type FloorTheme } from "@/lib/floor/theme";
+import { useFloorTheme, type FloorTheme } from "@/lib/floor/theme";
 import { useElementWidth } from "@/lib/use-element-width";
 
 const GRID_STEP = 50;
@@ -70,7 +70,7 @@ export function FloorPlan({
 }: FloorPlanProps) {
   const box = useRef<HTMLDivElement>(null);
   const width = useElementWidth(box);
-  const [theme] = useState(readFloorTheme);
+  const theme = useFloorTheme();
   const transformer = useRef<Konva.Transformer>(null);
   const nodes = useRef(new Map<string, Konva.Group>());
   const scale = width / PLAN_WIDTH;

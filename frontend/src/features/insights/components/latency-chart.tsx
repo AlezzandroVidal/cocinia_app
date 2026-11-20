@@ -2,8 +2,8 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 
 import { ChartTooltip } from "@/components/charts/chart-tooltip";
 import { CHART } from "@/components/charts/chart-theme";
-import type { InsightsSummary } from "@/features/insights/api";
-import { formatMs } from "@/features/insights/lib/format";
+import type { InsightsSummary } from "@/lib/resources/insights";
+import { formatMs } from "@/lib/metrics";
 
 const DAY = new Intl.DateTimeFormat("es-PE", { day: "numeric", month: "short", timeZone: "UTC" });
 

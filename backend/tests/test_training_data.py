@@ -1,5 +1,6 @@
 import json
 
+from scripts.training import model_card
 from scripts.training.build import generate, write_splits
 from scripts.training.external import spanish_pairs
 from tests.fakes.data import RESTAURANT, demo_db
@@ -94,3 +95,35 @@ def test_oasst_keeps_best_spanish_answer_only():
     ]
     [example] = spanish_pairs(rows)
     assert example["messages"][2]["content"] == "Un plato de pescado."
+
+
+def test_model_card_averages_the_curve_and_compares_scenarios():
+    log = [
+        {"loss": 1.0, "step": 10},
+        {"loss": 0.5, "step": 50},
+        {"eval_loss": 0.02, "step": 50},
+        {"loss": 0.3, "step": 60},
+    ]
+    assert model_card.loss_curve(log) == [
+        {"step": 50, "train": 0.75, "validation": 0.02},
+        {"step": 100, "train": 0.3, "validation": None},
+    ]
+    overall = {"n": 1, "decision": 1.0, "tool": 1.0, "args_exact": 1.0}
+    metrics = {
+        "base": {"overall": overall, "by_scenario": {"faq": {"tool": 0.5}}},
+        "finetuned": {"overall": overall, "by_scenario": {"faq": {"tool": 1.0}}},
+        "training": {"base_model": "llama", "epochs": 2, "runtime_s": 600, "log": log},
+    }
+    stats = {"train": {"total": 10, "faq": 4, "oasst1-es": 6}, "test": {"total": 2}}
+    card = model_card.build_card(metrics, stats)
+    assert card["dataset"]["own"] == 4 and card["dataset"]["external"] == 6
+    assert card["scenarios"] == [
+        {
+            "key": "faq",
+            "label": "Preguntas frecuentes",
+            "train_examples": 4,
+            "base_tool": 0.5,
+            "tuned_tool": 1.0,
+        }
+    ]
+    assert card["runtime_minutes"] == 10 and card["steps"] == 60

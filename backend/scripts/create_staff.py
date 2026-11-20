@@ -24,7 +24,10 @@ def _get_or_create_user(db: Client, email: str, password: str) -> str:
     except AuthApiError as exc:
         if exc.code != "email_exists":
             raise
-        return _find_user_id(db, email)
+        # «Crea o actualiza»: la contraseña indicada debe quedar vigente también si ya existía
+        user_id = _find_user_id(db, email)
+        db.auth.admin.update_user_by_id(user_id, {"password": password})
+        return user_id
 
 
 def ensure_staff(

@@ -3,7 +3,6 @@ import { toast } from "sonner";
 
 import { api, type Schemas } from "@/lib/api";
 
-export type InsightsSummary = Schemas["InsightsSummary"];
 export type ConversationSummary = Schemas["ConversationSummary"];
 export type ConversationDetail = Schemas["ConversationDetail"];
 export type Unanswered = Schemas["UnansweredOut"];
@@ -17,17 +16,10 @@ export interface ConversationFilters {
 
 const keys = {
   all: ["insights"] as const,
-  summary: (days: number) => ["insights", "summary", days] as const,
   conversations: (f: ConversationFilters) => ["insights", "conversations", f] as const,
   conversation: (id: string) => ["insights", "conversation", id] as const,
   unanswered: ["insights", "unanswered"] as const,
 };
-
-export const useInsightsSummary = (days: number) =>
-  useQuery({
-    queryKey: keys.summary(days),
-    queryFn: () => api<InsightsSummary>(`/insights/summary?days=${days}`),
-  });
 
 export function useConversations(filters: ConversationFilters) {
   const params = new URLSearchParams({ days: String(filters.days) });

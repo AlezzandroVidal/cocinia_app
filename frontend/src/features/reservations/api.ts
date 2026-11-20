@@ -2,22 +2,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { api, type Schemas } from "@/lib/api";
+import type { Reservation } from "@/lib/resources/reservations";
 
-export type Reservation = Schemas["ReservationOut"];
 export type Availability = Schemas["AvailabilityOut"];
 export type Weather = Schemas["WeatherOut"];
 export type ReservationInput = Schemas["ReservationIn"];
 
 const keys = {
-  day: (day: string) => ["reservations", day] as const,
   all: ["reservations"] as const,
 };
-
-export const useReservations = (day: string) =>
-  useQuery({
-    queryKey: keys.day(day),
-    queryFn: () => api<Reservation[]>(`/reservations?day=${day}`),
-  });
 
 export const useAvailability = (day: string, party: number) =>
   useQuery({

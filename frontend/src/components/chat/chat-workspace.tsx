@@ -15,6 +15,7 @@ import {
   type ChatAuth,
 } from "@/lib/agent/threads";
 import type { useAgentChat } from "@/lib/agent/use-agent-chat";
+import { cn } from "@/lib/utils";
 
 interface ChatWorkspaceProps {
   chat: ReturnType<typeof useAgentChat>;
@@ -24,10 +25,12 @@ interface ChatWorkspaceProps {
   welcome: string;
   suggestions: string[];
   renderExtras?: (message: ChatMessage) => ReactNode;
+  /** En paneles angostos el historial va siempre en un panel aparte */
+  compact?: boolean;
 }
 
 export function ChatWorkspace(props: ChatWorkspaceProps) {
-  const { chat, scope, auth = {}, header, welcome, suggestions, renderExtras } = props;
+  const { chat, scope, auth = {}, header, welcome, suggestions, renderExtras, compact } = props;
   const [historyOpen, setHistoryOpen] = useState(false);
   const threads = useThreads(scope, auth);
   const actions = useThreadActions(scope, auth);
@@ -61,7 +64,11 @@ export function ChatWorkspace(props: ChatWorkspaceProps) {
 
   return (
     <div className="flex h-full min-h-0 gap-4">
-      <aside className="hidden w-64 shrink-0 border-r pr-4 md:block">{list}</aside>
+      {!compact && (
+        <aside className="scrollbar-thin hidden w-64 shrink-0 overflow-y-auto border-r pr-4 md:block">
+          {list}
+        </aside>
+      )}
       <Sheet open={historyOpen} onOpenChange={setHistoryOpen}>
         <SheetContent side="left" className="w-72 p-4">
           <SheetTitle>Tus chats</SheetTitle>
@@ -74,7 +81,7 @@ export function ChatWorkspace(props: ChatWorkspaceProps) {
           <Button
             variant="ghost"
             size="icon"
-            className="size-11 md:hidden"
+            className={cn("size-11", !compact && "md:hidden")}
             aria-label="Ver chats anteriores"
             onClick={() => setHistoryOpen(true)}
           >
@@ -92,7 +99,7 @@ export function ChatWorkspace(props: ChatWorkspaceProps) {
             <SquarePen />
           </Button>
         </div>
-        <div className="flex-1 overflow-y-auto py-4">
+        <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto py-4">
           {chat.loading ? (
             <p className="text-sm text-muted-foreground">Cargando el chat…</p>
           ) : (

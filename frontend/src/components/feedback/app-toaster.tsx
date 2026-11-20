@@ -1,13 +1,16 @@
 import { CircleAlert, CircleCheck, Info, LoaderCircle, TriangleAlert } from "lucide-react";
 import { Toaster } from "sonner";
 
+import { useTheme } from "@/lib/theme";
 import { useMediaQuery } from "@/lib/use-media-query";
 
 export function AppToaster() {
   // Arriba a la derecha tapaba la cabecera; en móvil abajo están el carrito y el asistente
   const desktop = useMediaQuery("(min-width: 1024px)");
+  const theme = useTheme();
   return (
     <Toaster
+      theme={theme}
       position={desktop ? "bottom-right" : "top-center"}
       offset={16}
       mobileOffset={12}
@@ -23,7 +26,7 @@ export function AppToaster() {
         unstyled: true,
         classNames: {
           toast:
-            "flex w-full items-start gap-3 rounded-lg border bg-card p-4 font-sans text-sm text-ink shadow-card sm:w-[22rem]",
+            "flex w-full items-start gap-3 rounded-lg border bg-popover p-4 font-sans text-sm text-ink shadow-card sm:w-[22rem]",
           title: "font-bold",
           description: "text-muted-foreground",
           actionButton:
