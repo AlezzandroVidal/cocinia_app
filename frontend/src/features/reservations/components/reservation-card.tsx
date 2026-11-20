@@ -4,8 +4,9 @@ import { ConfirmDialog } from "@/components/feedback/confirm-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { useReservationStatus, type Reservation } from "@/features/reservations/api";
-import { AREA_LABEL, localTime } from "@/features/reservations/lib/dates";
+import { useReservationStatus } from "@/features/reservations/api";
+import type { Reservation } from "@/lib/resources/reservations";
+import { AREA_LABEL, localTime } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
 const STATUS = {

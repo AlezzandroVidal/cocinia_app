@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { Navigate, useNavigate } from "react-router";
 import { z } from "zod";
 
-import logo from "@/assets/brand/cocinia-logo-dark.png";
+import { BrandLogo } from "@/components/layout/brand-logo";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -60,7 +60,7 @@ export function LoginPage() {
   return (
     <main className="grid min-h-screen place-items-center bg-canvas p-4">
       <Card className="flex w-full max-w-sm flex-col gap-6 p-8">
-        <img src={logo} alt="Cocinia" className="h-8 w-auto self-center" />
+        <BrandLogo className="h-8 self-center" />
         <div className="text-center">
           <h1 className="text-xl font-extrabold text-ink">Ingreso del personal</h1>
           <p className="text-sm text-muted-foreground">

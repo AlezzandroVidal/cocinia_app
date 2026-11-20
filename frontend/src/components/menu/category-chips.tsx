@@ -13,7 +13,11 @@ interface CategoryChipsProps {
 export function CategoryChips({ categories, value, onChange }: CategoryChipsProps) {
   const options = [{ id: ALL, name: "Todo" }, ...categories];
   return (
-    <div className="flex gap-3 overflow-x-auto pb-1" role="tablist" aria-label="Categorías">
+    <div
+      role="tablist"
+      aria-label="Categorías"
+      className="scrollbar-thin flex w-fit max-w-full gap-1 overflow-x-auto rounded-full border bg-muted p-1"
+    >
       {options.map((category) => {
         const Icon = category.id === ALL ? ALL_ICON : categoryIcon(category.name);
         const selected = value === category.id;
@@ -24,8 +28,9 @@ export function CategoryChips({ categories, value, onChange }: CategoryChipsProp
             aria-selected={selected}
             onClick={() => onChange(category.id)}
             className={cn(
-              "flex min-h-11 shrink-0 items-center gap-2 rounded-md border bg-card px-4 text-sm font-semibold text-muted-foreground transition-[transform,border-color,background-color] duration-200 ease-out-strong active:scale-[0.97]",
-              selected && "border-primary bg-primary-50 text-primary-600",
+              "flex min-h-10 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold text-muted-foreground transition-[transform,background-color,color] duration-200 ease-out-strong hover:text-ink active:scale-[0.97]",
+              selected &&
+                "bg-primary text-primary-foreground shadow-card hover:text-primary-foreground",
             )}
           >
             <Icon className="size-4" />

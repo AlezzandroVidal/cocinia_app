@@ -29,6 +29,14 @@
 - [x] Adjuntar imágenes, PDF y notas como contexto; el admin puede guardarlos en la base de conocimiento con confirmación
 - [x] Respuestas en Markdown y E2E de la demo completa con el agente real
 
+## Rediseño visual
+
+- [x] Fondo blanco con tarjetas gris claro y modo oscuro con la misma paleta
+- [x] Barra lateral por secciones con desplazamiento propio
+- [x] Filtros y pestañas en píldoras agrupadas
+- [x] Resumen del admin con indicadores, servicio en vivo, ventas, asistente y ficha del modelo entrenado
+- [x] Chat del cliente siempre visible en escritorio y a pantalla completa en el celular; carta responsive
+
 ## Opción C — Voz
 
 - [ ] Entrada y salida de voz en el chat del cliente

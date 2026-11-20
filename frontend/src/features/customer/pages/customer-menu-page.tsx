@@ -55,31 +55,33 @@ function CustomerMenu({ slug, session }: { slug: string; session: StoredTableSes
 
   const { restaurant, menu, draft, orders } = queries;
   return (
-    <main className="mx-auto flex min-h-dvh max-w-lg flex-col gap-6 bg-canvas p-4 pb-48">
-      <CustomerHeader
-        restaurantName={session.restaurantName}
-        tableNumber={session.tableNumber}
-        isOpen={restaurant.data?.is_open}
-      />
-      <OrdersTracker orders={orders.data ?? []} />
-      {menu.isError ? (
-        <ErrorState onRetry={() => menu.refetch()} />
-      ) : menu.isPending ? (
-        <CardGridSkeleton count={4} />
-      ) : (
-        <MenuSection
-          menu={menu.data}
-          adding={actions.add.isPending}
-          onAdd={(item, quantity, notes) =>
-            actions.add.mutateAsync({ menu_item_id: item.id, quantity, notes })
-          }
+    <div className="mx-auto grid min-h-dvh w-full max-w-7xl items-start gap-6 bg-canvas p-4 pb-48 lg:grid-cols-[minmax(0,1fr)_26rem] lg:p-6 lg:pb-28">
+      <main className="flex min-w-0 flex-col gap-6">
+        <CustomerHeader
+          restaurantName={session.restaurantName}
+          tableNumber={session.tableNumber}
+          isOpen={restaurant.data?.is_open}
         />
-      )}
-      <ServiceActions
-        session={session.token}
-        calling={actions.call.isPending}
-        onCall={(kind) => actions.call.mutate(kind)}
-      />
+        <OrdersTracker orders={orders.data ?? []} />
+        {menu.isError ? (
+          <ErrorState onRetry={() => menu.refetch()} />
+        ) : menu.isPending ? (
+          <CardGridSkeleton count={4} />
+        ) : (
+          <MenuSection
+            menu={menu.data}
+            adding={actions.add.isPending}
+            onAdd={(item, quantity, notes) =>
+              actions.add.mutateAsync({ menu_item_id: item.id, quantity, notes })
+            }
+          />
+        )}
+        <ServiceActions
+          session={session.token}
+          calling={actions.call.isPending}
+          onCall={(kind) => actions.call.mutate(kind)}
+        />
+      </main>
       <AssistantSheet
         slug={slug}
         session={session.token}
@@ -96,6 +98,6 @@ function CustomerMenu({ slug, session }: { slug: string; session: StoredTableSes
         onRemove={(lineId) => actions.remove.mutate(lineId)}
         onSend={(orderId) => actions.send.mutate({ orderId, source: "menu" })}
       />
-    </main>
+    </div>
   );
 }

@@ -6,10 +6,10 @@ import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
 import { PageHeader } from "@/components/feedback/page-header";
 import { Input } from "@/components/ui/input";
-import { useReservations } from "@/features/reservations/api";
+import { useReservations } from "@/lib/resources/reservations";
 import { NewReservationPanel } from "@/features/reservations/components/new-reservation-panel";
 import { ReservationCard } from "@/features/reservations/components/reservation-card";
-import { localDay } from "@/features/reservations/lib/dates";
+import { localDay } from "@/lib/dates";
 
 export function ReservationsPage() {
   const [day, setDay] = useState(localDay);
