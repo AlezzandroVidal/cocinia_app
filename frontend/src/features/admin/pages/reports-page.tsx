@@ -1,83 +1,88 @@
 import { useState } from "react";
 
+import { ChartCard } from "@/components/charts/chart-card";
 import { CardGridSkeleton } from "@/components/feedback/card-grid-skeleton";
 import { ErrorState } from "@/components/feedback/error-state";
 import { PageHeader } from "@/components/feedback/page-header";
 import { Stat } from "@/components/feedback/stat";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useSalesReport, type ReportDays } from "@/features/admin/api-reports";
-import { ChartCard } from "@/components/charts/chart-card";
+import { DateRangeFilter } from "@/components/filters/date-range-filter";
+import { OrderHistory } from "@/components/orders/order-history";
+import { useSalesReport } from "@/features/admin/api-reports";
 import { HoursChart } from "@/features/admin/components/charts/hours-chart";
 import { SalesByDayChart } from "@/features/admin/components/charts/sales-by-day-chart";
+import { TableSalesChart } from "@/features/admin/components/charts/table-sales-chart";
 import { TopItemsChart } from "@/features/admin/components/charts/top-items-chart";
+import { PAST_PRESETS, periodLabel, periodQuery } from "@/lib/periods";
 import { formatPrice } from "@/lib/utils";
 
-const PERIODS: { days: ReportDays; label: string }[] = [
-  { days: 1, label: "Hoy" },
-  { days: 7, label: "7 días" },
-  { days: 30, label: "30 días" },
-];
+const count = (n: number) => n.toLocaleString("es-PE");
 
 export function ReportsPage() {
-  const [days, setDays] = useState<ReportDays>(7);
-  const report = useSalesReport(days);
-  const period = (
-    <Tabs value={String(days)} onValueChange={(v) => setDays(Number(v) as ReportDays)}>
-      <TabsList aria-label="Periodo">
-        {PERIODS.map((p) => (
-          <TabsTrigger key={p.days} value={String(p.days)}>
-            {p.label}
-          </TabsTrigger>
-        ))}
-      </TabsList>
-    </Tabs>
+  const [period, setPeriod] = useState(PAST_PRESETS[1].period);
+  const report = useSalesReport(period);
+  const data = report.data;
+  const best = data?.by_table.reduce<(typeof data.by_table)[number] | null>(
+    (top, t) => (!top || t.total > top.total ? t : top),
+    null,
   );
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Reportes"
-        description="Ventas con IGV incluido, por día, plato y hora."
-        actions={period}
+        description={`Ventas con IGV incluido · ${periodLabel(period)}`}
+        actions={<DateRangeFilter value={period} onChange={setPeriod} presets={PAST_PRESETS} />}
       />
       {report.isError ? (
         <ErrorState onRetry={() => report.refetch()} />
-      ) : report.isPending ? (
+      ) : !data ? (
         <CardGridSkeleton count={3} />
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <Stat label="Ventas" value={formatPrice(report.data.total)} />
-            <Stat label="Pedidos" value={report.data.orders.toLocaleString("es-PE")} />
-            <Stat label="Ticket promedio" value={formatPrice(report.data.average_ticket)} />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <Stat label="Ventas" value={formatPrice(data.total)} hint={`${data.days} días`} />
+            <Stat label="Pedidos" value={count(data.orders)} />
+            <Stat label="Ticket promedio" value={formatPrice(data.average_ticket)} />
+            <Stat
+              label="Mesa que más vendió"
+              value={best ? `Mesa ${best.table_number}` : "—"}
+              hint={best ? formatPrice(best.total) : undefined}
+            />
           </div>
-          {days > 1 && (
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             <ChartCard
               title="Ventas por día"
-              empty={report.data.orders === 0}
-              chart={<SalesByDayChart data={report.data.by_day} />}
+              empty={data.orders === 0}
+              chart={<SalesByDayChart data={data.by_day} />}
               columns={["Fecha", "Pedidos", "Ventas"]}
-              rows={report.data.by_day.map((d) => [d.date, d.orders, formatPrice(d.total)])}
+              rows={data.by_day.map((d) => [d.date, d.orders, formatPrice(d.total)])}
             />
-          )}
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+            <ChartCard
+              title="Ventas por mesa"
+              description="Pedidos y monto de cada mesa"
+              empty={data.by_table.length === 0}
+              chart={<TableSalesChart data={data.by_table} />}
+              columns={["Mesa", "Pedidos", "Ventas"]}
+              rows={data.by_table.map((t) => [t.table_number, t.orders, formatPrice(t.total)])}
+            />
             <ChartCard
               title="Platos más pedidos"
               description="Unidades vendidas"
-              empty={report.data.top_items.length === 0}
-              chart={<TopItemsChart data={report.data.top_items} />}
+              empty={data.top_items.length === 0}
+              chart={<TopItemsChart data={data.top_items} />}
               columns={["Plato", "Unidades", "Ventas"]}
-              rows={report.data.top_items.map((i) => [i.name, i.quantity, formatPrice(i.total)])}
+              rows={data.top_items.map((i) => [i.name, i.quantity, formatPrice(i.total)])}
             />
             <ChartCard
               title="Horas pico"
               description="Pedidos según la hora de llegada"
-              empty={report.data.by_hour.length === 0}
-              chart={<HoursChart data={report.data.by_hour} />}
+              empty={data.by_hour.length === 0}
+              chart={<HoursChart data={data.by_hour} />}
               columns={["Hora", "Pedidos"]}
-              rows={report.data.by_hour.map((h) => [`${h.hour}:00`, h.orders])}
+              rows={data.by_hour.map((h) => [`${h.hour}:00`, h.orders])}
             />
           </div>
+          <OrderHistory key={periodQuery(period)} period={period} />
         </>
       )}
     </div>

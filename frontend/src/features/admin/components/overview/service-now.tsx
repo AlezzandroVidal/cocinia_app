@@ -27,7 +27,9 @@ function Heading({ title, count }: { title: string; count?: number }) {
 export function ServiceNow() {
   const orders = useOrders(ACTIVE).data;
   const calls = useOpenCalls().data;
-  const reservations = useReservations(localDay()).data?.filter((r) => r.status !== "cancelled");
+  const reservations = useReservations({ start: localDay(), end: localDay() }).data?.filter(
+    (r) => r.status !== "cancelled",
+  );
   const max = Math.max(
     1,
     ...STAGE.map((s) => orders?.filter((o) => o.status === s.status).length ?? 0),

@@ -38,6 +38,7 @@ class OrderOut(BaseModel):
     table_number: int | None
     session_id: UUID | None
     status: OrderStatus
+    source: Literal["menu", "agent", "staff"] | None = None
     notes: str | None
     created_at: datetime
     items: list[OrderLineOut]

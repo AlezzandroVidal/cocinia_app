@@ -2,7 +2,7 @@
 begin;
 set local search_path = public, extensions;
 
-select plan(14);
+select plan(17);
 
 -- Datos: dos restaurantes con una mesa, un plato y un pedido cada uno
 insert into restaurants (id, slug, name) values
@@ -32,6 +32,10 @@ insert into profiles (id, restaurant_id, role, full_name) values
   ('00000000-0000-0000-0000-0000000000a8', '00000000-0000-0000-0000-00000000000a', 'waiter', 'Mozo A'),
   ('00000000-0000-0000-0000-0000000000a7', '00000000-0000-0000-0000-00000000000a', 'kitchen', 'Cocina A'),
   ('00000000-0000-0000-0000-0000000000b9', '00000000-0000-0000-0000-00000000000b', 'admin', 'Admin B');
+
+insert into floor_elements (restaurant_id, kind, width, height) values
+  ('00000000-0000-0000-0000-00000000000a', 'bar', 200, 60),
+  ('00000000-0000-0000-0000-00000000000b', 'bar', 200, 60);
 
 -- Una sola sesión abierta por mesa
 insert into table_sessions (restaurant_id, table_id)
@@ -65,6 +69,12 @@ select is_empty(
 
 select is((select count(*) from unanswered_questions)::int, 0, 'mozo A no ve preguntas sin respuesta');
 
+select is((select count(*) from floor_elements)::int, 1, 'mozo A solo ve el plano de A');
+select is_empty(
+  $$update floor_elements set label = 'x' returning id$$,
+  'mozo A no puede cambiar el plano'
+);
+
 -- Cocina del restaurante A
 set local request.jwt.claims = '{"sub": "00000000-0000-0000-0000-0000000000a7", "role": "authenticated"}';
 select throws_ok(
@@ -89,6 +99,10 @@ select throws_ok(
 );
 
 select is((select count(*) from unanswered_questions)::int, 1, 'admin A solo ve las preguntas de A');
+select throws_ok(
+  $$insert into floor_elements (restaurant_id, kind, width, height) values ('00000000-0000-0000-0000-00000000000b', 'door', 60, 20)$$,
+  '42501', null, 'admin A no puede editar el plano de B'
+);
 
 -- Anónimo: sin privilegios en la Data API
 reset role;

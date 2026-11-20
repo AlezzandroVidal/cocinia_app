@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { applyProposals, proposalSummary } from "@/features/admin/lib/layout-proposals";
-import type { Table } from "@/lib/resources/tables";
+import type { FloorTable } from "@/components/floor/types";
 
-const table = (number: number): Table =>
+const table = (number: number): FloorTable =>
   ({
     id: `t${number}`,
     number,
@@ -15,7 +15,7 @@ const table = (number: number): Table =>
     width: 80,
     height: 80,
     shape: "square",
-  }) as Table;
+  }) as FloorTable;
 
 const at = (pos_x: number) => ({
   pos_x,
@@ -39,9 +39,9 @@ describe("applyProposals", () => {
     expect(proposalSummary(result)).toMatch(/2 de 3 mesas/);
   });
 
-  it("avisa cuando la foto tiene más mesas", () => {
+  it("devuelve las mesas que sobran en la foto para crearlas", () => {
     const result = applyProposals([table(1)], [at(100), at(300), at(500)]);
-    expect(result.extra).toBe(2);
-    expect(proposalSummary(result)).toMatch(/2 mesas más/);
+    expect(result.extra.map((p) => p.pos_x)).toEqual([300, 500]);
+    expect(proposalSummary(result)).toMatch(/2 mesas nuevas/);
   });
 });

@@ -6,6 +6,7 @@ from postgrest.exceptions import APIError
 from supabase import Client
 
 from app.core.errors import DomainError, conflict, not_found
+from app.core.periods import Period
 from app.modules.reservations.slots import candidate_slots, fits_hours
 
 Row = dict[str, Any]
@@ -122,14 +123,17 @@ def _with_numbers(db: Client, rows: list[Row]) -> list[Row]:
 
 
 def list_for_day(db: Client, restaurant_id: str, day: date) -> list[Row]:
-    info = restaurant_info(db, restaurant_id)
-    start = localize(info, datetime.combine(day, datetime.min.time()))
+    return list_between(db, restaurant_id, Period(day, day))
+
+
+def list_between(db: Client, restaurant_id: str, period: Period) -> list[Row]:
+    since, until = period.bounds(restaurant_info(db, restaurant_id)["timezone"])
     rows = (
         db.table("reservations")
         .select(COLUMNS)
         .eq("restaurant_id", restaurant_id)
-        .gte("starts_at", iso(start))
-        .lt("starts_at", iso(start + timedelta(days=1)))
+        .gte("starts_at", since)
+        .lt("starts_at", until)
         .order("starts_at")
         .execute()
         .data

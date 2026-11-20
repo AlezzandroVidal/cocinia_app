@@ -39,16 +39,17 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/tables/layout": {
+    "/api/v1/tables/floor": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
-        /** Save Layout */
-        put: operations["save_layout_api_v1_tables_layout_put"];
+        /** Get Floor */
+        get: operations["get_floor_api_v1_tables_floor_get"];
+        /** Save Floor */
+        put: operations["save_floor_api_v1_tables_floor_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -469,6 +470,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Order History
+         * @description Historial por fechas locales (`start`, `end`); sin fechas, el día de hoy.
+         */
+        get: operations["order_history_api_v1_orders_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders/{order_id}/status": {
         parameters: {
             query?: never;
@@ -632,7 +653,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Reservations */
+        /**
+         * List Reservations
+         * @description Un día (`day`) o un rango de días locales (`start`, `end`).
+         */
         get: operations["list_reservations_api_v1_reservations_get"];
         put?: never;
         /** Create Reservation */
@@ -718,7 +742,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Sales */
+        /**
+         * Sales
+         * @description Últimos `days` días, o del `start` al `end` (fechas locales) si se indican.
+         */
         get: operations["sales_api_v1_reports_sales_get"];
         put?: never;
         post?: never;
@@ -1437,6 +1464,144 @@ export interface components {
             /** Agent Eval */
             agent_eval: components["schemas"]["AgentEval"][];
         };
+        /** FloorElement */
+        FloorElement: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "wall" | "bar" | "door" | "window" | "plant" | "kitchen" | "cashier" | "restroom" | "stairs" | "zone";
+            /** Label */
+            label?: string | null;
+            /** Pos X */
+            pos_x: number;
+            /** Pos Y */
+            pos_y: number;
+            /** Width */
+            width: number;
+            /** Height */
+            height: number;
+            /**
+             * Rotation
+             * @default 0
+             */
+            rotation: number;
+            /** Floor */
+            floor: string;
+        };
+        /** FloorElementOut */
+        FloorElementOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "wall" | "bar" | "door" | "window" | "plant" | "kitchen" | "cashier" | "restroom" | "stairs" | "zone";
+            /** Label */
+            label?: string | null;
+            /** Pos X */
+            pos_x: number;
+            /** Pos Y */
+            pos_y: number;
+            /** Width */
+            width: number;
+            /** Height */
+            height: number;
+            /**
+             * Rotation
+             * @default 0
+             */
+            rotation: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Floor Id
+             * Format: uuid
+             */
+            floor_id: string;
+        };
+        /** FloorIn */
+        FloorIn: {
+            /** Floors */
+            floors: components["schemas"]["FloorLevelIn"][];
+            /** Tables */
+            tables: components["schemas"]["FloorTableIn"][];
+            /**
+             * Elements
+             * @default []
+             */
+            elements: components["schemas"]["FloorElement"][];
+        };
+        /** FloorLevelIn */
+        FloorLevelIn: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Level */
+            level: number;
+        };
+        /** FloorLevelOut */
+        FloorLevelOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Level */
+            level: number;
+        };
+        /** FloorOut */
+        FloorOut: {
+            /** Floors */
+            floors: components["schemas"]["FloorLevelOut"][];
+            /** Tables */
+            tables: components["schemas"]["TableOut"][];
+            /** Elements */
+            elements: components["schemas"]["FloorElementOut"][];
+        };
+        /**
+         * FloorTableIn
+         * @description Mesa del editor: sin `id` es una mesa nueva.
+         */
+        FloorTableIn: {
+            /** Id */
+            id?: string | null;
+            /** Floor */
+            floor: string;
+            /** Number */
+            number: number;
+            /** Seats */
+            seats: number;
+            /**
+             * Shape
+             * @enum {string}
+             */
+            shape: "square" | "round";
+            /**
+             * Area
+             * @default indoor
+             * @enum {string}
+             */
+            area: "indoor" | "terrace";
+            /** Pos X */
+            pos_x: number;
+            /** Pos Y */
+            pos_y: number;
+            /** Width */
+            width: number;
+            /** Height */
+            height: number;
+            /**
+             * Rotation
+             * @default 0
+             */
+            rotation: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -1618,11 +1783,6 @@ export interface components {
             /** Embedded */
             embedded: number;
         };
-        /** LayoutIn */
-        LayoutIn: {
-            /** Tables */
-            tables: components["schemas"]["TableLayout"][];
-        };
         /** LayoutProposal */
         LayoutProposal: {
             /** Tables */
@@ -1708,6 +1868,8 @@ export interface components {
              * @enum {string}
              */
             status: "draft" | "pending" | "preparing" | "ready" | "served" | "cancelled";
+            /** Source */
+            source?: ("menu" | "agent" | "staff") | null;
             /** Notes */
             notes: string | null;
             /**
@@ -1933,6 +2095,16 @@ export interface components {
         SalesReport: {
             /** Days */
             days: number;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
             /** Total */
             total: number;
             /** Orders */
@@ -1945,6 +2117,8 @@ export interface components {
             top_items: components["schemas"]["ItemSales"][];
             /** By Hour */
             by_hour: components["schemas"]["HourOrders"][];
+            /** By Table */
+            by_table: components["schemas"]["TableSales"][];
         };
         /** ScenarioScore */
         ScenarioScore: {
@@ -2068,27 +2242,6 @@ export interface components {
              */
             status: "draft" | "pending" | "preparing" | "ready" | "served" | "cancelled";
         };
-        /** TableLayout */
-        TableLayout: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Pos X */
-            pos_x: number;
-            /** Pos Y */
-            pos_y: number;
-            /** Width */
-            width: number;
-            /** Height */
-            height: number;
-            /**
-             * Shape
-             * @enum {string}
-             */
-            shape: "square" | "round";
-        };
         /** TableOut */
         TableOut: {
             /**
@@ -2120,6 +2273,28 @@ export interface components {
              * @enum {string}
              */
             shape: "square" | "round";
+            /**
+             * Area
+             * @default indoor
+             * @enum {string}
+             */
+            area: "indoor" | "terrace";
+            /**
+             * Rotation
+             * @default 0
+             */
+            rotation: number;
+            /** Floor Id */
+            floor_id?: string | null;
+        };
+        /** TableSales */
+        TableSales: {
+            /** Table Number */
+            table_number: number;
+            /** Orders */
+            orders: number;
+            /** Total */
+            total: number;
         };
         /** TableSessionOut */
         TableSessionOut: {
@@ -2347,7 +2522,39 @@ export interface operations {
             };
         };
     };
-    save_layout_api_v1_tables_layout_put: {
+    get_floor_api_v1_tables_floor_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-table-session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FloorOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_floor_api_v1_tables_floor_put: {
         parameters: {
             query?: never;
             header?: {
@@ -2359,7 +2566,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["LayoutIn"];
+                "application/json": components["schemas"]["FloorIn"];
             };
         };
         responses: {
@@ -2369,7 +2576,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TableOut"][];
+                    "application/json": components["schemas"]["FloorOut"];
                 };
             };
             /** @description Validation Error */
@@ -3386,6 +3593,44 @@ export interface operations {
             };
         };
     };
+    order_history_api_v1_orders_history_get: {
+        parameters: {
+            query?: {
+                status?: ("draft" | "pending" | "preparing" | "ready" | "served" | "cancelled")[];
+                limit?: number;
+                offset?: number;
+                start?: string | null;
+                end?: string | null;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-table-session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     change_status_api_v1_orders__order_id__status_patch: {
         parameters: {
             query?: never;
@@ -3805,8 +4050,10 @@ export interface operations {
     };
     list_reservations_api_v1_reservations_get: {
         parameters: {
-            query: {
-                day: string;
+            query?: {
+                day?: string | null;
+                start?: string | null;
+                end?: string | null;
             };
             header?: {
                 authorization?: string | null;
@@ -4017,6 +4264,8 @@ export interface operations {
         parameters: {
             query?: {
                 days?: number;
+                start?: string | null;
+                end?: string | null;
             };
             header?: {
                 authorization?: string | null;
