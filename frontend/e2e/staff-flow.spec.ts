@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { floorList, kitchen, staffLogin, waiter } from "./helpers";
+import { floorList, kitchen, markServed, staffLogin, waiter } from "./helpers";
 
 const TABLE = "Mesa 5";
 
@@ -30,7 +30,7 @@ test("mozo envía un pedido, cocina lo prepara en vivo y el mozo cobra", async (
   await expect(cook.getByRole("region", { name: "Listo" }).getByText(TABLE)).toBeVisible();
 
   await mozo.goto("/staff/orders");
-  await mozo.getByRole("button", { name: "Servido" }).first().click();
+  await markServed(mozo);
   await expect(mozo.getByText("Nada listo por ahora")).toBeVisible();
 
   await floorList(mozo);
