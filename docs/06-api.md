@@ -26,7 +26,8 @@ El cliente canjea el `qr_token` de la mesa en `POST /public/session` y recibe un
 | GET / POST | `/tables` | staff / admin | POST `{count, seats}` numera tras la última mesa |
 | PATCH / DELETE | `/tables/{id}` | admin | DELETE desactiva (conserva historial); `409 table_in_use` si está ocupada |
 | POST | `/tables/{id}/regenerate-qr` | admin | Invalida el QR anterior |
-| PUT | `/tables/layout` | admin | `{tables: [{id, pos_x, pos_y, width, height, shape}]}` guarda el plano completo |
+| GET | `/tables/floor` | staff | `{floors, tables, elements}`: pisos, mesas activas con su piso y elementos fijos (barra, paredes…) |
+| PUT | `/tables/floor` | admin | Guarda el salón completo: `{floors: [{key, name, level}], tables: [{id?, floor, number, seats, shape, area, pos_x, pos_y, width, height, rotation}], elements: [{floor, kind, label?, …}]}`. Sin `id` crea la mesa; las que faltan se desactivan (`409 table_in_use` si tienen comensales); `floor` es el id del piso o una clave temporal de un piso nuevo; `422 duplicate_number` |
 | POST | `/tables/layout-from-photo` | admin | Multipart `file` (foto o plano del salón) → `{tables: [{pos_x, pos_y, width, height, shape}]}` en orden de lectura, sin guardar |
 | POST | `/tables/{id}/sessions` | front | Abre la mesa; `409 session_already_open` |
 | GET | `/sessions` | staff | Sesiones abiertas |
@@ -42,18 +43,19 @@ El cliente canjea el `qr_token` de la mesa en `POST /public/session` y recibe un
 | DELETE | `/orders/draft/items/{line_id}` | customer, front | Personal: `?table_id=` |
 | POST | `/orders/{id}/confirm` | customer, front | `draft → pending`, idempotente; `409 empty_order`. Cuerpo opcional `{source: menu|agent}` (el personal siempre queda como `staff`) |
 | GET | `/orders` | staff | `?status=pending&status=preparing`, `limit`, `offset` |
+| GET | `/orders/history` | staff | Historial del más reciente al más antiguo: `start`, `end` (días locales; sin fechas, hoy), `status` repetible, `limit`, `offset`; incluye `source` |
 | PATCH | `/orders/{id}/status` | staff | Según rol (ver abajo); `409 invalid_transition` |
 | POST | `/calls` | customer | `{kind: waiter | bill}`; no duplica uno pendiente |
 | GET | `/calls` | staff | Pendientes, con número de mesa |
 | PATCH | `/calls/{id}/resolve` | front | |
 | POST | `/agent/chat` | todos | Ver contrato abajo (Fase 5) |
-| GET | `/reservations?day=` | staff | Reservas del día con número de mesa |
+| GET | `/reservations` | staff | `?day=` o `?start=&end=` (días locales, hasta un año); reservas con número de mesa |
 | POST | `/reservations` | customer, front | `{guest_name, email?, party_size, starts_at, area: any|indoor|terrace, notes?}`; hora sin zona = hora del restaurante; `409 outside_hours`, `no_availability`, `400 past_time` |
 | GET | `/reservations/availability?day=&party_size=` | customer, front | Huecos de 30 min con disponibilidad por zona |
 | PATCH | `/reservations/{id}/status` | front | `confirmed`, `seated`, `cancelled` |
 | POST | `/public/reservations/cancel` | público | `{token}` del enlace del correo (un solo uso) |
 | GET | `/weather?at=` | customer, front | Pronóstico Open-Meteo y zona sugerida |
-| GET | `/reports/sales?days=` | admin | Total, pedidos, ticket promedio, por día, platos y horas |
+| GET | `/reports/sales` | admin | `?days=` o `?start=&end=`: total, pedidos, ticket promedio, por día, por mesa, platos y horas |
 | GET / POST | `/staff` | admin | POST `{email, full_name, role}` devuelve `temporary_password` una sola vez; no reutiliza cuentas (`409 email_in_use`) |
 | PATCH | `/staff/{id}` | admin | `{role?, is_active?}`; nunca sobre uno mismo (`409 cannot_change_self`) |
 | GET / POST | `/knowledge` | admin | Fragmentos con estado de embedding; POST `{source, title, text}` |

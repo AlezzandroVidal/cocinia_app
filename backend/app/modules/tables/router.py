@@ -6,8 +6,9 @@ from supabase import Client
 
 from app.core.deps import STAFF, Actor, require_roles
 from app.db.client import get_db, run_db
-from app.modules.tables import service
-from app.modules.tables.schemas import LayoutIn, TableOut, TablesCreate, TableUpdate
+from app.modules.tables import floor, service
+from app.modules.tables.floor_schemas import FloorIn, FloorOut
+from app.modules.tables.schemas import TableOut, TablesCreate, TableUpdate
 
 router = APIRouter(prefix="/tables", tags=["tables"])
 
@@ -28,10 +29,15 @@ async def create_tables(body: TablesCreate, actor: Admin, db: Db) -> list[TableO
     )
 
 
-@router.put("/layout")
-async def save_layout(body: LayoutIn, actor: Admin, db: Db) -> list[TableOut]:
-    layout = [t.model_dump(mode="json") for t in body.tables]
-    return await run_db(lambda: service.save_layout(db, actor.restaurant_id, layout))
+@router.get("/floor")
+async def get_floor(actor: Staff, db: Db) -> FloorOut:
+    return await run_db(lambda: floor.get_floor(db, actor.restaurant_id))
+
+
+@router.put("/floor")
+async def save_floor(body: FloorIn, actor: Admin, db: Db) -> FloorOut:
+    plan = body.model_dump(mode="json")
+    return await run_db(lambda: floor.save_floor(db, actor.restaurant_id, plan))
 
 
 @router.patch("/{table_id}")

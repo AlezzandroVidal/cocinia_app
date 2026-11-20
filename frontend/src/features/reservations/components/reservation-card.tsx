@@ -10,9 +10,9 @@ import { AREA_LABEL, localTime } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
 const STATUS = {
-  pending: { label: "Pendiente", style: "bg-muted text-muted-foreground" },
+  pending: { label: "Pendiente", style: "bg-background text-muted-foreground" },
   confirmed: { label: "Confirmada", style: "bg-primary-50 text-primary-600" },
-  seated: { label: "En mesa", style: "bg-success text-white" },
+  seated: { label: "En mesa", style: "bg-success text-background" },
   cancelled: { label: "Cancelada", style: "bg-muted text-muted-foreground line-through" },
 };
 

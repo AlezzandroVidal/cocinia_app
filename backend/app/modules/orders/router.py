@@ -7,8 +7,9 @@ from supabase import Client
 from app.core.deps import STAFF, Actor, require_roles
 from app.core.errors import DomainError
 from app.core.pagination import Page, page_params
+from app.core.periods import Period, period_params
 from app.db.client import get_db, run_db
-from app.modules.orders import service
+from app.modules.orders import history, service
 from app.modules.orders.schemas import ConfirmIn, DraftItemIn, OrderOut, StatusIn
 from app.modules.orders.status import OrderStatus
 from app.modules.sessions.service import require_open_session
@@ -83,6 +84,20 @@ async def list_orders(
 ) -> list[OrderOut]:
     statuses = list(status)
     return await run_db(lambda: service.list_orders(db, actor.restaurant_id, statuses, page))
+
+
+@router.get("/history")
+async def order_history(
+    actor: Staff,
+    db: Db,
+    page: Annotated[Page, Depends(page_params)],
+    period: Annotated[Period | None, Depends(period_params)],
+    status: Annotated[list[OrderStatus], Query()] = [],  # noqa: B006
+) -> list[OrderOut]:
+    """Historial por fechas locales (`start`, `end`); sin fechas, el día de hoy."""
+    rid = actor.restaurant_id
+    chosen = period or history.today(db, rid)
+    return await run_db(lambda: history.order_history(db, rid, chosen, list(status), page))
 
 
 @router.patch("/{order_id}/status")

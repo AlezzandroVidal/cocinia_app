@@ -6,7 +6,10 @@ from supabase import Client
 from app.core.errors import conflict, not_found
 
 Row = dict[str, Any]
-COLUMNS = "id, number, seats, qr_token, is_active, pos_x, pos_y, width, height, shape"
+COLUMNS = (
+    "id, number, seats, qr_token, is_active, pos_x, pos_y, width, height, shape, area, rotation, "
+    "floor_id"
+)
 GRID_COLUMNS = 6
 GRID_STEP = 150
 GRID_MARGIN = 40
@@ -70,7 +73,7 @@ def create_tables(db: Client, restaurant_id: str, count: int, seats: int) -> lis
     return db.table("dining_tables").insert(rows).execute().data
 
 
-def _update(db: Client, restaurant_id: str, table_id: str, changes: Row) -> Row:
+def update_row(db: Client, restaurant_id: str, table_id: str, changes: Row) -> Row:
     rows = (
         db.table("dining_tables")
         .update(changes)
@@ -84,7 +87,7 @@ def _update(db: Client, restaurant_id: str, table_id: str, changes: Row) -> Row:
     return rows[0]
 
 
-def _has_open_session(db: Client, table_id: str) -> bool:
+def has_open_session(db: Client, table_id: str) -> bool:
     return bool(
         db.table("table_sessions")
         .select("id")
@@ -97,9 +100,9 @@ def _has_open_session(db: Client, table_id: str) -> bool:
 
 
 def update_table(db: Client, restaurant_id: str, table_id: str, changes: Row) -> Row:
-    if changes.get("is_active") is False and _has_open_session(db, table_id):
+    if changes.get("is_active") is False and has_open_session(db, table_id):
         raise conflict("table_in_use", "La mesa tiene comensales; ciérrala antes")
-    return _update(db, restaurant_id, table_id, changes)
+    return update_row(db, restaurant_id, table_id, changes)
 
 
 def deactivate_table(db: Client, restaurant_id: str, table_id: str) -> Row:
@@ -108,11 +111,4 @@ def deactivate_table(db: Client, restaurant_id: str, table_id: str) -> Row:
 
 
 def regenerate_qr(db: Client, restaurant_id: str, table_id: str) -> Row:
-    return _update(db, restaurant_id, table_id, {"qr_token": str(uuid4())})
-
-
-def save_layout(db: Client, restaurant_id: str, layout: list[Row]) -> list[Row]:
-    for table in layout:
-        changes = {k: table[k] for k in ("pos_x", "pos_y", "width", "height", "shape")}
-        _update(db, restaurant_id, str(table["id"]), changes)
-    return list_tables(db, restaurant_id)
+    return update_row(db, restaurant_id, table_id, {"qr_token": str(uuid4())})

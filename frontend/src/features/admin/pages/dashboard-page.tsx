@@ -42,7 +42,9 @@ export function DashboardPage() {
   const sessions = useOpenSessions().data;
   const orders = useOrders(ACTIVE).data;
   const calls = useOpenCalls().data;
-  const reservations = useReservations(localDay()).data?.filter((r) => r.status !== "cancelled");
+  const reservations = useReservations({ start: localDay(), end: localDay() }).data?.filter(
+    (r) => r.status !== "cancelled",
+  );
   const guests = reservations?.reduce((sum, r) => sum + r.party_size, 0);
   const bills = calls?.filter((c) => c.kind === "bill").length;
 

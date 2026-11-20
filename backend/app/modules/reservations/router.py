@@ -7,6 +7,8 @@ from supabase import Client
 
 from app.core.config import get_settings
 from app.core.deps import FRONT, STAFF, Actor, require_roles
+from app.core.errors import DomainError
+from app.core.periods import Period, period_params
 from app.core.rate_limit import limiter, public_limit
 from app.db.client import get_db, run_db
 from app.integrations.weather import forecast_at
@@ -31,8 +33,17 @@ Booking = Annotated[Actor, Depends(require_roles("customer", "waiter", "admin"))
 
 
 @router.get("/reservations")
-async def list_reservations(actor: Staff, db: Db, day: date) -> list[ReservationOut]:
-    return await run_db(lambda: service.list_for_day(db, actor.restaurant_id, day))
+async def list_reservations(
+    actor: Staff,
+    db: Db,
+    period: Annotated[Period | None, Depends(period_params)],
+    day: date | None = None,
+) -> list[ReservationOut]:
+    """Un día (`day`) o un rango de días locales (`start`, `end`)."""
+    chosen = period or (Period(day, day) if day else None)
+    if chosen is None:
+        raise DomainError("invalid_period", "Indica un día o un rango de fechas", 422)
+    return await run_db(lambda: service.list_between(db, actor.restaurant_id, chosen))
 
 
 @router.get("/reservations/availability")

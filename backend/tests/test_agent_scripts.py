@@ -161,3 +161,26 @@ async def test_quota_errors_are_retried_before_failing():
         llm, build_registry(), ctx(demo_db()), CASE, wait=0, attempts=3
     )
     assert result.passed
+
+
+def test_demo_reservations_cover_past_and_future_without_overlaps():
+    import random
+    from datetime import date
+    from zoneinfo import ZoneInfo
+
+    from scripts.demo_reservations import MARK, build_reservations, write_reservations
+
+    tables = [{"id": f"t{i}", "seats": 4, "area": "indoor"} for i in range(4)]
+    today = date(2026, 11, 20)
+    rows = build_reservations(tables, ZoneInfo("America/Lima"), today, 10, 5, random.Random(1))
+    starts = {(r["table_id"], r["starts_at"]) for r in rows}
+    assert len(starts) == len(rows)
+    assert any(r["status"] == "seated" for r in rows)
+    assert any(r["status"] in ("pending", "confirmed") for r in rows)
+    assert all(2 <= r["party_size"] <= 4 for r in rows)
+
+    db = demo_db()
+    write_reservations(db, RESTAURANT, rows)
+    write_reservations(db, RESTAURANT, rows)
+    mine = [r for r in db.rows("reservations") if r.get("email") == f"{MARK}@cocinia.test"]
+    assert len(mine) == len(rows)
