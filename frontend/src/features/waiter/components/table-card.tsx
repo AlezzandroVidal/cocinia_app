@@ -14,7 +14,7 @@ const STATE_STYLE = {
   free: "bg-muted text-muted-foreground",
   occupied: "bg-primary-50 text-primary-600",
   waiter: "bg-flame text-white",
-  bill: "bg-ink text-white",
+  bill: "bg-ink text-background",
 };
 
 export function TableCard({ table, status }: { table: Table; status: TableStatus }) {

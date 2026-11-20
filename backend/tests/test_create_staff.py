@@ -42,3 +42,4 @@ def test_reuses_existing_user():
 
     assert user_id == "user-9"
     assert upserted_profile(db)["role"] == "waiter"
+    db.auth.admin.update_user_by_id.assert_called_once_with("user-9", {"password": "secret1"})

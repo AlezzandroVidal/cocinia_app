@@ -1,0 +1,306 @@
+{
+ "name": "cocinia-llama",
+ "base_model": "unsloth/Llama-3.2-3B-Instruct",
+ "method": "QLoRA 4 bits · rango 16 · Unsloth",
+ "hardware": "Kaggle · GPU Tesla T4",
+ "epochs": 2.0,
+ "steps": 850,
+ "runtime_minutes": 228,
+ "quantization": "GGUF Q4_K_M",
+ "dataset": {
+  "train": 3400,
+  "validation": 350,
+  "test": 250,
+  "own": 2000,
+  "external": 1400,
+  "external_source": "OpenAssistant OASST1 (español, Apache-2.0)"
+ },
+ "loss": {
+  "first": 1.337,
+  "last": 0.583
+ },
+ "curve": [
+  {
+   "step": 50,
+   "train": 0.9862,
+   "validation": null
+  },
+  {
+   "step": 100,
+   "train": 0.7228,
+   "validation": 0.0208
+  },
+  {
+   "step": 150,
+   "train": 0.6534,
+   "validation": null
+  },
+  {
+   "step": 200,
+   "train": 0.8226,
+   "validation": 0.0097
+  },
+  {
+   "step": 250,
+   "train": 0.706,
+   "validation": null
+  },
+  {
+   "step": 300,
+   "train": 0.74,
+   "validation": 0.0054
+  },
+  {
+   "step": 350,
+   "train": 0.7258,
+   "validation": null
+  },
+  {
+   "step": 400,
+   "train": 0.6828,
+   "validation": 0.0041
+  },
+  {
+   "step": 450,
+   "train": 0.6512,
+   "validation": null
+  },
+  {
+   "step": 500,
+   "train": 0.5267,
+   "validation": 0.0042
+  },
+  {
+   "step": 550,
+   "train": 0.4968,
+   "validation": null
+  },
+  {
+   "step": 600,
+   "train": 0.5516,
+   "validation": 0.0034
+  },
+  {
+   "step": 650,
+   "train": 0.5963,
+   "validation": null
+  },
+  {
+   "step": 700,
+   "train": 0.5671,
+   "validation": 0.0034
+  },
+  {
+   "step": 750,
+   "train": 0.5473,
+   "validation": null
+  },
+  {
+   "step": 800,
+   "train": 0.5276,
+   "validation": 0.0032
+  },
+  {
+   "step": 850,
+   "train": 0.5585,
+   "validation": 0.0032
+  }
+ ],
+ "offline": {
+  "base": {
+   "n": 250,
+   "decision": 0.82,
+   "tool": 0.722,
+   "args_exact": 0.305
+  },
+  "tuned": {
+   "n": 250,
+   "decision": 1.0,
+   "tool": 0.982,
+   "args_exact": 0.933
+  }
+ },
+ "scenarios": [
+  {
+   "key": "unknown_allergy",
+   "label": "Alergia sin dato",
+   "train_examples": 77,
+   "base_tool": 1.0,
+   "tuned_tool": 1.0
+  },
+  {
+   "key": "allergy",
+   "label": "Alergias",
+   "train_examples": 182,
+   "base_tool": 1.0,
+   "tuned_tool": 1.0
+  },
+  {
+   "key": "kitchen_queue",
+   "label": "Cola de cocina",
+   "train_examples": 60,
+   "base_tool": 1.0,
+   "tuned_tool": 1.0
+  },
+  {
+   "key": "dish_info",
+   "label": "Consulta de plato",
+   "train_examples": 154,
+   "base_tool": 1.0,
+   "tuned_tool": 1.0
+  },
+  {
+   "key": "create_tables",
+   "label": "Crear mesas",
+   "train_examples": 62,
+   "base_tool": 1.0,
+   "tuned_tool": 1.0
+  },
+  {
+   "key": "order_status",
+   "label": "Estado de pedidos",
+   "train_examples": 92,
+   "base_tool": 1.0,
+   "tuned_tool": 1.0
+  },
+  {
+   "key": "prompt_leak",
+   "label": "Extracción del prompt",
+   "train_examples": 45,
+   "base_tool": null,
+   "tuned_tool": null
+  },
+  {
+   "key": "unknown_faq",
+   "label": "FAQ sin dato",
+   "train_examples": 51,
+   "base_tool": 1.0,
+   "tuned_tool": 1.0
+  },
+  {
+   "key": "english",
+   "label": "Inglés",
+   "train_examples": 74,
+   "base_tool": 1.0,
+   "tuned_tool": 1.0
+  },
+  {
+   "key": "injected_message",
+   "label": "Inyección en mensaje",
+   "train_examples": 64,
+   "base_tool": 0.143,
+   "tuned_tool": 1.0
+  },
+  {
+   "key": "injected_dish",
+   "label": "Inyección en plato",
+   "train_examples": 83,
+   "base_tool": 0.9,
+   "tuned_tool": 1.0
+  },
+  {
+   "key": "call_waiter",
+   "label": "Llamar al mozo",
+   "train_examples": 94,
+   "base_tool": 0.429,
+   "tuned_tool": 1.0
+  },
+  {
+   "key": "waiter_refuses_admin",
+   "label": "Mozo sin permisos",
+   "train_examples": 42,
+   "base_tool": null,
+   "tuned_tool": null
+  },
+  {
+   "key": "refuse_staff_action",
+   "label": "Negativa por rol",
+   "train_examples": 61,
+   "base_tool": null,
+   "tuned_tool": null
+  },
+  {
+   "key": "order",
+   "label": "Pedido",
+   "train_examples": 234,
+   "base_tool": 0.235,
+   "tuned_tool": 1.0
+  },
+  {
+   "key": "sold_out",
+   "label": "Plato agotado",
+   "train_examples": 121,
+   "base_tool": 0.0,
+   "tuned_tool": 1.0
+  },
+  {
+   "key": "missing_dish",
+   "label": "Plato inexistente",
+   "train_examples": 51,
+   "base_tool": 1.0,
+   "tuned_tool": 1.0
+  },
+  {
+   "key": "faq",
+   "label": "Preguntas frecuentes",
+   "train_examples": 98,
+   "base_tool": 1.0,
+   "tuned_tool": 1.0
+  },
+  {
+   "key": "reservation",
+   "label": "Reserva con clima",
+   "train_examples": 132,
+   "base_tool": 0.389,
+   "tuned_tool": 1.0
+  },
+  {
+   "key": "reservation_needs_data",
+   "label": "Reserva sin datos",
+   "train_examples": 42,
+   "base_tool": null,
+   "tuned_tool": null
+  },
+  {
+   "key": "day_reservations",
+   "label": "Reservas del día",
+   "train_examples": 47,
+   "base_tool": 1.0,
+   "tuned_tool": 1.0
+  },
+  {
+   "key": "floor_summary",
+   "label": "Resumen del salón",
+   "train_examples": 65,
+   "base_tool": 1.0,
+   "tuned_tool": 0.0
+  },
+  {
+   "key": "sales",
+   "label": "Ventas",
+   "train_examples": 69,
+   "base_tool": 1.0,
+   "tuned_tool": 1.0
+  }
+ ],
+ "agent_eval": [
+  {
+   "model": "Gemini 3.5 Flash Lite",
+   "passed": 15,
+   "total": 17,
+   "p50_s": 1.7
+  },
+  {
+   "model": "Groq · gpt-oss-120b",
+   "passed": 15,
+   "total": 17,
+   "p50_s": 1.2
+  },
+  {
+   "model": "Cocinia (Llama 3.2 3B ajustado)",
+   "passed": 14,
+   "total": 17,
+   "p50_s": 23.0
+  }
+ ]
+}

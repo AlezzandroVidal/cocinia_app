@@ -1,6 +1,6 @@
 import { TriangleAlert } from "lucide-react";
 
-import type { InsightsSummary } from "@/features/insights/api";
+import type { InsightsSummary } from "@/lib/resources/insights";
 import { healthWarning } from "@/features/insights/lib/format";
 
 export function HealthBanner({ health }: { health: InsightsSummary["health"] }) {

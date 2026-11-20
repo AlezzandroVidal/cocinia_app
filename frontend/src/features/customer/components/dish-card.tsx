@@ -12,11 +12,11 @@ export function DishCard({ item, onSelect }: { item: MenuItem; onSelect: () => v
       disabled={!item.is_available}
       aria-label={`${item.name}, ${formatPrice(item.price)}`}
       className={cn(
-        "flex w-full items-center gap-4 rounded-lg border bg-card p-3 text-left shadow-card transition-transform duration-150 ease-out-strong active:scale-[0.98]",
+        "flex h-full w-full items-center gap-4 rounded-lg border bg-card p-3 text-left transition-transform duration-150 ease-out-strong active:scale-[0.98]",
         !item.is_available && "opacity-60",
       )}
     >
-      <div className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-md bg-primary-50 text-primary-600">
+      <div className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-md bg-muted text-muted-foreground">
         {item.image_url ? (
           <img
             src={item.image_url}

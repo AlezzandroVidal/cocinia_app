@@ -88,6 +88,7 @@ describe("AssistantSheet", () => {
   it("lista los chats de la visita y reabre uno anterior", async () => {
     renderSheet();
     await userEvent.click(screen.getByRole("button", { name: "Abrir el asistente" }));
+    await userEvent.click(screen.getByRole("button", { name: "Ver chats anteriores" }));
     const history = await screen.findAllByRole("button", { name: /Mi cumpleaños/ });
     await userEvent.click(history[0]);
     expect(await screen.findByText("Sí, suspiro limeño.")).toBeInTheDocument();

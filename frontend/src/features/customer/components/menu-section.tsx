@@ -32,19 +32,19 @@ export function MenuSection({ menu, adding, onAdd }: MenuSectionProps) {
 
   return (
     <section className="flex flex-col gap-4" aria-label="Carta">
-      <div className="flex items-center gap-2">
-        <div className="min-w-0 flex-1">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="min-w-0 max-w-full">
           <CategoryChips categories={categories} value={category} onChange={setCategory} />
         </div>
+        <AllergenFilter value={avoid} onChange={setAvoid} />
       </div>
-      <AllergenFilter value={avoid} onChange={setAvoid} />
       {items.length === 0 ? (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <SearchX className="size-4" />
           No hay platos con esos filtros.
         </p>
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
           {items.map((item) => (
             <DishCard key={item.id} item={item} onSelect={() => setSelected(item)} />
           ))}

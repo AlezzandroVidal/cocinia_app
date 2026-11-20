@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/select";
 import { useAvailability, useCreateReservation } from "@/features/reservations/api";
 import { WeatherHint } from "@/features/reservations/components/weather-hint";
-import { AREA_LABEL, localDay } from "@/features/reservations/lib/dates";
+import { AREA_LABEL, localDay } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
 type AreaChoice = keyof typeof AREA_LABEL;

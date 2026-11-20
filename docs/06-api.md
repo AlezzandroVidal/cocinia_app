@@ -63,6 +63,7 @@ El cliente canjea el `qr_token` de la mesa en `POST /public/session` y recibe un
 | POST | `/menu/import-image` | admin | Multipart `file` (JPEG, PNG, WebP ≤ 5 MB) → vista previa sin guardar |
 | POST | `/menu/import` | admin | `{items}` crea categorías y platos; omite repetidos |
 | GET | `/insights/summary?days=` | admin | Conversaciones, conversión, ticket bot vs. manual, latencia p50/p95, errores, respaldo, tokens por día, proveedores, versiones del prompt, tools y estado |
+| GET | `/insights/model` | admin | Cadena de proveedores configurada y ficha del modelo propio (datos, curva de pérdida, métricas base vs. ajustado por escenario, evaluación del agente); la ficha sale de `make model-card` |
 | GET | `/insights/conversations?days=&role=&table=` | admin | Últimas 50 conversaciones con resumen |
 | GET | `/insights/conversations/{id}` | admin | Mensajes y tools con argumentos, resultado y métricas |
 | GET | `/insights/unanswered?status=` | admin | Preguntas sin respuesta |

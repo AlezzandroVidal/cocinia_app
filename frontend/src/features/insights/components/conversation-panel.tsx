@@ -3,7 +3,8 @@ import { Check, CircleAlert, ThumbsDown, ThumbsUp } from "lucide-react";
 import { SidePanel } from "@/components/feedback/side-panel";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useConversation, type ConversationDetail } from "@/features/insights/api";
-import { ACTOR_LABEL, formatMs } from "@/features/insights/lib/format";
+import { ACTOR_LABEL } from "@/features/insights/lib/format";
+import { formatMs } from "@/lib/metrics";
 import { cn } from "@/lib/utils";
 
 type Item = ConversationDetail["items"][number];

@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from app.agent.tools import build_registry
 from app.agent.tools.base import ToolContext
+from app.core.config import get_settings
 from app.core.deps import Actor, get_actor
 from app.core.errors import DomainError
 from app.db.client import get_db
@@ -158,3 +159,19 @@ def test_insights_endpoints_are_admin_only():
     db, _ = seeded()
     assert client(db, CUSTOMER).get("/api/v1/insights/summary").status_code == 403
     assert client(db, ADMIN).get("/api/v1/insights/summary?days=30").json()["conversations"] == 1
+
+
+def test_model_overview_lists_providers_and_the_fine_tuned_card(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "x")
+    monkeypatch.setenv("OLLAMA_BASE_URL", "http://localhost:11434/v1")
+    monkeypatch.setenv("LLM_ORDER", "groq,ollama")
+    get_settings.cache_clear()
+    db = seeded()
+    assert client(db, CUSTOMER).get("/api/v1/insights/model").status_code == 403
+    body = client(db, ADMIN).get("/api/v1/insights/model").json()
+    get_settings.cache_clear()
+    assert [p["name"] for p in body["providers"]] == ["groq", "ollama"]
+    card = body["fine_tuned"]
+    assert card["offline"]["tuned"]["tool"] > card["offline"]["base"]["tool"]
+    assert card["dataset"]["own"] + card["dataset"]["external"] == card["dataset"]["train"]
+    assert any(s["key"] == "allergy" for s in card["scenarios"])

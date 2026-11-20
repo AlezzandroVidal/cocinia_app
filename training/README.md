@@ -10,6 +10,7 @@ Ajuste fino con QLoRA de `unsloth/Llama-3.2-3B-Instruct` para que el agente use 
 | 2. Subir y entrenar | `make train-push` | Kaggle, GPU T4 (de 1 a 2 h) |
 | 3. Seguimiento | `make train-status` | — |
 | 4. Descargar | `make train-pull` | GGUF, métricas y curva de pérdida en `training/output/` |
+| 4b. Ficha | `make model-card` | `backend/app/agent/model_card.json`, que muestra el resumen del admin |
 | 5. Servir | `make model-create OLLAMA=~/.local/ollama/bin/ollama` | Ollama local |
 | 6. Usar | `OLLAMA_BASE_URL=http://localhost:11434/v1` y `ollama` en `LLM_ORDER` | Backend |
 
