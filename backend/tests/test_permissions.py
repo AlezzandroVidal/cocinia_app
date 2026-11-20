@@ -17,8 +17,12 @@ ACTORS = {
 }
 ALL = set(ACTORS)
 INVITE = {"email": "nuevo@cocinia.pe", "full_name": "Nuevo", "role": "kitchen"}
-LAYOUT = {
-    "tables": [{"id": TABLE, "pos_x": 10, "pos_y": 10, "width": 80, "height": 80, "shape": "round"}]
+FLOOR = {
+    "floors": [{"key": "p1", "name": "Primer piso", "level": 0}],
+    "tables": [
+        {"id": TABLE, "floor": "p1", "number": 4, "seats": 4, "shape": "round"}
+        | {"pos_x": 10, "pos_y": 10, "width": 80, "height": 80}
+    ],
 }
 STAFF = {"admin", "waiter", "kitchen"}
 BOOKING = {"admin", "waiter", "customer"}
@@ -28,7 +32,8 @@ MATRIX = [
     ("get", "/api/v1/tables", None, STAFF),
     ("post", "/api/v1/tables", {"count": 1}, {"admin"}),
     ("post", f"/api/v1/tables/{TABLE}/regenerate-qr", None, {"admin"}),
-    ("put", "/api/v1/tables/layout", LAYOUT, {"admin"}),
+    ("put", "/api/v1/tables/floor", FLOOR, {"admin"}),
+    ("get", "/api/v1/tables/floor", None, STAFF),
     ("get", "/api/v1/menu/items", None, STAFF),
     ("post", "/api/v1/menu/items", {"name": "X", "price": 1}, {"admin"}),
     ("patch", f"/api/v1/menu/items/{LOMO}/availability", {"available": False}, STAFF),

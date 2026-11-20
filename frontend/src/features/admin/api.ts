@@ -5,7 +5,7 @@ import { api, type Schemas } from "@/lib/api";
 import { getSupabase } from "@/lib/supabase";
 import { queryKeys } from "@/lib/query-keys";
 import type { Category, MenuItem } from "@/lib/resources/menu";
-import type { Table } from "@/lib/resources/tables";
+import type { Floor, Table } from "@/lib/resources/tables";
 
 export type ItemInput = Schemas["ItemIn"];
 export type CategoryInput = Schemas["CategoryIn"];
@@ -40,11 +40,9 @@ export const useUpdateTable = () =>
     queryKeys.tables,
   );
 
-export type TableLayout = Schemas["TableLayout"];
-
-export const useSaveLayout = () =>
+export const useSaveFloor = () =>
   useApiMutation(
-    (tables: TableLayout[]) => api<Table[]>("/tables/layout", { method: "PUT", body: { tables } }),
+    (body: Schemas["FloorIn"]) => api<Floor>("/tables/floor", { method: "PUT", body }),
     queryKeys.tables,
     "Plano guardado",
   );

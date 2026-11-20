@@ -1,8 +1,9 @@
 import type Konva from "konva";
 import { Circle, Group, Rect, Text } from "react-konva";
 
-import type { FloorTable, TableLook, TablePatch } from "@/components/floor/types";
-import { CHAIR_RADIUS, chairPositions, clampToPlan } from "@/lib/floor/geometry";
+import { boxProps, hoverCursor } from "@/components/floor/box-handlers";
+import type { BoxPatch, FloorTable, TableLook } from "@/components/floor/types";
+import { CHAIR_RADIUS, chairPositions } from "@/lib/floor/geometry";
 import type { FloorTheme } from "@/lib/floor/theme";
 
 interface TableNodeProps {
@@ -13,7 +14,7 @@ interface TableNodeProps {
   selected: boolean;
   register: (id: string, node: Konva.Group | null) => void;
   onSelect: () => void;
-  onChange: (patch: TablePatch) => void;
+  onChange: (patch: BoxPatch) => void;
 }
 
 export function TableNode({
@@ -29,39 +30,15 @@ export function TableNode({
   const { width, height } = table;
   const round = table.shape === "round";
 
-  const finishTransform = (event: Konva.KonvaEventObject<Event>) => {
-    const node = event.target;
-    let nextWidth = Math.max(40, Math.round(width * node.scaleX()));
-    let nextHeight = Math.max(40, Math.round(height * node.scaleY()));
-    if (round) nextWidth = nextHeight = Math.max(nextWidth, nextHeight);
-    node.scale({ x: 1, y: 1 });
-    const position = clampToPlan(node.x(), node.y(), nextWidth, nextHeight);
-    onChange({ width: nextWidth, height: nextHeight, pos_x: position.x, pos_y: position.y });
-  };
-
   return (
     <Group
       ref={(node) => register(table.id, node)}
-      x={table.pos_x}
-      y={table.pos_y}
+      {...boxProps(table, { minSize: 40, keepSquare: round, onChange })}
       draggable={editable}
       onClick={onSelect}
       onTap={onSelect}
       onDragStart={onSelect}
-      onDragEnd={(event) => {
-        const position = clampToPlan(event.target.x(), event.target.y(), width, height);
-        event.target.position(position);
-        onChange({ pos_x: position.x, pos_y: position.y });
-      }}
-      onTransformEnd={finishTransform}
-      onMouseEnter={(event) => {
-        const stage = event.target.getStage();
-        if (stage) stage.container().style.cursor = editable ? "move" : "pointer";
-      }}
-      onMouseLeave={(event) => {
-        const stage = event.target.getStage();
-        if (stage) stage.container().style.cursor = "default";
-      }}
+      {...hoverCursor(editable ? "move" : "pointer")}
     >
       {chairPositions(table).map((chair, index) => (
         <Circle
@@ -95,8 +72,13 @@ export function TableNode({
       )}
       <Text
         text={String(table.number)}
+        x={width / 2}
+        y={height / 2}
+        offsetX={width / 2}
+        offsetY={height / 2}
         width={width}
         height={height}
+        rotation={-(table.rotation ?? 0)}
         align="center"
         verticalAlign="middle"
         fontSize={Math.min(width, height) * 0.36}

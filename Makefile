@@ -1,4 +1,4 @@
-.PHONY: setup api web test lint db-push db-seed db-test db-types db-images create-staff api-types index-knowledge eval-agent db-demo-history load-test demo-qr export-dataset train-data train-push train-status train-pull model-create model-card
+.PHONY: setup api web test lint db-push db-seed db-test db-types db-images create-staff api-types index-knowledge eval-agent db-demo-history db-demo-reservations load-test demo-qr export-dataset train-data train-push train-status train-pull model-create model-card
 
 setup:
 	cd backend && uv sync
@@ -53,6 +53,10 @@ eval-agent:
 # Pedidos servidos de ejemplo (30 días) para los reportes; ARGS=--clear los borra
 db-demo-history:
 	cd backend && uv run python -m scripts.demo_history $(ARGS)
+
+# Reservas de ejemplo pasadas y futuras; ARGS=--clear las borra
+db-demo-reservations:
+	cd backend && uv run python -m scripts.demo_reservations $(ARGS)
 
 # Requiere la API corriendo. ARGS='--tables 10 --chat "¿Qué me recomiendas?"' (el chat gasta cuota)
 load-test:

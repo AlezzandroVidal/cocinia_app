@@ -46,7 +46,7 @@ export function ChatComposer({ disabled, suggestions, onSend, onUpload }: ChatCo
   return (
     <div className="flex flex-col gap-2">
       {suggestions.length > 0 && (
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        <div className="scrollbar-none flex gap-2 overflow-x-auto">
           {suggestions.map((suggestion) => (
             <button
               key={suggestion}

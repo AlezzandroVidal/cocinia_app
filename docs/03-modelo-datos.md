@@ -19,14 +19,16 @@ restaurants 1─┬─* profiles (staff: admin | waiter | kitchen)
 |---|---|---|
 | `restaurants` | Inquilino y su configuración | `slug` único, `name`, `timezone`, `city`, `opening_hours`, `currency`, `tax_rate`, `service_rate`, `latitude`, `longitude` |
 | `profiles` | Personal ligado a `auth.users` | `role`, `restaurant_id`, `full_name` |
-| `dining_tables` | Mesas con QR | `number`, `seats`, `qr_token`, `pos_x/pos_y/width/height` (canvas) |
+| `floors` | Pisos del salón | `name`, `level`; todo restaurante tiene al menos uno |
+| `dining_tables` | Mesas con QR | `number`, `seats`, `qr_token`, `pos_x/pos_y/width/height` (canvas), `shape`, `area`, `rotation`, `floor_id` (sin piso = el primero) |
+| `floor_elements` | Elementos fijos del plano | `kind` (`wall`, `bar`, `door`, `window`, `plant`, `kitchen`, `cashier`, `restroom`, `stairs`, `zone`), `label`, posición, tamaño, `rotation`, `floor_id`; lectura del personal, escritura del admin (RLS) |
 | `menu_categories` | Categorías | `name` único por restaurante, `sort_order` |
 | `menu_items` | Platos | `name` único por restaurante, `price`, `allergens text[]`, `is_available`, `image_url` |
 | `table_sessions` | Grupo de comensales en una mesa | `opened_at`, `closed_at`, `opened_by`; una sola abierta por mesa |
 | `orders` | Pedido de una mesa | `status`, `table_id`, `session_id`, `notes`, `source` (`menu`, `agent`, `staff`: origen para medir la conversión del bot) |
 | `order_items` | Líneas del pedido | `quantity`, `unit_price`, `notes` |
 | `waiter_calls` | Llamado de mozo o cuenta | `kind` (`waiter`/`bill`), `session_id`, `resolved_at` |
-| `reservations` | Reservas | `starts_at`, `party_size`, `status`, `email` |
+| `reservations` | Reservas | `starts_at`, `ends_at`, `party_size`, `status`, `email`, `notes`; sin choques por mesa (restricción `exclude`) |
 | `knowledge_chunks` | Base del RAG | `source`, `content`, `metadata`, `embedding` |
 | `conversations` / `messages` | Trazas y métricas del agente | `actor`, `session_id`, `role`, `content`, `provider`, `model`, `latency_ms`, `tokens_in/out`, `tool_name`, `prompt_version`, `rating` (👍 1 / 👎 -1), `error`, `failover` |
 | `unanswered_questions` | Preguntas que el RAG no pudo responder | `question`, `status` (`open`, `answered`, `dismissed`), `conversation_id`; solo admin (RLS) |
