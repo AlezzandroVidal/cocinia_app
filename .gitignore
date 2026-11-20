@@ -23,3 +23,6 @@ mesa-*.png
 # Datos y modelos del entrenamiento: pesan y se regeneran (training/README.md)
 training/data/
 training/output/
+
+# Vercel CLI
+.vercel

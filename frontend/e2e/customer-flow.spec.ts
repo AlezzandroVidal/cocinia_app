@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { floorList, kitchen, staffLogin, waiter } from "./helpers";
+import { closeTable, floorList, kitchen, markServed, staffLogin, waiter } from "./helpers";
 
 const qr = process.env.E2E_CUSTOMER_QR;
 
@@ -44,10 +44,10 @@ test("el comensal pide desde el QR, sigue su pedido y pide la cuenta", async ({ 
     .filter({ hasText: "Pide la cuenta" });
   await expect(card).toBeVisible();
   await mozo.goto("/staff/orders");
-  await mozo.getByRole("button", { name: "Servido" }).first().click();
+  await markServed(mozo);
   await floorList(mozo);
   await card.getByRole("button", { name: "Cuenta" }).click();
-  await mozo.getByRole("dialog").getByRole("button", { name: "Cobrar y cerrar mesa" }).click();
+  await closeTable(mozo);
 
   await guest.reload();
   await expect(guest.getByText("¡Gracias por tu visita!")).toBeVisible();
