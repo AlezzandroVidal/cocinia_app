@@ -30,6 +30,7 @@ class OrderLineOut(BaseModel):
     quantity: int
     unit_price: Money
     notes: str | None
+    image_url: str | None = None
 
 
 class OrderOut(BaseModel):

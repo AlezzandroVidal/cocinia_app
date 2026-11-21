@@ -8,6 +8,8 @@ export function tableLook(state: TableState, theme: FloorTheme): TableLook {
       return { fill: theme.card, stroke: theme.line, text: theme.mutedForeground };
     case "occupied":
       return { fill: theme.primarySoft, stroke: theme.primary, text: theme.primaryStrong };
+    case "check":
+      return { fill: theme.card, stroke: theme.flame, text: theme.flame };
     case "waiter":
       return { fill: theme.flame, stroke: theme.flame, text: theme.card };
     case "bill":

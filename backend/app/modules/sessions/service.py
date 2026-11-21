@@ -4,6 +4,7 @@ from typing import Any
 from supabase import Client
 
 from app.core.errors import conflict, not_found
+from app.modules.calls.service import create_call
 from app.modules.restaurants.service import ensure_open
 
 Row = dict[str, Any]
@@ -58,14 +59,17 @@ def open_session(db: Client, restaurant_id: str, table_id: str, opened_by: str |
     return _insert_session(db, table, opened_by)
 
 
-def session_for_qr(db: Client, qr_token: str) -> tuple[Row, Row]:
+def session_for_qr(db: Client, qr_token: str) -> tuple[Row, Row, bool]:
+    """Devuelve la mesa, su sesión y si ya estaba ocupada."""
     table = _active_table(db, {"qr_token": qr_token})
     session = find_open_session(db, table["restaurant_id"], table["id"])
     if session:
-        return table, session
+        # Otro escaneo en una mesa ocupada se avisa al personal para poder verificarlo
+        create_call(db, table["restaurant_id"], session, "scan")
+        return table, session, True
     # Solo se bloquea abrir mesas nuevas: quien ya está sentado puede seguir pidiendo
     ensure_open(db, table["restaurant_id"])
-    return table, _insert_session(db, table, None)
+    return table, _insert_session(db, table, None), False
 
 
 def list_open_sessions(db: Client, restaurant_id: str) -> list[Row]:

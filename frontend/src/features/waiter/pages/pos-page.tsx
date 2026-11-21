@@ -16,6 +16,9 @@ import {
 import { ALL, CategoryChips } from "@/components/menu/category-chips";
 import { OrderPanel } from "@/features/waiter/components/order-panel";
 import { ProductCard } from "@/features/waiter/components/product-card";
+import { TableActivity } from "@/features/waiter/components/table-activity";
+import { useFloorRealtime } from "@/features/waiter/hooks/use-floor-realtime";
+import { useOpenCalls } from "@/lib/resources/calls";
 import { useCategories, useMenuItems } from "@/lib/resources/menu";
 import { useOpenSessions } from "@/lib/resources/sessions";
 import { useTables } from "@/lib/resources/tables";
@@ -24,10 +27,13 @@ export function PosPage() {
   const { tableId = "" } = useParams();
   const [category, setCategory] = useState(ALL);
   const table = useTables().data?.find((t) => t.id === tableId);
+  useFloorRealtime();
   const sessions = useOpenSessions();
+  const calls = useOpenCalls().data?.filter((c) => c.table_id === tableId) ?? [];
   const categories = useCategories();
   const items = useMenuItems();
-  const isOpen = sessions.data?.some((s) => s.table_id === tableId) ?? false;
+  const session = sessions.data?.find((s) => s.table_id === tableId);
+  const isOpen = Boolean(session);
   const draft = useDraft(tableId, isOpen);
   const add = useAddDraftItem(tableId);
   const remove = useRemoveDraftLine(tableId);
@@ -44,7 +50,7 @@ export function PosPage() {
   );
 
   if (sessions.isPending || !table) return <CardGridSkeleton />;
-  if (!isOpen) {
+  if (!session) {
     return (
       <div className="flex flex-col gap-4">
         {back}
@@ -65,6 +71,7 @@ export function PosPage() {
       <section className="@container flex min-w-0 flex-1 flex-col gap-5">
         {back}
         <h1 className="text-xl font-extrabold text-ink">Mesa {table.number}</h1>
+        <TableActivity session={session} calls={calls} />
         <CategoryChips categories={categories.data ?? []} value={category} onChange={setCategory} />
         {items.isError ? (
           <ErrorState onRetry={() => items.refetch()} />

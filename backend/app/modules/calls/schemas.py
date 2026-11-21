@@ -4,11 +4,13 @@ from uuid import UUID
 
 from pydantic import BaseModel
 
-CallKind = Literal["waiter", "bill"]
+CustomerCallKind = Literal["waiter", "bill"]
+# "scan": alguien escaneó el QR de una mesa que ya estaba ocupada
+CallKind = Literal["waiter", "bill", "scan"]
 
 
 class CallIn(BaseModel):
-    kind: CallKind = "waiter"
+    kind: CustomerCallKind = "waiter"
 
 
 class CallOut(BaseModel):

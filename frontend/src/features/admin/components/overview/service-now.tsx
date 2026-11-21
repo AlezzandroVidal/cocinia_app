@@ -1,9 +1,11 @@
-import { BellRing, CalendarDays, Receipt } from "lucide-react";
+import { CalendarDays } from "lucide-react";
+import { createElement } from "react";
 
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MeterRow } from "@/features/admin/components/overview/meter-row";
 import { localDay, localTime } from "@/lib/dates";
+import { CALL_KIND } from "@/lib/resources/call-kinds";
 import { useOpenCalls } from "@/lib/resources/calls";
 import { useOrders } from "@/lib/resources/orders";
 import { useReservations } from "@/lib/resources/reservations";
@@ -70,14 +72,10 @@ export function ServiceNow() {
             key={call.id}
             className="flex items-center gap-3 rounded-md bg-background p-2.5 text-sm"
           >
-            {call.kind === "bill" ? (
-              <Receipt className="size-4 text-flame" />
-            ) : (
-              <BellRing className="size-4 text-flame" />
-            )}
+            {createElement(CALL_KIND[call.kind].icon, { className: "size-4 shrink-0 text-flame" })}
             <span className="flex-1 font-medium text-ink">Mesa {call.table_number}</span>
             <span className="text-muted-foreground">
-              {call.kind === "bill" ? "Cuenta" : "Mozo"} · {localTime(call.created_at)}
+              {CALL_KIND[call.kind].label} · {localTime(call.created_at)}
             </span>
           </div>
         ))}

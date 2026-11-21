@@ -1,4 +1,4 @@
-import { Bell, BellRing, ChefHat, CircleCheck, Receipt } from "lucide-react";
+import { Bell, BellRing, ChefHat, CircleCheck, Receipt, ScanQrCode } from "lucide-react";
 
 import { SidePanel } from "@/components/feedback/side-panel";
 import { SoundToggle } from "@/components/layout/sound-toggle";
@@ -8,6 +8,7 @@ import { notifications, useNotifications, type NotificationKind } from "@/lib/no
 const ICON: Record<NotificationKind, typeof Bell> = {
   call: BellRing,
   bill: Receipt,
+  scan: ScanQrCode,
   order: ChefHat,
   ready: CircleCheck,
 };

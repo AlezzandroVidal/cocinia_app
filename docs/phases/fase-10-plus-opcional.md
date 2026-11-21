@@ -45,6 +45,13 @@
 - [x] Editor del salón: crear mesas, sillas, tamaño, giro, zona, elementos (barra, paredes, escalera…) y guardado completo
 - [x] Pisos con vista por piso y vista completa, en 2D y 3D
 
+## Trazabilidad de mesas y pulido del servicio
+
+- [x] Escanear el QR de una mesa ocupada avisa al comensal y al personal (notificación, estado «Revisar» en el salón y aviso en el detalle de la mesa)
+- [x] El detalle de la mesa muestra desde cuándo está abierta y sus avisos pendientes para marcarlos atendidos
+- [x] Las comandas de cocina muestran la foto de cada plato
+- [x] Chat del cliente en el celular más ordenado: platos sugeridos en lista a todo el ancho y cabecera agrupada
+
 ## Opción C — Voz
 
 - [ ] Entrada y salida de voz en el chat del cliente

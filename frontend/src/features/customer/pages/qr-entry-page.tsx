@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Clock, QrCode, RotateCw } from "lucide-react";
 import { Navigate, useParams } from "react-router";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -24,6 +25,12 @@ export function QrEntryPage() {
         tableNumber: result.table_number,
         restaurantName: result.restaurant_name,
       });
+      if (result.table_was_occupied) {
+        toast.info(`La mesa ${result.table_number} ya estaba ocupada`, {
+          description: "Te uniste a su cuenta. Avisamos al mozo para que lo confirme.",
+          duration: 8000,
+        });
+      }
       return result;
     },
     retry: false,
