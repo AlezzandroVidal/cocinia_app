@@ -53,6 +53,10 @@
 - [x] Chat del cliente en el celular más ordenado: platos sugeridos en lista a todo el ancho y cabecera agrupada
 - [x] Historial de pedidos en tabla paginada (total y «Página X de N»), filtros por estado y por mesa
 - [x] Panel lateral con el detalle del pedido (fecha, hora, mesa, origen, platos con foto, total) y la línea de tiempo de la visita: apertura, pedidos, avisos y cierre
+- [x] Estados completos en cocina y pedidos: el admin marca servido desde cocina, cocina ve «Esperando al mozo», cancelar pendientes con confirmación y «Deshacer» del último paso
+- [x] Los pedidos servidos salen del tablero con animación; cocina ordena por llegada
+- [x] Pantalla de turnos (`/staff/board`): «En preparación» y «Listo para servir» por mesa, a pantalla completa para una TV
+- [x] Servicio de demo del día (`make db-demo-service`): pedidos en cada estado y visitas abiertas y cerradas
 
 ## Opción C — Voz
 

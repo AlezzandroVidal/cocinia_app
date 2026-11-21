@@ -37,6 +37,14 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: "board",
+        ...page(() =>
+          import("@/features/board/pages/board-page").then((m) => ({
+            Component: m.BoardPage,
+          })),
+        ),
+      },
+      {
         element: only(["admin"]),
         children: [
           {

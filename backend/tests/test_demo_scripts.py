@@ -1,6 +1,10 @@
+import random
+from datetime import UTC, datetime
+
 import pytest
 
 from scripts.demo_qr import demo_qr
+from scripts.demo_service import build_service
 from scripts.export_dataset import export_chunks
 from tests.fakes.data import QR, RESTAURANT, demo_db
 
@@ -23,3 +27,14 @@ def test_dataset_export_has_no_embeddings():
         {"restaurant_id": RESTAURANT, "source": "faq", "content": "Yape", "embedding": [0.1]}
     ).execute()
     assert export_chunks(db, "demo") == [{"source": "faq", "content": "Yape", "metadata": {}}]
+
+
+def test_demo_service_fills_every_state_and_is_repeatable():
+    db = demo_db()
+    now = datetime(2026, 11, 21, 20, 0, tzinfo=UTC)
+    first = build_service(db, RESTAURANT, now, random.Random(1))
+    assert build_service(db, RESTAURANT, now, random.Random(1)) == first
+    statuses = {o["status"] for o in db.rows("orders") if o["notes"] == "servicio-demo"}
+    assert statuses == {"pending", "preparing", "ready", "served"}
+    assert len([o for o in db.rows("orders") if o["notes"] == "servicio-demo"]) == first
+    assert all(o["session_id"] for o in db.rows("orders"))

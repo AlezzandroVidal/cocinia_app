@@ -16,13 +16,14 @@ import {
 } from "@/components/ui/table";
 import { localTime } from "@/lib/dates";
 import type { Period } from "@/lib/periods";
+import { STATUS_LABEL } from "@/lib/resources/order-flow";
 import { HISTORY_PAGE, useOrderHistory, type Order } from "@/lib/resources/orders";
 import { formatPrice } from "@/lib/utils";
 
 import { HistoryFilters, STATUS_FILTERS, type StatusFilter } from "./history-filters";
 import { HistoryPagination } from "./history-pagination";
 import { OrderDetailPanel } from "./order-detail-panel";
-import { SHORT_DATE, SOURCE_LABEL, STATUS_LABEL } from "./order-labels";
+import { SHORT_DATE, SOURCE_LABEL } from "./order-labels";
 
 export function OrderHistory({ period }: { period: Period }) {
   const [status, setStatus] = useState<StatusFilter>(STATUS_FILTERS[0]);
