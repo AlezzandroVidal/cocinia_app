@@ -9,8 +9,14 @@ from app.core.deps import FRONT, STAFF, Actor, require_roles
 from app.core.rate_limit import limiter, public_limit
 from app.core.table_session import TableClaims, issue_table_token
 from app.db.client import get_db, run_db
-from app.modules.sessions import billing, service
-from app.modules.sessions.schemas import BillOut, QrExchangeIn, SessionOut, TableSessionOut
+from app.modules.sessions import billing, service, timeline
+from app.modules.sessions.schemas import (
+    BillOut,
+    QrExchangeIn,
+    SessionOut,
+    SessionTimelineOut,
+    TableSessionOut,
+)
 
 router = APIRouter(tags=["sessions"])
 
@@ -60,6 +66,12 @@ async def close_session(session_id: UUID, actor: Front, db: Db) -> SessionOut:
 @router.get("/sessions/{session_id}/bill")
 async def session_bill(session_id: UUID, actor: Staff, db: Db) -> BillOut:
     return await run_db(lambda: billing.build_bill(db, actor.restaurant_id, str(session_id)))
+
+
+@router.get("/sessions/{session_id}/timeline")
+async def session_timeline(session_id: UUID, actor: Staff, db: Db) -> SessionTimelineOut:
+    rid = actor.restaurant_id
+    return await run_db(lambda: timeline.session_timeline(db, rid, str(session_id)))
 
 
 @router.get("/public/bill")

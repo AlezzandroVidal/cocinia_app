@@ -51,6 +51,8 @@
 - [x] El detalle de la mesa muestra desde cuándo está abierta y sus avisos pendientes para marcarlos atendidos
 - [x] Las comandas de cocina muestran la foto de cada plato
 - [x] Chat del cliente en el celular más ordenado: platos sugeridos en lista a todo el ancho y cabecera agrupada
+- [x] Historial de pedidos en tabla paginada (total y «Página X de N»), filtros por estado y por mesa
+- [x] Panel lateral con el detalle del pedido (fecha, hora, mesa, origen, platos con foto, total) y la línea de tiempo de la visita: apertura, pedidos, avisos y cierre
 
 ## Opción C — Voz
 

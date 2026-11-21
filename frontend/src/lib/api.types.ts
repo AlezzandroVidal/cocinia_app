@@ -194,6 +194,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sessions/{session_id}/timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Session Timeline */
+        get: operations["session_timeline_api_v1_sessions__session_id__timeline_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/bill": {
         parameters: {
             query?: never;
@@ -1826,6 +1843,13 @@ export interface components {
             /** Args Exact */
             args_exact: number;
         };
+        /** OrderHistoryOut */
+        OrderHistoryOut: {
+            /** Items */
+            items: components["schemas"]["OrderOut"][];
+            /** Total */
+            total: number;
+        };
         /** OrderLineOut */
         OrderLineOut: {
             /**
@@ -2154,6 +2178,34 @@ export interface components {
             opened_at: string;
             /** Closed At */
             closed_at: string | null;
+        };
+        /** SessionTimelineOut */
+        SessionTimelineOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Table Id
+             * Format: uuid
+             */
+            table_id: string;
+            /**
+             * Opened At
+             * Format: date-time
+             */
+            opened_at: string;
+            /** Closed At */
+            closed_at: string | null;
+            /** Table Number */
+            table_number: number | null;
+            /** Opened By Staff */
+            opened_by_staff: boolean;
+            /** Orders */
+            orders: components["schemas"]["OrderOut"][];
+            /** Calls */
+            calls: components["schemas"]["CallOut"][];
         };
         /** Slot */
         Slot: {
@@ -2906,6 +2958,40 @@ export interface operations {
             };
         };
     };
+    session_timeline_api_v1_sessions__session_id__timeline_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-table-session"?: string | null;
+            };
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionTimelineOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     my_bill_api_v1_public_bill_get: {
         parameters: {
             query?: never;
@@ -3604,6 +3690,7 @@ export interface operations {
         parameters: {
             query?: {
                 status?: ("draft" | "pending" | "preparing" | "ready" | "served" | "cancelled")[];
+                table_id?: string | null;
                 limit?: number;
                 offset?: number;
                 start?: string | null;
@@ -3624,7 +3711,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OrderOut"][];
+                    "application/json": components["schemas"]["OrderHistoryOut"];
                 };
             };
             /** @description Validation Error */

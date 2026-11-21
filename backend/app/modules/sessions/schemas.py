@@ -4,6 +4,8 @@ from uuid import UUID
 from pydantic import BaseModel
 
 from app.core.money import Money
+from app.modules.calls.schemas import CallOut
+from app.modules.orders.schemas import OrderOut
 
 
 class SessionOut(BaseModel):
@@ -11,6 +13,13 @@ class SessionOut(BaseModel):
     table_id: UUID
     opened_at: datetime
     closed_at: datetime | None
+
+
+class SessionTimelineOut(SessionOut):
+    table_number: int | None
+    opened_by_staff: bool
+    orders: list[OrderOut]
+    calls: list[CallOut]
 
 
 class QrExchangeIn(BaseModel):

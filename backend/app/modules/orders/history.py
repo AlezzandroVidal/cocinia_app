@@ -22,13 +22,18 @@ def today(db: Client, restaurant_id: str) -> Period:
 
 
 def order_history(
-    db: Client, restaurant_id: str, period: Period, statuses: list[str], page: Page
-) -> list[Row]:
-    """Pedidos enviados a cocina en el periodo, del más reciente al más antiguo."""
+    db: Client,
+    restaurant_id: str,
+    period: Period,
+    statuses: list[str],
+    page: Page,
+    table_id: str | None = None,
+) -> Row:
+    """Pedidos enviados a cocina en el periodo, del más reciente al más antiguo, y su total."""
     since, until = period.bounds(_timezone(db, restaurant_id))
     query = (
         db.table("orders")
-        .select(ORDER_COLUMNS)
+        .select(ORDER_COLUMNS, count="exact")
         .eq("restaurant_id", restaurant_id)
         .neq("status", "draft")
         .gte("created_at", since)
@@ -36,5 +41,7 @@ def order_history(
     )
     if statuses:
         query = query.in_("status", statuses)
-    rows = query.order("created_at", desc=True).range(page.offset, page.last).execute().data
-    return build_views(db, rows)
+    if table_id:
+        query = query.eq("table_id", table_id)
+    result = query.order("created_at", desc=True).range(page.offset, page.last).execute()
+    return {"items": build_views(db, result.data), "total": result.count or 0}
