@@ -10,5 +10,6 @@ describe("tableLook", () => {
     expect(tableLook("occupied", theme).fill).toBe("primarySoft");
     expect(tableLook("waiter", theme)).toEqual({ fill: "flame", stroke: "flame", text: "card" });
     expect(tableLook("bill", theme).fill).toBe("ink");
+    expect(tableLook("check", theme)).toEqual({ fill: "card", stroke: "flame", text: "flame" });
   });
 });

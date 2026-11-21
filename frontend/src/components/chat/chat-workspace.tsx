@@ -62,6 +62,18 @@ export function ChatWorkspace(props: ChatWorkspaceProps) {
     />
   );
 
+  const historyButton = (
+    <Button
+      variant="ghost"
+      size="icon"
+      className={cn("size-11 shrink-0", !compact && "md:hidden")}
+      aria-label="Ver chats anteriores"
+      onClick={() => setHistoryOpen(true)}
+    >
+      <History />
+    </Button>
+  );
+
   return (
     <div className="flex h-full min-h-0 gap-4">
       {!compact && (
@@ -70,28 +82,21 @@ export function ChatWorkspace(props: ChatWorkspaceProps) {
         </aside>
       )}
       <Sheet open={historyOpen} onOpenChange={setHistoryOpen}>
-        <SheetContent side="left" className="w-72 p-4">
+        <SheetContent side={compact ? "right" : "left"} className="w-72 p-4">
           <SheetTitle>Tus chats</SheetTitle>
           <SheetDescription className="sr-only">Abre, renombra o elimina un chat.</SheetDescription>
           {list}
         </SheetContent>
       </Sheet>
       <section className="flex min-w-0 flex-1 flex-col">
-        <div className="flex items-center gap-2 border-b pb-3">
-          <Button
-            variant="ghost"
-            size="icon"
-            className={cn("size-11", !compact && "md:hidden")}
-            aria-label="Ver chats anteriores"
-            onClick={() => setHistoryOpen(true)}
-          >
-            <History />
-          </Button>
+        <div className="flex items-center gap-1 border-b pb-3">
+          {!compact && historyButton}
           <div className="min-w-0 flex-1">{header}</div>
+          {compact && historyButton}
           <Button
             variant="ghost"
             size="icon"
-            className="size-11"
+            className="size-11 shrink-0"
             aria-label="Chat nuevo"
             disabled={chat.streaming}
             onClick={chat.startNew}
@@ -99,7 +104,7 @@ export function ChatWorkspace(props: ChatWorkspaceProps) {
             <SquarePen />
           </Button>
         </div>
-        <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto py-4">
+        <div className="scrollbar-thin min-h-0 flex-1 overflow-x-hidden overflow-y-auto py-4">
           {chat.loading ? (
             <p className="text-sm text-muted-foreground">Cargando el chat…</p>
           ) : (

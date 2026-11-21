@@ -41,7 +41,7 @@ def test_seated_diners_keep_their_session_after_closing(monkeypatch):
     monkeypatch.setattr(
         sessions, "ensure_open", lambda d, r: restaurants.ensure_open(d, r, MORNING)
     )
-    _, session = sessions.session_for_qr(closed_db(), QR)
+    _, session, _ = sessions.session_for_qr(closed_db(), QR)
     assert session["id"] == SESSION
 
 

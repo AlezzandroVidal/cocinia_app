@@ -28,12 +28,16 @@ def _restaurant_name(db: Client, restaurant_id: str) -> str:
 @router.post("/public/session")
 @limiter.limit(public_limit)
 async def exchange_qr(request: Request, body: QrExchangeIn, db: Db) -> TableSessionOut:
-    table, session = await run_db(lambda: service.session_for_qr(db, str(body.qr_token)))
+    table, session, joined = await run_db(lambda: service.session_for_qr(db, str(body.qr_token)))
     claims = TableClaims(table["restaurant_id"], table["id"], session["id"])
     token, expires_at = issue_table_token(claims, get_settings())
     name = await run_db(lambda: _restaurant_name(db, table["restaurant_id"]))
     return TableSessionOut(
-        token=token, expires_at=expires_at, table_number=table["number"], restaurant_name=name
+        token=token,
+        expires_at=expires_at,
+        table_number=table["number"],
+        restaurant_name=name,
+        table_was_occupied=joined,
     )
 
 

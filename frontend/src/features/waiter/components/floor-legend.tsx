@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 const SWATCH: Record<TableState, string> = {
   free: "border bg-card",
   occupied: "border border-primary bg-primary-50",
+  check: "border-2 border-flame bg-card",
   waiter: "bg-flame",
   bill: "bg-ink",
 };

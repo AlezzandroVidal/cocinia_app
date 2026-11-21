@@ -13,13 +13,14 @@ import { cn } from "@/lib/utils";
 const STATE_STYLE = {
   free: "bg-muted text-muted-foreground",
   occupied: "bg-primary-50 text-primary-600",
+  check: "border border-flame bg-card text-flame",
   waiter: "bg-flame text-white",
   bill: "bg-ink text-background",
 };
 
 export function TableCard({ table, status }: { table: Table; status: TableStatus }) {
   const open = useOpenTable();
-  const alert = status.state === "waiter" || status.state === "bill";
+  const alert = status.state !== "free" && status.state !== "occupied";
 
   return (
     <Card

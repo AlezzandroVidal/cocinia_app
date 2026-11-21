@@ -4,7 +4,7 @@ import type { TableSession } from "@/lib/resources/sessions";
 import { tableStatus } from "./table-status";
 
 const session = { id: "s1", table_id: "t1", opened_at: "", closed_at: null } as TableSession;
-const call = (kind: "waiter" | "bill") => ({ id: kind, table_id: "t1", kind }) as WaiterCall;
+const call = (kind: WaiterCall["kind"]) => ({ id: kind, table_id: "t1", kind }) as WaiterCall;
 
 describe("tableStatus", () => {
   it("sin sesión la mesa está libre", () => {
@@ -17,6 +17,11 @@ describe("tableStatus", () => {
 
   it("pedir la cuenta tiene prioridad sobre llamar al mozo", () => {
     expect(tableStatus("t1", [session], [call("waiter"), call("bill")]).state).toBe("bill");
+  });
+
+  it("un escaneo en mesa ocupada pide revisarla, sin taparle un llamado al mozo", () => {
+    expect(tableStatus("t1", [session], [call("scan")]).state).toBe("check");
+    expect(tableStatus("t1", [session], [call("scan"), call("waiter")]).state).toBe("waiter");
   });
 
   it("ignora llamados de otras mesas", () => {

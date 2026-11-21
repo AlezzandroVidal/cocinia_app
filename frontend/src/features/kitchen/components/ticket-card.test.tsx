@@ -15,6 +15,15 @@ describe("TicketCard", () => {
     expect(screen.getByText("25 min")).toBeInTheDocument();
   });
 
+  it("muestra la foto del plato para reconocerlo de un vistazo", () => {
+    const order = makeOrder();
+    order.items[0] = { ...order.items[0], image_url: "https://img/lomo.jpg" };
+    const { container } = render(
+      <TicketCard order={order} now={now} busy={false} onAdvance={() => {}} />,
+    );
+    expect(container.querySelector("img")).toHaveAttribute("src", "https://img/lomo.jpg");
+  });
+
   it("un pedido pendiente se empieza a preparar", async () => {
     const onAdvance = vi.fn();
     render(<TicketCard order={makeOrder()} now={now} busy={false} onAdvance={onAdvance} />);

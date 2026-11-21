@@ -5,11 +5,17 @@ import { useRestaurantId } from "@/lib/auth/use-staff-profile";
 import { notifications, type NotificationKind } from "@/lib/notifications";
 import { queryKeys } from "@/lib/query-keys";
 import { useRealtimeInvalidate, type RealtimeChange } from "@/lib/realtime";
+import type { WaiterCall } from "@/lib/resources/calls";
 import { useTables } from "@/lib/resources/tables";
 import { playAlert } from "@/lib/sound";
 
 const FRONT: StaffRole[] = ["admin", "waiter"];
 const KITCHEN: StaffRole[] = ["admin", "kitchen"];
+const CALL_TEXT: Record<WaiterCall["kind"], [NotificationKind, string]> = {
+  waiter: ["call", "llama al mozo"],
+  bill: ["bill", "pide la cuenta"],
+  scan: ["scan", "ya estaba ocupada y escanearon su QR"],
+};
 
 function notify(kind: NotificationKind, title: string) {
   notifications.push(kind, title);
@@ -24,11 +30,9 @@ export function useStaffNotifications(role: StaffRole) {
 
   const onCall = (change: RealtimeChange) => {
     if (!FRONT.includes(role) || change.eventType !== "INSERT") return;
-    const bill = change.new.kind === "bill";
-    notify(
-      bill ? "bill" : "call",
-      `${tableLabel(change.new.table_id)} ${bill ? "pide la cuenta" : "llama al mozo"}`,
-    );
+    const kind = change.new.kind as keyof typeof CALL_TEXT;
+    const [type, text] = CALL_TEXT[kind] ?? CALL_TEXT.waiter;
+    notify(type, `${tableLabel(change.new.table_id)} ${text}`);
   };
 
   const onOrder = (change: RealtimeChange) => {

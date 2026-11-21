@@ -17,14 +17,16 @@ def _items_by_order(db: Client, order_ids: list[str]) -> dict[str, list[Row]]:
     for start in range(0, len(order_ids), BATCH):
         chunk = order_ids[start : start + BATCH]
         items += db.table("order_items").select(columns).in_("order_id", chunk).execute().data
-    names = {}
+    dishes: dict[str, Row] = {}
     if items:
         ids = list({i["menu_item_id"] for i in items})
-        rows = db.table("menu_items").select("id, name").in_("id", ids).execute().data
-        names = {m["id"]: m["name"] for m in rows}
+        rows = db.table("menu_items").select("id, name, image_url").in_("id", ids).execute().data
+        dishes = {m["id"]: m for m in rows}
     grouped: dict[str, list[Row]] = {oid: [] for oid in order_ids}
     for item in items:
-        grouped[item["order_id"]].append({**item, "name": names.get(item["menu_item_id"], "Plato")})
+        dish = dishes.get(item["menu_item_id"], {})
+        line = {**item, "name": dish.get("name", "Plato"), "image_url": dish.get("image_url")}
+        grouped[item["order_id"]].append(line)
     return grouped
 
 
