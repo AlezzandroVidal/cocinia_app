@@ -9,38 +9,33 @@ interface DishStripProps {
   onAdd?: (dish: ChatDish) => void;
 }
 
+// Lista vertical a todo el ancho: una tira horizontal se desbordaba del chat en el celular
 export function DishStrip({ dishes, onAdd }: DishStripProps) {
   return (
-    <ul
-      className="scrollbar-none -mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
-      aria-label="Platos sugeridos"
-    >
+    <ul className="flex w-full max-w-md flex-col gap-2" aria-label="Platos sugeridos">
       {dishes.map((dish) => (
-        <li
-          key={dish.id}
-          className="flex w-36 shrink-0 flex-col gap-2 rounded-md border bg-card p-2"
-        >
-          <div className="grid aspect-[4/3] place-items-center overflow-hidden rounded-sm bg-primary-50 text-primary-600">
+        <li key={dish.id} className="flex items-center gap-3 rounded-lg border bg-card p-2">
+          <div className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-md bg-primary-50 text-primary-600">
             {dish.image_url ? (
               <img src={dish.image_url} alt="" loading="lazy" className="size-full object-cover" />
             ) : (
               <Soup className="size-6" />
             )}
           </div>
-          <div className="line-clamp-2 min-h-10 text-sm font-semibold text-ink">{dish.name}</div>
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-bold">{formatPrice(dish.price)}</span>
-            {onAdd && (
-              <Button
-                size="icon"
-                className="size-9"
-                aria-label={`Añadir ${dish.name}`}
-                onClick={() => onAdd(dish)}
-              >
-                <Plus />
-              </Button>
-            )}
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="line-clamp-2 text-sm font-semibold text-ink">{dish.name}</span>
+            <span className="text-sm font-bold text-primary-600">{formatPrice(dish.price)}</span>
           </div>
+          {onAdd && (
+            <Button
+              size="icon"
+              className="size-11 shrink-0"
+              aria-label={`Añadir ${dish.name}`}
+              onClick={() => onAdd(dish)}
+            >
+              <Plus />
+            </Button>
+          )}
         </li>
       ))}
     </ul>

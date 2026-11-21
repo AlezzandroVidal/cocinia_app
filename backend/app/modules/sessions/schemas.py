@@ -22,6 +22,7 @@ class TableSessionOut(BaseModel):
     expires_at: datetime
     table_number: int
     restaurant_name: str
+    table_was_occupied: bool = False
 
 
 class BillLine(BaseModel):
