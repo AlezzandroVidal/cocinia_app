@@ -16,17 +16,21 @@ from tests.fakes.data import (
 )
 
 
-def test_qr_reuses_open_session():
+def test_qr_on_occupied_table_joins_and_alerts_staff_once():
     db = demo_db()
-    table, session = service.session_for_qr(db, QR)
-    assert (table["number"], session["id"]) == (4, SESSION)
+    table, session, joined = service.session_for_qr(db, QR)
+    service.session_for_qr(db, QR)
+    assert (table["number"], session["id"], joined) == (4, SESSION, True)
+    calls = db.rows("waiter_calls")
+    assert [(c["kind"], c["session_id"]) for c in calls] == [("scan", SESSION)]
 
 
 def test_qr_opens_session_when_table_is_free():
     db = demo_db()
     db.rows("table_sessions").clear()
-    _, session = service.session_for_qr(db, QR)
+    _, session, joined = service.session_for_qr(db, QR)
     assert session["table_id"] == TABLE and session["closed_at"] is None
+    assert not joined and not db.rows("waiter_calls")
 
 
 def test_unknown_qr_is_not_found():

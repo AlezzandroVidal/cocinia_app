@@ -1,4 +1,4 @@
-import { Clock } from "lucide-react";
+import { Clock, Soup } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -41,11 +41,27 @@ export function TicketCard({ order, now, onAdvance, busy }: TicketCardProps) {
           {minutes} min
         </span>
       </div>
-      <ul className="flex flex-col gap-1">
+      <ul className="flex flex-col gap-2">
         {order.items.map((line) => (
-          <li key={line.id} className="text-base">
-            <span className="font-bold text-ink">{line.quantity} ×</span> {line.name}
-            {line.notes && <div className="text-sm font-medium text-primary-600">{line.notes}</div>}
+          <li key={line.id} className="flex items-center gap-3">
+            <div className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-md bg-primary-50 text-primary-600">
+              {line.image_url ? (
+                <img
+                  src={line.image_url}
+                  alt=""
+                  loading="lazy"
+                  className="size-full object-cover"
+                />
+              ) : (
+                <Soup className="size-5" />
+              )}
+            </div>
+            <div className="min-w-0 flex-1 text-base">
+              <span className="font-bold text-ink">{line.quantity} ×</span> {line.name}
+              {line.notes && (
+                <div className="text-sm font-medium text-primary-600">{line.notes}</div>
+              )}
+            </div>
           </li>
         ))}
       </ul>

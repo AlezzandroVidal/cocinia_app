@@ -1145,7 +1145,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "waiter" | "bill";
+            kind: "waiter" | "bill" | "scan";
             /**
              * Created At
              * Format: date-time
@@ -1846,6 +1846,8 @@ export interface components {
             unit_price: number;
             /** Notes */
             notes: string | null;
+            /** Image Url */
+            image_url?: string | null;
         };
         /** OrderOut */
         OrderOut: {
@@ -2309,6 +2311,11 @@ export interface components {
             table_number: number;
             /** Restaurant Name */
             restaurant_name: string;
+            /**
+             * Table Was Occupied
+             * @default false
+             */
+            table_was_occupied: boolean;
         };
         /** TableUpdate */
         TableUpdate: {

@@ -92,3 +92,12 @@ def test_list_filters_by_status_and_restaurant():
     assert service.list_orders(db, RESTAURANT, ["ready"], page) == []
     assert service.list_orders(db, OTHER_RESTAURANT, [], page) == []
     assert service.list_orders(db, RESTAURANT, [], page)[0]["table_number"] == 4
+
+
+def test_order_lines_carry_the_dish_photo_for_the_kitchen():
+    db = demo_db()
+    db.rows("menu_items")[0]["image_url"] = "https://img/lomo.jpg"
+    draft = service.add_item(db, RESTAURANT, demo_session(), LOMO, 1, None)
+    service.confirm(db, RESTAURANT, draft["id"], None)
+    line = service.list_orders(db, RESTAURANT, ["pending"], Page(limit=5, offset=0))[0]["items"][0]
+    assert (line["name"], line["image_url"]) == ("Lomo saltado", "https://img/lomo.jpg")

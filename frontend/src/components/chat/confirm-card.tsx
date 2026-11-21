@@ -13,7 +13,7 @@ interface ConfirmCardProps {
 
 export function ConfirmCard({ confirm, busy, done, onConfirm, onEdit }: ConfirmCardProps) {
   return (
-    <div className="flex flex-col gap-3 rounded-md border border-primary bg-primary-50 p-3">
+    <div className="flex w-full max-w-md flex-col gap-3 rounded-lg border border-primary bg-primary-50 p-3">
       <ul className="text-sm text-ink">
         {confirm.lines.map((line) => (
           <li key={line.line_id}>

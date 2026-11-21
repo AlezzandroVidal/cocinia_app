@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-export type NotificationKind = "call" | "bill" | "order" | "ready";
+export type NotificationKind = "call" | "bill" | "scan" | "order" | "ready";
 
 export interface StaffNotification {
   id: string;
