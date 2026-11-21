@@ -63,6 +63,7 @@ def _field(row: Row, col: str) -> Any:
 @dataclass
 class Result:
     data: list[Row]
+    count: int | None = None
 
 
 class FakeQuery:
@@ -74,12 +75,14 @@ class FakeQuery:
         self._filters: list[Callable[[Row], bool]] = []
         self._order: tuple[str, bool] | None = None
         self._slice: tuple[int, int | None] = (0, None)
+        self._count = False
 
     def _set(self, op: str, payload: Any = None) -> "FakeQuery":
         self._op, self._payload = op, payload
         return self
 
-    def select(self, *_: Any, **__: Any) -> "FakeQuery":
+    def select(self, *_: Any, count: str | None = None, **__: Any) -> "FakeQuery":
+        self._count = count is not None
         return self if self._op != "select" else self._set("select")
 
     def insert(self, rows: Row | list[Row]) -> "FakeQuery":
@@ -158,7 +161,7 @@ class FakeQuery:
                 self._store.remove(row)
             return Result(deepcopy(rows))
         start, end = self._slice
-        return Result(deepcopy(rows[start:end]))
+        return Result(deepcopy(rows[start:end]), len(rows) if self._count else None)
 
 
 class FakeSupabase:

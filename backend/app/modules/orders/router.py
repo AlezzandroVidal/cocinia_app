@@ -10,7 +10,13 @@ from app.core.pagination import Page, page_params
 from app.core.periods import Period, period_params
 from app.db.client import get_db, run_db
 from app.modules.orders import history, service
-from app.modules.orders.schemas import ConfirmIn, DraftItemIn, OrderOut, StatusIn
+from app.modules.orders.schemas import (
+    ConfirmIn,
+    DraftItemIn,
+    OrderHistoryOut,
+    OrderOut,
+    StatusIn,
+)
 from app.modules.orders.status import OrderStatus
 from app.modules.sessions.service import require_open_session
 
@@ -93,11 +99,13 @@ async def order_history(
     page: Annotated[Page, Depends(page_params)],
     period: Annotated[Period | None, Depends(period_params)],
     status: Annotated[list[OrderStatus], Query()] = [],  # noqa: B006
-) -> list[OrderOut]:
+    table_id: UUID | None = None,
+) -> OrderHistoryOut:
     """Historial por fechas locales (`start`, `end`); sin fechas, el día de hoy."""
     rid = actor.restaurant_id
     chosen = period or history.today(db, rid)
-    return await run_db(lambda: history.order_history(db, rid, chosen, list(status), page))
+    table = str(table_id) if table_id else None
+    return await run_db(lambda: history.order_history(db, rid, chosen, list(status), page, table))
 
 
 @router.patch("/{order_id}/status")

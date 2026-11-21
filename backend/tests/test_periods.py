@@ -56,8 +56,13 @@ def test_history_and_reservations_accept_date_ranges():
     api = TestClient(app)
 
     found = api.get("/api/v1/orders/history?start=2026-11-09&end=2026-11-09").json()
-    assert [(o["status"], o["source"], o["total"]) for o in found] == [("pending", "menu", 96.0)]
-    assert api.get("/api/v1/orders/history?start=2026-11-10&end=2026-11-11").json() == []
+    rows = [(o["status"], o["source"], o["total"]) for o in found["items"]]
+    assert (rows, found["total"]) == ([("pending", "menu", 96.0)], 1)
+    other_table = "00000000-0000-0000-0000-00000000ffff"
+    by_table = f"/api/v1/orders/history?start=2026-11-09&end=2026-11-09&table_id={other_table}"
+    assert api.get(by_table).json() == {"items": [], "total": 0}
+    empty = api.get("/api/v1/orders/history?start=2026-11-10&end=2026-11-11").json()
+    assert empty == {"items": [], "total": 0}
     assert api.get("/api/v1/orders/history?start=2026-11-10&end=2026-11-01").status_code == 422
 
     assert api.get("/api/v1/reservations?start=2026-11-01&end=2026-11-30").status_code == 200

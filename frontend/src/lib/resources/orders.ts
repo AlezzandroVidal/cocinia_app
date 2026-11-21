@@ -7,6 +7,7 @@ import { queryKeys } from "@/lib/query-keys";
 
 export type Order = Schemas["OrderOut"];
 export type OrderStatus = Order["status"];
+export type OrderHistoryPage = Schemas["OrderHistoryOut"];
 
 export function useOrders(statuses: readonly OrderStatus[]) {
   const query = new URLSearchParams(statuses.map((s) => ["status", s]));
@@ -19,13 +20,21 @@ export function useOrders(statuses: readonly OrderStatus[]) {
 
 export const HISTORY_PAGE = 25;
 
-export function useOrderHistory(period: Period, statuses: readonly OrderStatus[], page: number) {
+interface HistoryFilter {
+  period: Period;
+  statuses: readonly OrderStatus[];
+  tableId: string | null;
+  page: number;
+}
+
+export function useOrderHistory({ period, statuses, tableId, page }: HistoryFilter) {
   const query = new URLSearchParams(statuses.map((s) => ["status", s]));
   query.set("limit", String(HISTORY_PAGE));
   query.set("offset", String(page * HISTORY_PAGE));
+  if (tableId) query.set("table_id", tableId);
   return useQuery({
-    queryKey: [...queryKeys.allOrders, "history", period, statuses, page],
-    queryFn: () => api<Order[]>(`/orders/history?${periodQuery(period)}&${query}`),
+    queryKey: [...queryKeys.allOrders, "history", period, statuses, tableId, page],
+    queryFn: () => api<OrderHistoryPage>(`/orders/history?${periodQuery(period)}&${query}`),
     placeholderData: (previous) => previous,
   });
 }

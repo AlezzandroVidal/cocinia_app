@@ -4,7 +4,7 @@ import pytest
 
 from app.core.errors import DomainError
 from app.modules.orders import service as orders
-from app.modules.sessions import billing, service
+from app.modules.sessions import billing, service, timeline
 from tests.fakes.data import (
     LOMO,
     QR,
@@ -76,3 +76,15 @@ def test_bill_breaks_down_igv_and_ignores_drafts():
         Decimal("71.19"),
         Decimal("12.81"),
     )
+
+
+def test_timeline_traces_orders_and_calls_of_the_visit():
+    db = demo_db()
+    draft = orders.add_item(db, RESTAURANT, demo_session(), LOMO, 1, None)
+    orders.add_item(db, RESTAURANT, demo_session(), LOMO, 1, None)
+    orders.confirm(db, RESTAURANT, draft["id"], None)
+    service.session_for_qr(db, QR)
+    trace = timeline.session_timeline(db, RESTAURANT, SESSION)
+    assert trace["table_number"] == 4
+    assert [o["status"] for o in trace["orders"]] == ["pending"]
+    assert [c["kind"] for c in trace["calls"]] == ["scan"]
