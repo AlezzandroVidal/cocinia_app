@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { api, type Schemas } from "@/lib/api";
 import { periodQuery, type Period } from "@/lib/periods";
 import { queryKeys } from "@/lib/query-keys";
+import { STATUS_LABEL, undoTarget } from "@/lib/resources/order-flow";
 
 export type Order = Schemas["OrderOut"];
 export type OrderStatus = Order["status"];
@@ -39,12 +40,29 @@ export function useOrderHistory({ period, statuses, tableId, page }: HistoryFilt
   });
 }
 
+interface StatusChange {
+  order: Order;
+  status: OrderStatus;
+}
+
 export function useChangeOrderStatus() {
   const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, status }: { id: string; status: OrderStatus }) =>
-      api<Order>(`/orders/${id}/status`, { method: "PATCH", body: { status } }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.allOrders }),
+  const mutation = useMutation({
+    mutationFn: ({ order, status }: StatusChange) =>
+      api<Order>(`/orders/${order.id}/status`, { method: "PATCH", body: { status } }),
+    onSuccess: (updated, { order, status }) => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.allOrders });
+      const back = undoTarget(order.status, status);
+      if (!back) return;
+      // Un toque por error en un tablero con prisa se corrige sin buscar el pedido
+      toast.success(`Mesa ${order.table_number} · ${STATUS_LABEL[status]}`, {
+        action: {
+          label: "Deshacer",
+          onClick: () => mutation.mutate({ order: updated, status: back }),
+        },
+      });
+    },
     onError: (error) => toast.error(error.message),
   });
+  return mutation;
 }

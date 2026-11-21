@@ -25,7 +25,13 @@ DEFAULTS: dict[str, Callable[[], Row]] = {
         "shape": "square",
     },
     "table_sessions": lambda: {"opened_at": _now(), "closed_at": None, "opened_by": None},
-    "orders": lambda: {"status": "draft", "notes": None, "source": "menu", "created_at": _now()},
+    "orders": lambda: {
+        "status": "draft",
+        "notes": None,
+        "source": "menu",
+        "created_at": _now(),
+        "updated_at": _now(),
+    },
     "conversations": lambda: {"created_at": _now(), "title": None, "hidden_at": None},
     "messages": lambda: {
         "created_at": _now(),
