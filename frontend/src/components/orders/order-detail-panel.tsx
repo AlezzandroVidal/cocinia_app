@@ -4,10 +4,11 @@ import type { ReactNode } from "react";
 import { SidePanel } from "@/components/feedback/side-panel";
 import { Badge } from "@/components/ui/badge";
 import { localTime } from "@/lib/dates";
+import { STATUS_LABEL } from "@/lib/resources/order-flow";
 import type { Order } from "@/lib/resources/orders";
 import { formatPrice } from "@/lib/utils";
 
-import { LONG_DATE, SOURCE_LABEL, STATUS_LABEL } from "./order-labels";
+import { LONG_DATE, SOURCE_LABEL } from "./order-labels";
 import { dishCount } from "./visit-events";
 import { VisitTimeline } from "./visit-timeline";
 

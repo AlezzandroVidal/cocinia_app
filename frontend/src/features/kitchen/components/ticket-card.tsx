@@ -1,15 +1,12 @@
-import { Clock, Soup } from "lucide-react";
+import { BellRing, Clock, Soup } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { minutesSince, waitLevel } from "@/features/kitchen/lib/wait-time";
+import type { StaffRole } from "@/lib/auth/roles";
+import { nextStep } from "@/lib/resources/order-flow";
 import type { Order, OrderStatus } from "@/lib/resources/orders";
 import { cn } from "@/lib/utils";
-
-const NEXT: Partial<Record<OrderStatus, { status: OrderStatus; label: string }>> = {
-  pending: { status: "preparing", label: "Empezar" },
-  preparing: { status: "ready", label: "Listo" },
-};
 
 const LEVEL_STYLE = {
   normal: "bg-muted text-muted-foreground",
@@ -20,15 +17,20 @@ const LEVEL_STYLE = {
 interface TicketCardProps {
   order: Order;
   now: number;
+  role: StaffRole | undefined;
   onAdvance: (status: OrderStatus) => void;
   busy: boolean;
 }
 
-export function TicketCard({ order, now, onAdvance, busy }: TicketCardProps) {
+export function TicketCard({ order, now, role, onAdvance, busy }: TicketCardProps) {
   const minutes = minutesSince(order.created_at, now);
-  const next = NEXT[order.status];
+  const next = nextStep(order.status, role);
+  const ready = order.status === "ready";
   return (
-    <Card className="flex flex-col gap-3 p-4" data-testid="ticket">
+    <Card
+      className={cn("flex flex-col gap-3 p-4", ready && "border-success ring-1 ring-success")}
+      data-testid="ticket"
+    >
       <div className="flex items-center justify-between">
         <span className="text-xl font-extrabold text-ink">Mesa {order.table_number}</span>
         <span
@@ -65,10 +67,21 @@ export function TicketCard({ order, now, onAdvance, busy }: TicketCardProps) {
           </li>
         ))}
       </ul>
-      {next && (
+      {next ? (
         <Button size="lg" disabled={busy} onClick={() => onAdvance(next.status)}>
           {next.label}
         </Button>
+      ) : (
+        ready && (
+          <p className="flex items-center gap-2 rounded-md bg-muted p-3 text-sm font-semibold text-ink">
+            <BellRing className="size-4 text-success" />
+            Esperando al mozo · listo hace {minutesSince(
+              order.updated_at ?? order.created_at,
+              now,
+            )}{" "}
+            min
+          </p>
+        )
       )}
     </Card>
   );

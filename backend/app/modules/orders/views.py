@@ -7,7 +7,7 @@ from app.core.money import to_money
 
 Row = dict[str, Any]
 BATCH = 100
-ORDER_COLUMNS = "id, table_id, session_id, status, source, notes, created_at"
+ORDER_COLUMNS = "id, table_id, session_id, status, source, notes, created_at, updated_at"
 
 
 def _items_by_order(db: Client, order_ids: list[str]) -> dict[str, list[Row]]:

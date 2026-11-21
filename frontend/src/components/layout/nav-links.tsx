@@ -8,6 +8,7 @@ import {
   Database,
   LayoutDashboard,
   LayoutPanelTop,
+  MonitorPlay,
   QrCode,
   Settings,
   Sparkles,
@@ -49,6 +50,7 @@ const SECTIONS: NavSection[] = [
       { to: "/staff/floor", label: "Salón", icon: UtensilsCrossed, roles: ["waiter", "admin"] },
       { to: "/staff/orders", label: "Pedidos", icon: ClipboardList, roles: ["waiter", "admin"] },
       { to: "/staff/kitchen", label: "Cocina", icon: ChefHat, roles: ["kitchen", "admin"] },
+      { to: "/staff/board", label: "Pantalla de turnos", icon: MonitorPlay, roles: ALL },
       {
         to: "/staff/reservations",
         label: "Reservas",
