@@ -8,7 +8,7 @@ from app.modules.calls.service import create_call
 from app.modules.restaurants.service import ensure_open
 
 Row = dict[str, Any]
-COLUMNS = "id, restaurant_id, table_id, opened_at, closed_at"
+COLUMNS = "id, restaurant_id, table_id, opened_at, closed_at, opened_by"
 ACTIVE_ORDER_STATUSES = ["pending", "preparing", "ready"]
 
 
