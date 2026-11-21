@@ -9,6 +9,10 @@ _TRANSITIONS: dict[tuple[str, str], frozenset[str]] = {
     ("ready", "served"): frozenset({"waiter", "admin"}),
     ("pending", "cancelled"): frozenset({"waiter", "admin"}),
     ("draft", "cancelled"): frozenset({"waiter", "admin"}),
+    # Deshacer el último paso por si se tocó por error, como en los tableros de cocina
+    ("preparing", "pending"): frozenset({"kitchen", "admin"}),
+    ("ready", "preparing"): frozenset({"kitchen", "admin"}),
+    ("served", "ready"): frozenset({"waiter", "admin"}),
 }
 
 

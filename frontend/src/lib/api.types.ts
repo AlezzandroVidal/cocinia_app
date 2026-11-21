@@ -1903,6 +1903,8 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
             /** Items */
             items: components["schemas"]["OrderLineOut"][];
             /** Total */

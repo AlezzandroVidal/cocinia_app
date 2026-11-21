@@ -17,6 +17,8 @@
 make db-push
 make db-seed   # idempotente; se ejecuta directo porque la CLI no repite seeds remotos modificados
 make db-images
+make db-demo-history   # opcional: 30 días de pedidos servidos para los reportes
+make db-demo-service   # opcional: servicio de hoy con pedidos en cada estado
 ```
 5. Crea el primer administrador:
 

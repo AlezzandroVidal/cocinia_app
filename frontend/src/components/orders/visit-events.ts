@@ -1,8 +1,7 @@
 import { CALL_KIND } from "@/lib/resources/call-kinds";
+import { STATUS_LABEL } from "@/lib/resources/order-flow";
 import type { SessionTimeline } from "@/lib/resources/sessions";
 import { formatPrice } from "@/lib/utils";
-
-import { STATUS_LABEL } from "./order-labels";
 
 export interface VisitEvent {
   id: string;

@@ -42,6 +42,8 @@ class OrderOut(BaseModel):
     source: Literal["menu", "agent", "staff"] | None = None
     notes: str | None
     created_at: datetime
+    # Hora del último cambio de estado: cuánto lleva listo un pedido
+    updated_at: datetime | None = None
     items: list[OrderLineOut]
     total: Money
 
