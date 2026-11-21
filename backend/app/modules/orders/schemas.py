@@ -44,3 +44,8 @@ class OrderOut(BaseModel):
     created_at: datetime
     items: list[OrderLineOut]
     total: Money
+
+
+class OrderHistoryOut(BaseModel):
+    items: list[OrderOut]
+    total: int
