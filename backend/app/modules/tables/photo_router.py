@@ -3,8 +3,8 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, File, UploadFile
 from pydantic import BaseModel
 
-from app.agent.floor_vision import ProposedTable, read_floor_photo
 from app.agent.llm.client import LLMClient, LLMUnavailableError, get_llm
+from app.agent.vision.floor_photo import ProposedTable, read_floor_photo
 from app.core.deps import Actor, require_roles
 from app.core.errors import llm_unavailable
 from app.core.photos import read_photo

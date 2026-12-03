@@ -2,8 +2,8 @@ from typing import Any
 
 from supabase import Client
 
-from app.agent.attachments import with_attachments
-from app.agent.prompts import PROMPT_VERSION
+from app.agent.chat.attachments import with_attachments
+from app.agent.core.prompts import PROMPT_VERSION
 from app.agent.tools.base import ToolContext
 from app.core.errors import not_found
 

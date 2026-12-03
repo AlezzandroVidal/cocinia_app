@@ -3,7 +3,7 @@ from typing import Any
 
 from supabase import Client
 
-from app.agent.conversations import owned
+from app.agent.chat.conversations import owned
 from app.agent.tools.base import ToolContext
 from app.core.errors import DomainError, not_found
 

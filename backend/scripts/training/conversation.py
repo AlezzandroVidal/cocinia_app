@@ -2,7 +2,7 @@ import json
 from datetime import date
 from typing import Any
 
-from app.agent.prompts import system_prompt
+from app.agent.core.prompts import system_prompt
 from app.agent.tools.base import ToolContext, ToolRegistry
 from scripts.training.gen import SkipExampleError
 from scripts.training.world import World
@@ -15,7 +15,7 @@ class ToolFailedError(SkipExampleError):
 
 
 class Conversation:
-    """Arma un ejemplo con los mismos mensajes que construye app/agent/runner.py."""
+    """Arma un ejemplo con los mismos mensajes que construye app/agent/core/runner.py."""
 
     def __init__(
         self, registry: ToolRegistry, world: World, role: str, today: date, scenario: str

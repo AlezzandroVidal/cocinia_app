@@ -5,10 +5,10 @@ from typing import Any
 
 from openai import APIError
 
-from app.agent.events import AgentEvent
+from app.agent.core.events import AgentEvent
+from app.agent.core.prompts import system_prompt
+from app.agent.core.stream import StepAccumulator
 from app.agent.llm.client import LLMClient, LLMUnavailableError
-from app.agent.prompts import system_prompt
-from app.agent.stream import StepAccumulator
 from app.agent.tools.base import ToolContext, ToolRegistry
 
 MAX_STEPS = 6
