@@ -2,7 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.agent.llm.client import LLMUnavailableError, get_llm
-from app.agent.vision import parse_menu
+from app.agent.vision.menu_photo import parse_menu
 from app.core.deps import Actor, get_actor
 from app.core.errors import DomainError
 from app.db.client import get_db

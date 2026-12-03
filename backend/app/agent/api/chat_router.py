@@ -9,12 +9,12 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from supabase import Client
 
-from app.agent import conversations, threads
-from app.agent.attachments import MAX_ATTACHMENTS, Attachment, with_attachments
-from app.agent.events import AgentEvent
+from app.agent.api.sse import sse
+from app.agent.chat import conversations, threads
+from app.agent.chat.attachments import MAX_ATTACHMENTS, Attachment, with_attachments
+from app.agent.core.events import AgentEvent
+from app.agent.core.runner import run_agent
 from app.agent.llm.client import LLMClient, LLMUnavailableError, get_llm
-from app.agent.runner import run_agent
-from app.agent.sse import sse
 from app.agent.tools import build_registry
 from app.agent.tools.base import ToolContext, ToolRegistry
 from app.core.deps import Actor, get_actor

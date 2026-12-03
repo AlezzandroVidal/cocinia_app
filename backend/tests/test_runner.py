@@ -1,7 +1,7 @@
 import pytest
 
+from app.agent.core.runner import FALLBACK_REPLY, MAX_STEPS, run_agent
 from app.agent.llm.client import LLMUnavailableError
-from app.agent.runner import FALLBACK_REPLY, MAX_STEPS, run_agent
 from app.agent.tools import build_registry
 from app.agent.tools.base import ToolContext
 from tests.fakes.data import LOMO, RESTAURANT, SESSION, TABLE, demo_db
