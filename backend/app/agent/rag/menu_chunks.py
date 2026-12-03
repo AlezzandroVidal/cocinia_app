@@ -2,11 +2,9 @@ from typing import Any
 
 from supabase import Client
 
-from app.agent.llm import LLMClient, LLMUnavailableError
 from app.core.money import to_money
 
 Row = dict[str, Any]
-BATCH = 50
 MENU_SOURCE = "menu"
 
 
@@ -58,28 +56,3 @@ def refresh_menu_item(db: Client, restaurant_id: str, item_id: str) -> None:
     if found:
         category = _categories(db, restaurant_id).get(found[0]["category_id"], "")
         db.table("knowledge_chunks").insert(_chunk_row(restaurant_id, found[0], category)).execute()
-
-
-async def embed_missing(db: Client, llm: LLMClient, restaurant_id: str) -> int:
-    pending = (
-        db.table("knowledge_chunks")
-        .select("id, content")
-        .eq("restaurant_id", restaurant_id)
-        .is_("embedding", "null")
-        .execute()
-        .data
-    )
-    for start in range(0, len(pending), BATCH):
-        batch = pending[start : start + BATCH]
-        vectors = await llm.embed([row["content"] for row in batch])
-        for row, vector in zip(batch, vectors, strict=True):
-            db.table("knowledge_chunks").update({"embedding": vector}).eq("id", row["id"]).execute()
-    return len(pending)
-
-
-async def embed_if_possible(db: Client, llm: LLMClient, restaurant_id: str) -> int | None:
-    # Sin clave de Gemini el RAG sigue funcionando por texto: no es un error
-    try:
-        return await embed_missing(db, llm, restaurant_id)
-    except LLMUnavailableError:
-        return None

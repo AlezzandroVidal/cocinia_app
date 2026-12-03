@@ -1,6 +1,7 @@
+from app.agent.rag.embeddings import embed_missing
+from app.agent.rag.menu_chunks import rebuild_menu_chunks
 from app.agent.tools import build_registry
 from app.agent.tools.base import ToolContext
-from app.modules.knowledge.indexing import embed_missing, rebuild_menu_chunks
 from scripts.eval_agent import evaluate_case, report
 from tests.fakes.data import RESTAURANT, SESSION, TABLE, demo_db
 from tests.fakes.llm import ScriptedLLM, text_step, tool_step

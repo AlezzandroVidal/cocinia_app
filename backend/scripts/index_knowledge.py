@@ -4,8 +4,9 @@ import asyncio
 from supabase import Client
 
 from app.agent.llm import LLMClient, LLMUnavailableError, get_llm
+from app.agent.rag.embeddings import embed_missing
+from app.agent.rag.menu_chunks import rebuild_menu_chunks
 from app.db.client import get_db
-from app.modules.knowledge.indexing import embed_missing, rebuild_menu_chunks
 
 
 async def index_restaurant(db: Client, llm: LLMClient, slug: str) -> tuple[int, int]:

@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, Query, Response
 from supabase import Client
 
 from app.agent.llm import LLMClient, get_llm
+from app.agent.rag.embeddings import embed_if_possible
 from app.core.config import get_settings
 from app.core.deps import Actor, require_roles
 from app.db.client import get_db, run_db
@@ -20,7 +21,6 @@ from app.modules.insights.schemas import (
     InsightsSummary,
     UnansweredOut,
 )
-from app.modules.knowledge.indexing import embed_if_possible
 from app.modules.knowledge.schemas import AddedOut
 
 router = APIRouter(prefix="/insights", tags=["insights"])
