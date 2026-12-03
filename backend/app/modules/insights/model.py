@@ -1,12 +1,12 @@
 from functools import lru_cache
 from pathlib import Path
 
-from app.agent.llm import build_providers
+from app.agent.llm.client import build_providers
 from app.core.config import Settings
 from app.modules.insights.model_schemas import FineTunedCard, ModelOverview, ProviderInfo
 
 # Generada con `make model-card` a partir de las métricas del entrenamiento en Kaggle
-CARD = Path(__file__).resolve().parents[2] / "agent" / "model_card.json"
+CARD = Path(__file__).resolve().parents[2] / "agent" / "llm" / "model_card.json"
 
 
 @lru_cache

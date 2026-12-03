@@ -2,7 +2,7 @@ import httpx
 import pytest
 from openai import BadRequestError, RateLimitError
 
-from app.agent.llm import LLMClient, LLMUnavailableError, Provider, build_providers
+from app.agent.llm.client import LLMClient, LLMUnavailableError, Provider, build_providers
 from app.core.config import Settings
 
 REQUEST = httpx.Request("POST", "http://llm")

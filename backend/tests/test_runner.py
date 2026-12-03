@@ -1,6 +1,6 @@
 import pytest
 
-from app.agent.llm import LLMUnavailableError
+from app.agent.llm.client import LLMUnavailableError
 from app.agent.runner import FALLBACK_REPLY, MAX_STEPS, run_agent
 from app.agent.tools import build_registry
 from app.agent.tools.base import ToolContext

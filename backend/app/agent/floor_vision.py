@@ -3,7 +3,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, ValidationError
 
 from app.agent.image_reading import describe_photo, load_json
-from app.agent.llm import LLMClient
+from app.agent.llm.client import LLMClient
 from app.core.errors import DomainError
 from app.modules.tables.schemas import PLAN_HEIGHT, PLAN_WIDTH
 

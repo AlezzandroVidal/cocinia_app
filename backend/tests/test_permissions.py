@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app.agent.llm import get_llm
+from app.agent.llm.client import get_llm
 from app.core.deps import Actor, get_actor
 from app.db.client import get_db
 from app.main import create_app
