@@ -1,3 +1,5 @@
+"""Azar reproducible y vocabulario para variar las frases de los ejemplos."""
+
 import random
 import re
 from dataclasses import dataclass

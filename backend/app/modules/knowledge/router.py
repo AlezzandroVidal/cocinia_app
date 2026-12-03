@@ -1,16 +1,19 @@
+"""Endpoints del admin para la base de conocimiento del RAG."""
+
 from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Form, Response, UploadFile
 from supabase import Client
 
-from app.agent.llm import LLMClient, get_llm
+from app.agent.llm.client import LLMClient, get_llm
+from app.agent.rag.chunking import SUPPORTED, extract_text
+from app.agent.rag.embeddings import embed_if_possible
+from app.agent.rag.menu_chunks import rebuild_menu_chunks
 from app.core.deps import Actor, require_roles
 from app.core.errors import DomainError
 from app.db.client import get_db, run_db
 from app.modules.knowledge import service
-from app.modules.knowledge.chunking import SUPPORTED, extract_text
-from app.modules.knowledge.indexing import embed_if_possible, rebuild_menu_chunks
 from app.modules.knowledge.schemas import (
     AddedOut,
     DocumentIn,

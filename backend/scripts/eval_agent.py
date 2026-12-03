@@ -7,11 +7,12 @@ from pathlib import Path
 from time import perf_counter
 from typing import Any
 
-from app.agent.llm import LLMClient, LLMUnavailableError, build_providers
-from app.agent.prompts import PROMPT_VERSION
-from app.agent.runner import run_agent
+from app.agent.core.prompts import PROMPT_VERSION
+from app.agent.core.runner import run_agent
+from app.agent.llm.client import LLMClient, LLMUnavailableError, build_providers
 from app.agent.tools import build_registry
-from app.agent.tools.base import ToolContext, ToolRegistry
+from app.agent.tools.context import ToolContext
+from app.agent.tools.registry import ToolRegistry
 from app.core.config import get_settings
 from app.db.client import get_db
 from app.modules.sessions import service as sessions

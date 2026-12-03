@@ -1,8 +1,8 @@
 import json
 
 from app.agent.tools import build_registry
-from scripts.training.offline_eval import first_step, parse_call, score, summarize
-from scripts.training.prompt_format import go_json, render_prompt, segments, tool_text
+from scripts.training.kaggle_shared.offline_eval import first_step, parse_call, score, summarize
+from scripts.training.kaggle_shared.prompt_format import go_json, render_prompt, segments, tool_text
 
 
 def schema(name):

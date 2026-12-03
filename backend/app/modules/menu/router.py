@@ -4,11 +4,12 @@ from uuid import UUID
 from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response
 from supabase import Client
 
-from app.agent.llm import LLMClient, get_llm
+from app.agent.llm.client import LLMClient, get_llm
+from app.agent.rag.embeddings import embed_if_possible
+from app.agent.rag.menu_chunks import refresh_menu_item
 from app.core.deps import STAFF, Actor, require_roles
 from app.core.rate_limit import limiter, public_limit
 from app.db.client import get_db, run_db
-from app.modules.knowledge.indexing import embed_if_possible, refresh_menu_item
 from app.modules.menu import service
 from app.modules.menu.schemas import (
     AvailabilityIn,

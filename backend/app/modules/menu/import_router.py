@@ -4,13 +4,14 @@ from fastapi import APIRouter, BackgroundTasks, Depends, File, UploadFile
 from pydantic import BaseModel, Field
 from supabase import Client
 
-from app.agent.llm import LLMClient, LLMUnavailableError, get_llm
-from app.agent.vision import MAX_ITEMS, ImportedItem, read_menu_photo
+from app.agent.llm.client import LLMClient, LLMUnavailableError, get_llm
+from app.agent.rag.embeddings import embed_if_possible
+from app.agent.rag.menu_chunks import rebuild_menu_chunks
+from app.agent.vision.menu_photo import MAX_ITEMS, ImportedItem, read_menu_photo
 from app.core.deps import Actor, require_roles
 from app.core.errors import llm_unavailable
 from app.core.photos import read_photo
 from app.db.client import get_db, run_db
-from app.modules.knowledge.indexing import embed_if_possible, rebuild_menu_chunks
 from app.modules.menu.importing import import_items
 
 router = APIRouter(prefix="/menu", tags=["menu"])

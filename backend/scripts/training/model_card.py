@@ -10,7 +10,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[3]
 METRICS = ROOT / "training" / "output" / "metrics.json"
 STATS = ROOT / "training" / "data" / "cocinia" / "stats.json"
-CARD = ROOT / "backend" / "app" / "agent" / "model_card.json"
+CARD = ROOT / "backend" / "app" / "agent" / "llm" / "model_card.json"
 EXTERNAL = "oasst1-es"
 CURVE_EVERY = 50
 

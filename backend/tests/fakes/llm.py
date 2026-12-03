@@ -2,7 +2,7 @@ import json
 from types import SimpleNamespace
 from typing import Any
 
-from app.agent.llm import LLMUnavailableError, Provider
+from app.agent.llm.client import LLMUnavailableError, Provider
 
 PROVIDER = Provider("fake", "http://fake", "key", "fake-model")
 

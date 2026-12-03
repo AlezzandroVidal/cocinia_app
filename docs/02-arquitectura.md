@@ -63,7 +63,7 @@ backend/app/
   core/              config, deps, errors
   db/                cliente Supabase + run_db
   modules/<feature>/ router.py · schemas.py · service.py
-  agent/             llm.py · runner.py · rag.py · prompts.py · router.py · tools/
+  agent/             api/ · core/ · llm/ · rag/ · tools/ · chat/ · vision/
 
 frontend/src/
   app/               router, providers
