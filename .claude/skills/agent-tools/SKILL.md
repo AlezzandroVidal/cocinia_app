@@ -5,7 +5,7 @@ description: Cómo crear y registrar tools del agente de IA de Cocinia, con role
 
 # Tools del agente
 
-Código en `backend/app/agent/`. Una tool = un archivo corto dentro de `tools/<rol>.py`.
+Código en `backend/app/agent/`. Una tool = un handler corto dentro de `tools/<dominio>.py`, registrado en `tools/__init__.py` (el orden importa: es el que ve el LLM). Encima de cada handler, una línea `# rol(es) · qué hace · confirmación`.
 
 ## Anatomía
 

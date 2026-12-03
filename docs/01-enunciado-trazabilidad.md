@@ -6,8 +6,8 @@ Fuente: *Redes Neuronales Artificiales 2026-2 — Proyecto del Curso*, opción *
 
 | Requisito | Dónde se cumple |
 |---|---|
-| Agente basado en un LLM conocido como motor base | `backend/app/agent/llm.py` (Gemini, Groq u OpenRouter) |
-| RAG con información personalizada de un contexto local | `backend/app/agent/rag.py` + tabla `knowledge_chunks` (pgvector) |
+| Agente basado en un LLM conocido como motor base | `backend/app/agent/llm/client.py` (Gemini, Groq u OpenRouter) |
+| RAG con información personalizada de un contexto local | `backend/app/agent/rag/` + tabla `knowledge_chunks` (pgvector) |
 | Al menos dos tools | `backend/app/agent/tools/` (ver `04-agente.md`; hay más de 10) |
 | Tools sugeridas: consultar menú, clima por API, reservar mesa, correo | Fases 5 y 7 |
 | Implementación en Python | Backend FastAPI + agente |
@@ -24,7 +24,7 @@ Fuente: *Redes Neuronales Artificiales 2026-2 — Proyecto del Curso*, opción *
 | a. Arquitectura del agente | `02-arquitectura.md`, `04-agente.md` | 9 |
 | b. Funcionamiento y estructura del negocio | `00-vision.md`, `03-modelo-datos.md` | 9 |
 | c. Tools, APIs y código | `04-agente.md`, `agent/tools/` | 5–7 |
-| d. RAG: datos, librería, código | `04-agente.md`, `rag.py`, dataset | 5 |
+| d. RAG: datos, librería, código | `04-agente.md`, `agent/rag/`, dataset | 5 |
 | e. Implementación en Python | `backend/` | 2–7 |
 | f. Datos y mínimo 5 pruebas con casos reales | `08-pruebas.md`, `docs/evaluacion/` | 5, 8, 9 |
 

@@ -6,15 +6,15 @@ Código en `backend/app/agent/`. Es el atractivo principal de Cocinia y el núcl
 
 | Archivo | Responsabilidad |
 |---|---|
-| `llm.py` | Cliente OpenAI-compatible por proveedor (timeout de 20 s, sin reintentos ocultos), failover y embeddings |
-| `stream.py` | Acumula un paso en streaming: texto y *tool calls* que llegan en fragmentos |
-| `runner.py` | Bucle de tool-calling como generador de eventos (máximo 6 pasos) |
-| `events.py` | Tipos de evento: `delta`, `tool`, `items`, `confirm`, `cart`, `usage`, `final` |
-| `prompts.py` | System prompt por rol y `PROMPT_VERSION` |
-| `rag.py` | Recuperación híbrida (texto en español + vectores) con umbral de relevancia |
-| `conversations.py` | Conversación en el servidor: dueño, historial y mensajes con métricas |
-| `tools/` | Tools por tema (`menu.py`, `knowledge.py`, `ordering.py`, `customer.py`, `worker.py`, `admin.py`) y registro con roles |
-| `router.py` | `POST /api/v1/agent/chat` con respuesta SSE y valoración de respuestas |
+| `llm/client.py` | Cliente OpenAI-compatible por proveedor (timeout de 20 s, sin reintentos ocultos), failover y embeddings |
+| `core/stream.py` | Acumula un paso en streaming: texto y *tool calls* que llegan en fragmentos |
+| `core/runner.py` | Bucle de tool-calling como generador de eventos (máximo 6 pasos) |
+| `core/events.py` | Tipos de evento: `delta`, `tool`, `items`, `confirm`, `cart`, `usage`, `final` |
+| `core/prompts.py` | System prompt por rol y `PROMPT_VERSION` |
+| `rag/` | `chunking.py` → `menu_chunks.py` → `embeddings.py` → `retrieval.py` (búsqueda híbrida con umbral) |
+| `chat/conversations.py` | Conversación en el servidor: dueño, historial y mensajes con métricas |
+| `tools/` | `registry.py` (roles y validación), `context.py`, `shared.py` y un archivo por dominio |
+| `api/chat_router.py` | `POST /api/v1/agent/chat` con respuesta SSE y valoración de respuestas |
 
 ## Flujo de un mensaje
 
