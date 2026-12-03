@@ -1,3 +1,5 @@
+"""Copia en memoria del restaurante de demo, sin escribir en la base."""
+
 import contextlib
 import random
 import unicodedata

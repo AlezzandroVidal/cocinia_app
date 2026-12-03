@@ -1,3 +1,5 @@
+"""Tool del personal para agotar o reactivar un plato."""
+
 from typing import Any
 from uuid import UUID
 
@@ -16,6 +18,7 @@ class SetAvailabilityArgs(BaseModel):
     available: bool
 
 
+# waiter, kitchen, admin · agota o reactiva un plato · sin confirmación
 async def set_item_availability(ctx: ToolContext, args: SetAvailabilityArgs) -> dict[str, Any]:
     item = await run_db(
         lambda: set_availability(ctx.db, ctx.restaurant_id, str(args.item_id), args.available)

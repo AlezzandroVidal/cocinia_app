@@ -1,3 +1,5 @@
+"""Tools de reservas: clima (API externa), reservar y listar reservas del día."""
+
 from datetime import date, datetime, time
 from typing import Any, Literal
 
@@ -31,6 +33,7 @@ async def _forecast(ctx: ToolContext, info: dict, moment: datetime) -> weather.F
     return await weather.forecast_at(info["latitude"], info["longitude"], info["timezone"], moment)
 
 
+# customer, waiter, admin · pronóstico del clima · sin confirmación
 async def check_weather(ctx: ToolContext, args: WhenArgs) -> dict[str, Any]:
     info = await run_db(lambda: service.restaurant_info(ctx.db, ctx.restaurant_id))
     forecast = await _forecast(ctx, info, args.moment)
@@ -53,6 +56,7 @@ class ReservationArgs(WhenArgs):
     notes: str | None = Field(default=None, max_length=300)
 
 
+# customer, waiter, admin · reserva una mesa · sin confirmación
 async def create_reservation(ctx: ToolContext, args: ReservationArgs) -> dict[str, Any]:
     settings = get_settings()
     info = await run_db(lambda: service.restaurant_info(ctx.db, ctx.restaurant_id))
@@ -86,6 +90,7 @@ class DayArgs(BaseModel):
     date: date
 
 
+# waiter, admin · reservas de un día · sin confirmación
 async def list_reservations(ctx: ToolContext, args: DayArgs) -> dict[str, Any]:
     rows = await run_db(lambda: service.list_for_day(ctx.db, ctx.restaurant_id, args.date))
     info = await run_db(lambda: service.restaurant_info(ctx.db, ctx.restaurant_id))

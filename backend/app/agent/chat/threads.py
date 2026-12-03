@@ -1,3 +1,5 @@
+"""Hilos del chat: lista, títulos, ocultar y rehacer desde un mensaje editado."""
+
 from datetime import UTC, datetime
 from typing import Any
 
@@ -35,6 +37,7 @@ def _require(db: Client, ctx: ToolContext, conversation_id: str) -> None:
 
 
 def list_threads(db: Client, ctx: ToolContext) -> list[Row]:
+    """Hilos visibles para quien pregunta, del más reciente al más antiguo."""
     rows = _visible(db, ctx).order("created_at", desc=True).limit(LIST_LIMIT).execute().data
     if not rows:
         return []
@@ -67,6 +70,7 @@ def list_threads(db: Client, ctx: ToolContext) -> list[Row]:
 
 
 def thread_messages(db: Client, ctx: ToolContext, conversation_id: str) -> list[Row]:
+    """Mensajes de un hilo para mostrar en pantalla."""
     _require(db, ctx, conversation_id)
     rows = (
         db.table("messages")
@@ -85,11 +89,13 @@ def thread_messages(db: Client, ctx: ToolContext, conversation_id: str) -> list[
 
 
 def rename(db: Client, ctx: ToolContext, conversation_id: str, title: str) -> None:
+    """Cambia el título de un hilo."""
     _require(db, ctx, conversation_id)
     db.table("conversations").update({"title": title}).eq("id", conversation_id).execute()
 
 
 def hide(db: Client, ctx: ToolContext, conversation_id: str) -> None:
+    """Oculta un hilo sin borrarlo."""
     _require(db, ctx, conversation_id)
     db.table("conversations").update({"hidden_at": _now()}).eq("id", conversation_id).execute()
 

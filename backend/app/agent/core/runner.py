@@ -1,3 +1,7 @@
+"""Corazón del agente · Bucle: pregunta → LLM → tools → LLM… → respuesta final.
+
+Máximo MAX_STEPS vueltas para que el modelo no quede en un ciclo infinito."""
+
 import json
 from collections.abc import AsyncIterator
 from time import perf_counter
@@ -23,6 +27,7 @@ async def run_agent(
     history: list[dict[str, str]],
     user_message: str,
 ) -> AsyncIterator[AgentEvent]:
+    """Ejecuta el agente y emite eventos mientras responde."""
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": system_prompt(ctx.role)},
         *history,
@@ -31,6 +36,7 @@ async def run_agent(
     schemas = registry.schemas(ctx.role)
 
     for _ in range(MAX_STEPS):
+        # ── 1. El LLM responde: texto o pide tools ────────────────────
         started = perf_counter()
         provider, stream = await llm.stream(messages, schemas)
         step = StepAccumulator()
@@ -53,10 +59,12 @@ async def run_agent(
                 "failover": provider.name != getattr(llm, "primary", provider.name),
             },
         )
+        # ── 2. Sin tools pedidas: respuesta final ─────────────────────
         if not step.tool_calls:
             yield AgentEvent("final", {"text": step.text or FALLBACK_REPLY})
             return
 
+        # ── 3. Ejecutar cada tool y devolver su resultado al LLM ──────
         messages.append(step.assistant_message())
         for call in step.tool_calls:
             result = await registry.run(ctx, call.name, call.arguments)

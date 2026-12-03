@@ -1,3 +1,5 @@
+"""Tools del admin para gestionar personal: listar, invitar y desactivar."""
+
 from typing import Any, Literal
 
 from pydantic import BaseModel, EmailStr, Field
@@ -16,6 +18,7 @@ class NoArgs(BaseModel):
     pass
 
 
+# admin · lista el personal · sin confirmación
 async def list_staff(ctx: ToolContext, _: NoArgs) -> dict[str, Any]:
     people = await run_db(lambda: staff.list_staff(ctx.db, ctx.restaurant_id))
     return {
@@ -37,6 +40,7 @@ class InviteArgs(BaseModel):
     role: Literal["admin", "waiter", "kitchen"]
 
 
+# admin · invita a una persona · confirma el admin
 async def invite_staff(ctx: ToolContext, args: InviteArgs) -> dict[str, Any]:
     # La contraseña temporal solo la ve quien confirma: no pasa por el chat ni por el historial
     return confirm_action(
@@ -52,6 +56,7 @@ class DeactivateArgs(BaseModel):
     email: EmailStr
 
 
+# admin · desactiva a una persona · confirma el admin
 async def deactivate_staff(ctx: ToolContext, args: DeactivateArgs) -> dict[str, Any]:
     people = await run_db(lambda: staff.list_staff(ctx.db, ctx.restaurant_id))
     person = next((p for p in people if (p["email"] or "").lower() == args.email.lower()), None)

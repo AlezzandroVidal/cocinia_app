@@ -1,3 +1,6 @@
+"""Platos ficticios para mezclar con la carta real y probar generalización."""
+
+
 def _dish(name, category, price, description, ingredients, allergens):
     return {
         "name": name,

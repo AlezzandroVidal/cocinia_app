@@ -1,3 +1,7 @@
+"""Cliente LLM · Habla con varios proveedores compatibles con OpenAI.
+
+Si uno falla (cuota, caída) pasa al siguiente: failover. Embeddings siempre con Gemini."""
+
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from functools import lru_cache
@@ -63,6 +67,7 @@ def _ollama(settings: Settings) -> Provider:
 
 
 def build_providers(settings: Settings) -> list[Provider]:
+    """Lista de proveedores configurados, en el orden de LLM_ORDER."""
     keys = {
         "gemini": settings.gemini_api_key,
         "groq": settings.groq_api_key,
@@ -94,15 +99,18 @@ class LLMClient:
 
     @property
     def primary(self) -> str | None:
+        """Nombre del primer proveedor disponible."""
         return self._providers[0].name if self._providers else None
 
     @property
     def model(self) -> str | None:
+        """Modelo del primer proveedor disponible."""
         return self._providers[0].model if self._providers else None
 
     async def stream(
         self, messages: list[dict[str, Any]], tools: list[dict[str, Any]] | None = None
     ) -> tuple[Provider, AsyncIterator[Any]]:
+        """Pide una respuesta en streaming, con failover entre proveedores."""
         for provider in self._providers:
             extra = {"tools": tools} if tools else {}
             try:
@@ -115,6 +123,7 @@ class LLMClient:
         raise LLMUnavailableError
 
     async def describe_image(self, prompt: str, data_url: str) -> str:
+        """Describe una imagen con el primer proveedor que soporte visión."""
         gemini = next((p for p in self._providers if p.name == "gemini"), None)
         if gemini is None:
             raise LLMUnavailableError("Se requiere Gemini para leer imágenes")
@@ -131,6 +140,7 @@ class LLMClient:
         return response.choices[0].message.content or ""
 
     async def embed(self, texts: list[str]) -> list[list[float]]:
+        """Convierte textos en vectores de 768 dimensiones con Gemini."""
         gemini = next((p for p in self._providers if p.name == "gemini"), None)
         if gemini is None:
             raise LLMUnavailableError("Se requiere Gemini para embeddings")
@@ -147,5 +157,6 @@ class LLMClient:
 
 @lru_cache
 def get_llm() -> LLMClient:
+    """Cliente LLM compartido por toda la app."""
     settings = get_settings()
     return LLMClient(build_providers(settings), settings)

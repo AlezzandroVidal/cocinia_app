@@ -1,3 +1,5 @@
+"""Escenarios de mozo, cocina y admin."""
+
 from app.modules.orders import service as orders
 from scripts.training.conversation import Conversation, ToolFailedError
 from scripts.training.data.world import World

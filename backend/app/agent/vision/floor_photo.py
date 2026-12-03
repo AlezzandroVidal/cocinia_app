@@ -1,3 +1,5 @@
+"""Lee el plano del salón desde una foto y propone mesas numeradas."""
+
 from typing import Literal
 
 from pydantic import BaseModel, Field, ValidationError
@@ -43,6 +45,7 @@ def _clamp(value: float, low: float, high: float) -> float:
 
 
 def to_plan(seen: SeenTable) -> ProposedTable:
+    """Pasa una mesa vista en la foto a coordenadas del plano."""
     width = _clamp(seen.width * PLAN_WIDTH, MIN_SIDE, MAX_SIDE)
     height = _clamp(seen.height * PLAN_HEIGHT, MIN_SIDE, MAX_SIDE)
     if seen.shape == "round":
@@ -57,6 +60,7 @@ def to_plan(seen: SeenTable) -> ProposedTable:
 
 
 def reading_order(tables: list[ProposedTable]) -> list[ProposedTable]:
+    """Ordena las mesas por filas, de izquierda a derecha."""
     # Así la mesa 1 queda arriba a la izquierda y la numeración sigue las filas del salón
     rows: list[list[ProposedTable]] = []
     for table in sorted(tables, key=lambda t: t.pos_y):
@@ -68,6 +72,7 @@ def reading_order(tables: list[ProposedTable]) -> list[ProposedTable]:
 
 
 def parse_floor(text: str) -> list[ProposedTable]:
+    """Valida las mesas que devolvió el LLM."""
     raw = load_json(text)
     if raw is None:
         raise DomainError("unreadable_floor", "No pude leer el salón; prueba con otra foto")
@@ -83,4 +88,5 @@ def parse_floor(text: str) -> list[ProposedTable]:
 
 
 async def read_floor_photo(llm: LLMClient, image: bytes, mime: str) -> list[ProposedTable]:
+    """Mesas propuestas a partir de una foto del salón."""
     return parse_floor(await describe_photo(llm, PROMPT, image, mime))

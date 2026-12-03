@@ -1,3 +1,5 @@
+"""Arma un ejemplo de entrenamiento ejecutando las tools reales sobre datos en memoria."""
+
 import json
 from datetime import date
 from typing import Any

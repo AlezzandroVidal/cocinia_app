@@ -1,3 +1,5 @@
+"""Importa la carta desde una foto: el LLM devuelve platos que se validan."""
+
 from decimal import Decimal
 
 from pydantic import BaseModel, Field, ValidationError, field_validator
@@ -45,6 +47,7 @@ class ImportedMenu(BaseModel):
 
 
 def parse_menu(text: str) -> list[ImportedItem]:
+    """Valida los platos que devolvió el LLM."""
     raw = load_json(text)
     if raw is None:
         raise DomainError(
@@ -62,4 +65,5 @@ def parse_menu(text: str) -> list[ImportedItem]:
 
 
 async def read_menu_photo(llm: LLMClient, image: bytes, mime: str) -> list[ImportedItem]:
+    """Platos detectados en una foto de la carta."""
     return parse_menu(await describe_photo(llm, PROMPT, image, mime))

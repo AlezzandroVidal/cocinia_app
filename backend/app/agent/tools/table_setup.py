@@ -1,3 +1,5 @@
+"""Tool del admin para crear mesas."""
+
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -13,6 +15,7 @@ class CreateTablesArgs(BaseModel):
     seats: int = Field(default=4, ge=1, le=20)
 
 
+# admin · crea mesas nuevas · sin confirmación
 async def create_tables(ctx: ToolContext, args: CreateTablesArgs) -> dict[str, Any]:
     rows = await run_db(
         lambda: create_tables_service(ctx.db, ctx.restaurant_id, args.count, args.seats)

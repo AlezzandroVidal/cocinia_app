@@ -1,3 +1,5 @@
+"""Paso 1 del RAG · Extrae el texto de un archivo y lo corta en fragmentos de ~300 palabras."""
+
 from io import BytesIO
 
 from pypdf import PdfReader
@@ -12,6 +14,7 @@ SUPPORTED = (".txt", ".md", ".pdf")
 
 
 def chunk_text(text: str, size: int = CHUNK_WORDS, overlap: int = OVERLAP_WORDS) -> list[str]:
+    """Corta un texto en fragmentos con solapamiento."""
     words = text.split()
     if len(words) <= size:
         return [" ".join(words)] if words else []
@@ -20,6 +23,7 @@ def chunk_text(text: str, size: int = CHUNK_WORDS, overlap: int = OVERLAP_WORDS)
 
 
 def extract_text(filename: str, content: bytes) -> str:
+    """Texto plano de un PDF, TXT o MD."""
     if filename.lower().endswith(".pdf"):
         try:
             reader = PdfReader(BytesIO(content))

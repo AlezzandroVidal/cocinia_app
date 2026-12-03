@@ -1,3 +1,5 @@
+"""Tool del admin con el reporte de ventas (consultas predefinidas, sin SQL libre)."""
+
 from typing import Any, Literal
 
 from pydantic import BaseModel
@@ -15,6 +17,7 @@ class PeriodArgs(BaseModel):
     period: Literal["today", "week", "month"] = "week"
 
 
+# admin · reporte de ventas · sin confirmación
 async def sales_report(ctx: ToolContext, args: PeriodArgs) -> dict[str, Any]:
     # Consultas predefinidas: el modelo nunca escribe SQL
     report = await run_db(

@@ -1,3 +1,5 @@
+"""Tools de cocina y salón sobre pedidos activos: ver la cola y cambiar estados."""
+
 from datetime import UTC, datetime
 from typing import Any, Literal
 from uuid import UUID
@@ -18,6 +20,7 @@ PAGE = Page(limit=50, offset=0)
 
 
 def minutes_since(iso: str) -> int:
+    """Minutos transcurridos desde una fecha ISO."""
     return int((datetime.now(UTC) - datetime.fromisoformat(iso)).total_seconds() // 60)
 
 
@@ -35,6 +38,7 @@ class NoArgs(BaseModel):
     pass
 
 
+# waiter, kitchen, admin · lista pedidos activos · sin confirmación
 async def list_active_orders(ctx: ToolContext, _: NoArgs) -> dict[str, Any]:
     active = await run_db(lambda: orders.list_orders(ctx.db, ctx.restaurant_id, ACTIVE, PAGE))
     return {"orders": [_compact(o) for o in active]}
@@ -69,6 +73,7 @@ def _pick_order(ctx: ToolContext, args: UpdateStatusArgs) -> dict[str, Any]:
     return candidates[0]
 
 
+# waiter, kitchen, admin · cambia el estado · confirmación solo al cancelar
 async def update_order_status(ctx: ToolContext, args: UpdateStatusArgs) -> dict[str, Any]:
     order = await run_db(lambda: _pick_order(ctx, args))
     if args.status == "cancelled":
