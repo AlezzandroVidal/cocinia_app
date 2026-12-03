@@ -26,6 +26,54 @@ cocinia/
 └── CLAUDE.md         Reglas del proyecto para Claude Code
 ```
 
+## Cómo está organizado el código
+
+La parte de IA vive en `backend/app/agent/`, con una carpeta por pieza:
+
+```
+backend/app/agent/
+├── api/        Endpoints del chat (SSE) y de los hilos
+├── core/       runner.py (bucle LLM ↔ tools) · prompts.py · stream.py · events.py
+├── llm/        client.py: proveedores con failover y embeddings · model_card.json
+├── rag/        1. chunking.py · 1b. menu_chunks.py · 2. embeddings.py · 3. retrieval.py
+├── tools/      registry.py (valida rol y argumentos) · context.py · shared.py
+│               + una tool por dominio: menu, knowledge, ordering, call_waiter,
+│                 menu_availability, table_setup, floor_orders, floor_service,
+│                 staff, reservations, reports
+├── chat/       conversations.py · threads.py · attachments.py
+└── vision/     Leer la carta o el plano del salón desde una foto
+
+backend/scripts/training/   Dataset del modelo propio (scenarios/, data/, kaggle_shared/)
+training/                   Entrenamiento en Kaggle y Modelfile de Ollama
+supabase/migrations/        SQL; la búsqueda híbrida está en *_hybrid_search.sql
+```
+
+Flujo de una pregunta:
+
+```
+Pregunta
+   │
+   ▼
+api/chat_router.py ──► core/runner.py ──► llm/client.py (LLM)
+                            ▲                   │
+                            │          ¿pide una tool?
+                            │          no │      │ sí
+                            │             ▼      ▼
+                            │       Respuesta  tools/registry.py ── ¿el rol puede? ¿args válidos?
+                            │       (SSE)              │
+                            │                          ▼
+                            │                   tools/<dominio>.py
+                            │                          │
+                            │          si es search_knowledge (RAG):
+                            │            rag/retrieval.py
+                            │              → embedding de la pregunta (Gemini, 768 dim.)
+                            │              → match_knowledge_hybrid: pgvector + texto
+                            │              → fusión RRF
+                            │              → umbral de similitud
+                            │                          │
+                            └──────── resultado ───────┘   (máximo 6 vueltas)
+```
+
 ## Arranque en Codespaces
 
 1. Sube este repo a GitHub y abre un Codespace. `scripts/setup.sh` instala todo solo.
