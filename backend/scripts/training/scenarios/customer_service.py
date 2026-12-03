@@ -1,8 +1,8 @@
 from datetime import date, timedelta
 
 from scripts.training.conversation import Conversation, ToolFailedError
+from scripts.training.data.world import World, fake_weather
 from scripts.training.gen import NAMES, Gen, find, money
-from scripts.training.world import World, fake_weather
 
 WEEKDAYS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
 FAQ = {

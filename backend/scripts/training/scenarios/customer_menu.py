@@ -1,4 +1,5 @@
 from scripts.training.conversation import Conversation
+from scripts.training.data.world import World
 from scripts.training.gen import (
     ALLERGEN_WORDS,
     UNKNOWN_ALLERGENS,
@@ -8,7 +9,6 @@ from scripts.training.gen import (
     money,
     query_for,
 )
-from scripts.training.world import World
 
 
 async def allergy(c: Conversation, w: World, g: Gen) -> None:
