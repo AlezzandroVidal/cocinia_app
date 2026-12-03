@@ -1,3 +1,5 @@
+"""Endpoints del admin para la base de conocimiento del RAG."""
+
 from typing import Annotated
 from uuid import UUID
 

@@ -1,3 +1,5 @@
+"""Tools del RAG: buscar en la base de conocimiento y proponer guardar documentos."""
+
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
@@ -14,6 +16,7 @@ class SearchKnowledgeArgs(BaseModel):
     query: str = Field(min_length=2, max_length=200)
 
 
+# customer, waiter, admin · consulta el RAG · sin confirmación
 async def search_knowledge(ctx: ToolContext, args: SearchKnowledgeArgs) -> dict[str, Any]:
     chunks = await retrieve(ctx, args.query)
     if not chunks:
@@ -30,6 +33,7 @@ class SaveKnowledgeArgs(BaseModel):
     source: Literal["faq", "politicas", "documento"] = "documento"
 
 
+# admin · propone guardar un documento en el RAG · confirma el admin
 async def save_to_knowledge(ctx: ToolContext, args: SaveKnowledgeArgs) -> dict[str, Any]:
     # Cambia lo que el agente responde a los clientes: lo confirma el admin con un botón
     return confirm_action(

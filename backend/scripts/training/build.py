@@ -1,3 +1,5 @@
+"""Entrada de `make train-data`: genera los ejemplos y los divide en splits."""
+
 import argparse
 import asyncio
 import json

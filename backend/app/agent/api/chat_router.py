@@ -1,3 +1,5 @@
+"""Entrada del chat · Recibe la pregunta, arranca el runner y la devuelve en streaming (SSE)."""
+
 import json
 from collections.abc import AsyncIterator
 from dataclasses import replace
@@ -46,10 +48,12 @@ class RatingIn(BaseModel):
 
 @lru_cache
 def get_registry() -> ToolRegistry:
+    """Registry único de tools, creado una sola vez."""
     return build_registry()
 
 
 def tool_context(actor: Actor, db: Client, llm: LLMClient | None = None) -> ToolContext:
+    """Arma el ToolContext a partir de quien llama (mesa o personal)."""
     return ToolContext(
         db=db,
         restaurant_id=actor.restaurant_id,

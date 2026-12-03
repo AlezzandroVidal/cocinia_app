@@ -1,3 +1,5 @@
+"""Tool del comensal para llamar al mozo o pedir la cuenta."""
+
 from typing import Any, Literal
 
 from pydantic import BaseModel
@@ -12,6 +14,7 @@ class CallWaiterArgs(BaseModel):
     kind: Literal["waiter", "bill"] = "waiter"
 
 
+# customer · llama al mozo o pide la cuenta · sin confirmación
 async def call_waiter(ctx: ToolContext, args: CallWaiterArgs) -> dict[str, Any]:
     session = ctx.table_session()
     await run_db(lambda: create_call(ctx.db, ctx.restaurant_id, session, args.kind))

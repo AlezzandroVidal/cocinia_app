@@ -1,3 +1,5 @@
+"""Prompt de sistema · Reglas comunes más instrucciones propias de cada rol."""
+
 from datetime import date
 
 PROMPT_VERSION = "v5"
@@ -63,6 +65,7 @@ _ROLES = {
 
 
 def system_prompt(role: str, today: date | None = None) -> str:
+    """Prompt de sistema para un rol y una fecha."""
     # La fecha permite entender «mañana» o «el viernes» al reservar
     day = (today or date.today()).isoformat()
     return f"{_BASE}\n\n{_ROLES[role].replace('{today}', day)}\nFecha de hoy: {day}."

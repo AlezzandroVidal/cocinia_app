@@ -1,3 +1,5 @@
+"""Tools del salón: llamados, abrir y cerrar mesas, y resumen del servicio."""
+
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -13,6 +15,7 @@ from app.modules.sessions import service as sessions
 WAIT_ALERT_MINUTES = 15
 
 
+# waiter, admin · lista llamados pendientes · sin confirmación
 async def list_open_calls(ctx: ToolContext, _: NoArgs) -> dict[str, Any]:
     pending = await run_db(lambda: calls.list_open_calls(ctx.db, ctx.restaurant_id, PAGE))
     return {
@@ -31,6 +34,7 @@ class TableArgs(BaseModel):
     table_number: int = Field(ge=1)
 
 
+# waiter, admin · marca llamados como atendidos · sin confirmación
 async def resolve_call(ctx: ToolContext, args: TableArgs) -> dict[str, Any]:
     def work() -> int:
         pending = calls.list_open_calls(ctx.db, ctx.restaurant_id, PAGE)
@@ -42,12 +46,14 @@ async def resolve_call(ctx: ToolContext, args: TableArgs) -> dict[str, Any]:
     return {"resolved": await run_db(work)}
 
 
+# waiter, admin · abre una mesa libre · sin confirmación
 async def open_table(ctx: ToolContext, args: TableArgs) -> dict[str, Any]:
     table = await run_db(lambda: table_by_number(ctx.db, ctx.restaurant_id, args.table_number))
     await run_db(lambda: sessions.open_session(ctx.db, ctx.restaurant_id, table["id"], ctx.user_id))
     return {"ok": True, "table": args.table_number}
 
 
+# waiter, admin · prepara cobro y cierre · confirma la persona
 async def close_table(ctx: ToolContext, args: TableArgs) -> dict[str, Any]:
     def find() -> dict[str, Any]:
         table = table_by_number(ctx.db, ctx.restaurant_id, args.table_number)
@@ -62,6 +68,7 @@ async def close_table(ctx: ToolContext, args: TableArgs) -> dict[str, Any]:
     )
 
 
+# waiter, admin · resume el servicio · sin confirmación
 async def service_summary(ctx: ToolContext, _: NoArgs) -> dict[str, Any]:
     active = (await list_active_orders(ctx, NoArgs()))["orders"]
     pending_calls = (await list_open_calls(ctx, NoArgs()))["calls"]

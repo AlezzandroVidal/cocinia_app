@@ -1,3 +1,5 @@
+"""Escenarios del comensal sobre la carta y alergias."""
+
 from scripts.training.conversation import Conversation
 from scripts.training.data.world import World
 from scripts.training.gen import (

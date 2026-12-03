@@ -1,3 +1,5 @@
+"""Pares en español de OASST1 para mantener la fluidez general."""
+
 import csv
 import random
 import sys

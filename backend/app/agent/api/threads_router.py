@@ -1,3 +1,5 @@
+"""Endpoints de los hilos del chat: listar, renombrar, ocultar y adjuntar."""
+
 from typing import Annotated, Literal
 from uuid import UUID
 

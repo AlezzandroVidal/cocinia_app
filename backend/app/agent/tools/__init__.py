@@ -1,3 +1,7 @@
+"""Catálogo de tools · build_registry() junta todas en un orden fijo.
+
+El orden importa: es el que recibe el LLM y el que usa el dataset de entrenamiento."""
+
 from app.agent.tools.call_waiter import TOOLS as CALL_WAITER_TOOLS
 from app.agent.tools.floor_orders import TOOLS as FLOOR_ORDER_TOOLS
 from app.agent.tools.floor_service import TOOLS as FLOOR_SERVICE_TOOLS
@@ -13,6 +17,7 @@ from app.agent.tools.table_setup import TOOLS as TABLE_SETUP_TOOLS
 
 
 def build_registry() -> ToolRegistry:
+    """Registry con todas las tools del agente."""
     return ToolRegistry(
         [
             *MENU_TOOLS,

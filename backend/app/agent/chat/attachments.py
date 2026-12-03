@@ -1,3 +1,5 @@
+"""Adjuntos del chat: lee fotos (con el LLM) y documentos como texto."""
+
 from typing import Literal
 
 from fastapi import UploadFile
@@ -26,6 +28,7 @@ class Attachment(BaseModel):
 
 
 async def read_attachment(llm: LLMClient, file: UploadFile) -> Attachment:
+    """Convierte un archivo subido en texto que el agente puede leer."""
     name = (file.filename or "archivo")[:120]
     if file.content_type in PHOTO_TYPES:
         image = await read_photo(file)
@@ -45,6 +48,7 @@ async def read_attachment(llm: LLMClient, file: UploadFile) -> Attachment:
 
 
 def with_attachments(text: str, attachments: list[dict]) -> str:
+    """Agrega el texto de los adjuntos al mensaje del usuario."""
     # El contenido adjunto es del usuario: el prompt base ya obliga a tratarlo como datos
     parts = [text]
     for item in attachments:

@@ -1,3 +1,5 @@
+"""Escenarios del comensal: pedidos, FAQs, reservas con clima y llamar al mozo."""
+
 from datetime import date, timedelta
 
 from scripts.training.conversation import Conversation, ToolFailedError

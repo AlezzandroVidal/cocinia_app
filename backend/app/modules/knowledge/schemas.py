@@ -1,3 +1,5 @@
+"""Esquemas de entrada y salida de la base de conocimiento."""
+
 from datetime import datetime
 from typing import Any, Literal
 from uuid import UUID

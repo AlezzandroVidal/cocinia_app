@@ -1,3 +1,5 @@
+"""Paso 1b del RAG · Convierte cada plato de la carta en un fragmento de texto buscable."""
+
 from typing import Any
 
 from supabase import Client
@@ -9,6 +11,7 @@ MENU_SOURCE = "menu"
 
 
 def menu_chunk(item: Row, category: str) -> str:
+    """Texto de un plato tal como lo verá el buscador."""
     allergens = ", ".join(item["allergens"]) or "ninguno registrado"
     price = to_money(item["price"])
     return (
@@ -33,6 +36,7 @@ def _chunk_row(restaurant_id: str, item: Row, category: str) -> Row:
 
 
 def rebuild_menu_chunks(db: Client, restaurant_id: str) -> int:
+    """Rehace los fragmentos de toda la carta."""
     categories = _categories(db, restaurant_id)
     items = db.table("menu_items").select("*").eq("restaurant_id", restaurant_id).execute().data
     chunks = db.table("knowledge_chunks")
@@ -44,6 +48,7 @@ def rebuild_menu_chunks(db: Client, restaurant_id: str) -> int:
 
 
 def refresh_menu_item(db: Client, restaurant_id: str, item_id: str) -> None:
+    """Rehace el fragmento de un solo plato tras editarlo."""
     (
         db.table("knowledge_chunks")
         .delete()

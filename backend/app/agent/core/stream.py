@@ -1,3 +1,5 @@
+"""Junta los trozos del streaming del LLM en texto y llamadas a tools completas."""
+
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -19,6 +21,7 @@ class StepAccumulator:
     tokens_out: int | None = None
 
     def add(self, chunk: Any) -> str:
+        """Suma un trozo del stream y devuelve el texto nuevo."""
         usage = getattr(chunk, "usage", None)
         if usage:
             self.tokens_in, self.tokens_out = usage.prompt_tokens, usage.completion_tokens
@@ -48,9 +51,11 @@ class StepAccumulator:
 
     @property
     def tool_calls(self) -> list[ToolCall]:
+        """Llamadas a tools completas, en orden."""
         return [self.calls[i] for i in sorted(self.calls)]
 
     def assistant_message(self) -> dict[str, Any]:
+        """Mensaje del asistente para devolverle al LLM en la siguiente vuelta."""
         return {
             "role": "assistant",
             "content": self.text or None,

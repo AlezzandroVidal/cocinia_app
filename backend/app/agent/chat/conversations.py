@@ -1,3 +1,5 @@
+"""Guarda y recupera los mensajes de una conversación (memoria del agente)."""
+
 from typing import Any
 
 from supabase import Client
@@ -11,6 +13,7 @@ HISTORY_LIMIT = 20
 
 
 def owned(db: Client, ctx: ToolContext, conversation_id: str) -> bool:
+    """Indica si la conversación pertenece a quien pregunta."""
     query = (
         db.table("conversations")
         .select("id")
@@ -26,6 +29,7 @@ def owned(db: Client, ctx: ToolContext, conversation_id: str) -> bool:
 
 
 def resolve(db: Client, ctx: ToolContext, conversation_id: str | None) -> str:
+    """Devuelve la conversación a continuar o crea una nueva."""
     if conversation_id and owned(db, ctx, conversation_id):
         return conversation_id
     row = {
@@ -39,6 +43,7 @@ def resolve(db: Client, ctx: ToolContext, conversation_id: str | None) -> str:
 
 
 def history(db: Client, conversation_id: str) -> list[dict[str, str]]:
+    """Últimos mensajes de la conversación, en formato del LLM."""
     rows = (
         db.table("messages")
         .select("role, content, attachments")
@@ -58,6 +63,7 @@ def history(db: Client, conversation_id: str) -> list[dict[str, str]]:
 
 
 def save(db: Client, conversation_id: str, role: str, content: str, **metrics: Any) -> int:
+    """Guarda un mensaje con sus métricas y devuelve su id."""
     row = {
         "conversation_id": conversation_id,
         "role": role,
@@ -69,6 +75,7 @@ def save(db: Client, conversation_id: str, role: str, content: str, **metrics: A
 
 
 def rate(db: Client, ctx: ToolContext, message_id: int, rating: int | None) -> None:
+    """Guarda la valoración (👍/👎) de una respuesta."""
     rows = (
         db.table("messages")
         .select("conversation_id")
