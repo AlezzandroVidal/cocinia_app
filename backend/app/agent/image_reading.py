@@ -3,7 +3,7 @@ import json
 import re
 from typing import Any
 
-from app.agent.llm import LLMClient
+from app.agent.llm.client import LLMClient
 
 
 def json_block(text: str) -> str:

@@ -12,7 +12,7 @@ from supabase import Client
 from app.agent import conversations, threads
 from app.agent.attachments import MAX_ATTACHMENTS, Attachment, with_attachments
 from app.agent.events import AgentEvent
-from app.agent.llm import LLMClient, LLMUnavailableError, get_llm
+from app.agent.llm.client import LLMClient, LLMUnavailableError, get_llm
 from app.agent.runner import run_agent
 from app.agent.sse import sse
 from app.agent.tools import build_registry

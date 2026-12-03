@@ -7,7 +7,7 @@ from supabase import Client
 
 from app.agent import threads
 from app.agent.attachments import Attachment, read_attachment
-from app.agent.llm import LLMClient, LLMUnavailableError, get_llm
+from app.agent.llm.client import LLMClient, LLMUnavailableError, get_llm
 from app.agent.router import CurrentActor, tool_context
 from app.core.errors import llm_unavailable
 from app.core.rate_limit import chat_limit, limiter

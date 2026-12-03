@@ -3,7 +3,7 @@ from decimal import Decimal
 from pydantic import BaseModel, Field, ValidationError, field_validator
 
 from app.agent.image_reading import describe_photo, load_json
-from app.agent.llm import LLMClient
+from app.agent.llm.client import LLMClient
 from app.core.errors import DomainError
 from app.core.money import Money
 from app.modules.menu.schemas import ALLERGENS

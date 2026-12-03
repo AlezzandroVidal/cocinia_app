@@ -4,7 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query, Response
 from supabase import Client
 
-from app.agent.llm import LLMClient, get_llm
+from app.agent.llm.client import LLMClient, get_llm
 from app.agent.rag.embeddings import embed_if_possible
 from app.core.config import get_settings
 from app.core.deps import Actor, require_roles

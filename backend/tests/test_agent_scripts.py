@@ -143,7 +143,7 @@ def test_evaluation_cases_are_well_formed():
 
 
 async def test_quota_errors_are_retried_before_failing():
-    from app.agent.llm import LLMUnavailableError
+    from app.agent.llm.client import LLMUnavailableError
     from scripts.eval_agent import evaluate_patiently
 
     class FlakyLLM(ScriptedLLM):

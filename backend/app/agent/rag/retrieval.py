@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from app.agent.llm import LLMUnavailableError
+from app.agent.llm.client import LLMUnavailableError
 from app.core.config import get_settings
 from app.db.client import run_db
 

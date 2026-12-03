@@ -4,7 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, File, Form, Response, UploadFile
 from supabase import Client
 
-from app.agent.llm import LLMClient, get_llm
+from app.agent.llm.client import LLMClient, get_llm
 from app.agent.rag.chunking import SUPPORTED, extract_text
 from app.agent.rag.embeddings import embed_if_possible
 from app.agent.rag.menu_chunks import rebuild_menu_chunks

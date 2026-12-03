@@ -1,6 +1,6 @@
 from supabase import Client
 
-from app.agent.llm import LLMClient, LLMUnavailableError
+from app.agent.llm.client import LLMClient, LLMUnavailableError
 
 BATCH = 50
 
