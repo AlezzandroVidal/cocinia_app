@@ -5,8 +5,8 @@ from typing import Any
 from app.agent.core.prompts import system_prompt
 from app.agent.tools.context import ToolContext
 from app.agent.tools.registry import ToolRegistry
+from scripts.training.data.world import World
 from scripts.training.gen import SkipExampleError
-from scripts.training.world import World
 
 Row = dict[str, Any]
 

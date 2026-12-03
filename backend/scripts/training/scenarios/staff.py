@@ -1,7 +1,7 @@
 from app.modules.orders import service as orders
 from scripts.training.conversation import Conversation, ToolFailedError
+from scripts.training.data.world import World
 from scripts.training.gen import Gen, find, query_for
-from scripts.training.world import World
 
 
 def seed_order(w: World, g: Gen, status: str = "pending") -> int:

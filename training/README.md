@@ -25,7 +25,7 @@ Requisitos: la CLI de Kaggle (`uv tool install kaggle --with six`) con el token 
 
 ## Mismo formato en entrenamiento y en Ollama
 
-`training/Modelfile` define una plantilla propia; `backend/scripts/training/prompt_format.py` genera exactamente el mismo texto para entrenar. Se verificó contra Ollama 0.40.16, comparando tokens de la ruta de chat con el texto armado en Python, en los 25 escenarios. Detalles que importan:
+`training/Modelfile` define una plantilla propia; `backend/scripts/training/kaggle_shared/prompt_format.py` genera exactamente el mismo texto para entrenar. Se verificó contra Ollama 0.40.16, comparando tokens de la ruta de chat con el texto armado en Python, en los 25 escenarios. Detalles que importan:
 
 - Las tools van en el mensaje de sistema, como JSON compacto de Go, solo con los campos que Ollama conoce.
 - `anyOf` se conserva con la opción `null`.

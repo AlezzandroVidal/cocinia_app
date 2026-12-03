@@ -8,14 +8,14 @@ from pathlib import Path
 from typing import Any
 
 from app.agent.tools import build_registry
-from scripts.training import customer_menu as menu
-from scripts.training import customer_service as service
-from scripts.training import staff
 from scripts.training.conversation import Conversation
-from scripts.training.dishes import TEST_DISHES, TRAIN_DISHES
-from scripts.training.external import load_oasst
+from scripts.training.data.dishes import TEST_DISHES, TRAIN_DISHES
+from scripts.training.data.external import load_oasst
+from scripts.training.data.world import build_world, load_snapshot
 from scripts.training.gen import Gen, SkipExampleError
-from scripts.training.world import build_world, load_snapshot
+from scripts.training.scenarios import customer_menu as menu
+from scripts.training.scenarios import customer_service as service
+from scripts.training.scenarios import staff
 
 Row = dict[str, Any]
 ROOT = Path(__file__).resolve().parents[3]

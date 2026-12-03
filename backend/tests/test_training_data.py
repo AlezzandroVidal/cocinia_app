@@ -2,7 +2,7 @@ import json
 
 from scripts.training import model_card
 from scripts.training.build import generate, write_splits
-from scripts.training.external import spanish_pairs
+from scripts.training.data.external import spanish_pairs
 from tests.fakes.data import RESTAURANT, demo_db
 
 KNOWLEDGE = [
