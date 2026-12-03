@@ -16,7 +16,8 @@ from app.agent.core.events import AgentEvent
 from app.agent.core.runner import run_agent
 from app.agent.llm.client import LLMClient, LLMUnavailableError, get_llm
 from app.agent.tools import build_registry
-from app.agent.tools.base import ToolContext, ToolRegistry
+from app.agent.tools.context import ToolContext
+from app.agent.tools.registry import ToolRegistry
 from app.core.deps import Actor, get_actor
 from app.core.rate_limit import chat_limit, limiter
 from app.db.client import get_db, run_db

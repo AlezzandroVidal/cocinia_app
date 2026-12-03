@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.agent.tools import build_registry
-from app.agent.tools.base import ToolContext
+from app.agent.tools.context import ToolContext
 from app.core.config import get_settings
 from app.core.deps import Actor, get_actor
 from app.core.errors import DomainError

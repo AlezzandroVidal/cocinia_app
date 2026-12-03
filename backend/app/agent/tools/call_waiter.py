@@ -2,7 +2,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel
 
-from app.agent.tools.base import Tool, ToolContext
+from app.agent.tools.context import ToolContext
+from app.agent.tools.registry import Tool
 from app.db.client import run_db
 from app.modules.calls.service import create_call
 

@@ -3,7 +3,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
-from app.agent.tools.base import Tool, ToolContext
+from app.agent.tools.context import ToolContext
+from app.agent.tools.registry import Tool
 from app.db.client import run_db
 from app.modules.orders import service as orders
 from app.modules.sessions.billing import build_bill

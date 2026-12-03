@@ -8,7 +8,7 @@ from app.db.client import run_db
 
 if TYPE_CHECKING:
     # Las tools importan este módulo: importarlas aquí sería circular
-    from app.agent.tools.base import ToolContext
+    from app.agent.tools.context import ToolContext
 
 Row = dict[str, Any]
 

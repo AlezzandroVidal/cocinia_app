@@ -3,27 +3,9 @@ from dataclasses import dataclass
 from typing import Any
 
 from pydantic import BaseModel, ValidationError
-from supabase import Client
 
+from app.agent.tools.context import ToolContext
 from app.core.errors import DomainError
-
-
-@dataclass(frozen=True)
-class ToolContext:
-    db: Client
-    restaurant_id: str
-    role: str
-    table_id: str | None = None
-    session_id: str | None = None
-    user_id: str | None = None
-    llm: Any = None
-    conversation_id: str | None = None
-
-    def table_session(self) -> dict[str, str]:
-        if self.table_id is None or self.session_id is None:
-            raise DomainError("no_table", "Solo disponible desde una mesa")
-        return {"id": self.session_id, "table_id": self.table_id}
-
 
 Handler = Callable[[ToolContext, Any], Awaitable[dict[str, Any]]]
 

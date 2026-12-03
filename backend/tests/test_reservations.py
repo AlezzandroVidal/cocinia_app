@@ -4,7 +4,7 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 
 from app.agent.tools import build_registry
-from app.agent.tools.base import ToolContext
+from app.agent.tools.context import ToolContext
 from app.core.config import get_settings
 from app.core.errors import DomainError
 from app.integrations import weather

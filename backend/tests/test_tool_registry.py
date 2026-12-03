@@ -1,7 +1,7 @@
 from unittest.mock import MagicMock
 
 from app.agent.tools import build_registry
-from app.agent.tools.base import ToolContext
+from app.agent.tools.context import ToolContext
 
 
 def make_ctx(role: str, table_id: str | None = None) -> ToolContext:

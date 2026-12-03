@@ -2,7 +2,8 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from app.agent.tools.base import Tool, ToolContext
+from app.agent.tools.context import ToolContext
+from app.agent.tools.registry import Tool
 from app.db.client import run_db
 from app.modules.tables.service import create_tables as create_tables_service
 

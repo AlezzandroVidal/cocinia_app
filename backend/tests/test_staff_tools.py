@@ -1,7 +1,7 @@
 import json
 
 from app.agent.tools import build_registry
-from app.agent.tools.base import ToolContext
+from app.agent.tools.context import ToolContext
 from app.modules.orders import service as orders
 from tests.fakes.auth import with_auth
 from tests.fakes.data import CHICHA, RESTAURANT, SESSION, SOLD_OUT, TABLE, demo_db, demo_session
