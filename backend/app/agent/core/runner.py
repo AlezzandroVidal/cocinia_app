@@ -9,7 +9,8 @@ from app.agent.core.events import AgentEvent
 from app.agent.core.prompts import system_prompt
 from app.agent.core.stream import StepAccumulator
 from app.agent.llm.client import LLMClient, LLMUnavailableError
-from app.agent.tools.base import ToolContext, ToolRegistry
+from app.agent.tools.context import ToolContext
+from app.agent.tools.registry import ToolRegistry
 
 MAX_STEPS = 6
 FALLBACK_REPLY = "No pude completar la solicitud. ¿Puedes reformularla?"

@@ -2,8 +2,9 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, EmailStr, Field
 
-from app.agent.tools.base import Tool, ToolContext
-from app.agent.tools.common import ADMIN, confirm_action
+from app.agent.tools.context import ToolContext
+from app.agent.tools.registry import Tool
+from app.agent.tools.shared import ADMIN, confirm_action
 from app.core.errors import not_found
 from app.db.client import run_db
 from app.modules.staff import service as staff

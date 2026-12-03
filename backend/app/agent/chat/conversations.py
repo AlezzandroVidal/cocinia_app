@@ -4,7 +4,7 @@ from supabase import Client
 
 from app.agent.chat.attachments import with_attachments
 from app.agent.core.prompts import PROMPT_VERSION
-from app.agent.tools.base import ToolContext
+from app.agent.tools.context import ToolContext
 from app.core.errors import not_found
 
 HISTORY_LIMIT = 20
