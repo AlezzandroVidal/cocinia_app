@@ -2,8 +2,8 @@ from typing import Any
 
 from supabase import Client
 
+from app.agent.rag.chunking import chunk_text
 from app.core.errors import not_found
-from app.modules.knowledge.chunking import chunk_text
 
 Row = dict[str, Any]
 COLUMNS = "id, source, content, metadata, created_at"

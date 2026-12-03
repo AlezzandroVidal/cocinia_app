@@ -5,10 +5,10 @@ from pydantic import BaseModel, Field
 
 from app.agent.image_reading import describe_photo
 from app.agent.llm import LLMClient
+from app.agent.rag.chunking import SUPPORTED, extract_text
 from app.core.errors import DomainError
 from app.core.photos import PHOTO_TYPES, read_photo
 from app.db.client import run_db
-from app.modules.knowledge.chunking import SUPPORTED, extract_text
 
 MAX_DOCUMENT_BYTES = 5 * 1024 * 1024
 MAX_ATTACHMENT_CHARS = 6000
