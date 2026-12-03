@@ -10,7 +10,7 @@ Ajuste fino con QLoRA de `unsloth/Llama-3.2-3B-Instruct` para que el agente use 
 | 2. Subir y entrenar | `make train-push` | Kaggle, GPU T4 (de 1 a 2 h) |
 | 3. Seguimiento | `make train-status` | — |
 | 4. Descargar | `make train-pull` | GGUF, métricas y curva de pérdida en `training/output/` |
-| 4b. Ficha | `make model-card` | `backend/app/agent/model_card.json`, que muestra el resumen del admin |
+| 4b. Ficha | `make model-card` | `backend/app/agent/llm/model_card.json`, que muestra el resumen del admin |
 | 5. Servir | `make model-create OLLAMA=~/.local/ollama/bin/ollama` | Ollama local |
 | 6. Usar | `OLLAMA_BASE_URL=http://localhost:11434/v1` y `ollama` en `LLM_ORDER` | Backend |
 
@@ -25,7 +25,7 @@ Requisitos: la CLI de Kaggle (`uv tool install kaggle --with six`) con el token 
 
 ## Mismo formato en entrenamiento y en Ollama
 
-`training/Modelfile` define una plantilla propia; `backend/scripts/training/prompt_format.py` genera exactamente el mismo texto para entrenar. Se verificó contra Ollama 0.40.16, comparando tokens de la ruta de chat con el texto armado en Python, en los 25 escenarios. Detalles que importan:
+`training/Modelfile` define una plantilla propia; `backend/scripts/training/kaggle_shared/prompt_format.py` genera exactamente el mismo texto para entrenar. Se verificó contra Ollama 0.40.16, comparando tokens de la ruta de chat con el texto armado en Python, en los 25 escenarios. Detalles que importan:
 
 - Las tools van en el mensaje de sistema, como JSON compacto de Go, solo con los campos que Ollama conoce.
 - `anyOf` se conserva con la opción `null`.

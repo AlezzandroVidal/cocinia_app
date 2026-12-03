@@ -1,4 +1,4 @@
-from app.agent.stream import StepAccumulator
+from app.agent.core.stream import StepAccumulator
 from tests.fakes.llm import text_step, tool_step
 
 

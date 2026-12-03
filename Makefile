@@ -81,7 +81,7 @@ OLLAMA ?= ollama
 
 train-data:
 	cd backend && uv run python -m scripts.training.build $(ARGS)
-	cp backend/scripts/training/prompt_format.py backend/scripts/training/offline_eval.py training/kaggle/dataset-metadata.json $(TRAIN_DATA)/
+	cp backend/scripts/training/kaggle_shared/prompt_format.py backend/scripts/training/kaggle_shared/offline_eval.py training/kaggle/dataset-metadata.json $(TRAIN_DATA)/
 
 train-push:
 	kaggle datasets create -p $(TRAIN_DATA) || kaggle datasets version -p $(TRAIN_DATA) -m "Datos regenerados"

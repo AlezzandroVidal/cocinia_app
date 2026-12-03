@@ -1,15 +1,18 @@
+"""Base de conocimiento · Guarda documentos ya fragmentados y lista o borra fragmentos."""
+
 from typing import Any
 
 from supabase import Client
 
+from app.agent.rag.chunking import chunk_text
 from app.core.errors import not_found
-from app.modules.knowledge.chunking import chunk_text
 
 Row = dict[str, Any]
 COLUMNS = "id, source, content, metadata, created_at"
 
 
 def list_chunks(db: Client, restaurant_id: str) -> Row:
+    """Fragmentos guardados del restaurante."""
     chunks = (
         db.table("knowledge_chunks")
         .select(COLUMNS)
@@ -35,6 +38,7 @@ def list_chunks(db: Client, restaurant_id: str) -> Row:
 
 
 def add_document(db: Client, restaurant_id: str, source: str, title: str, text: str) -> int:
+    """Fragmenta y guarda un documento; devuelve cuántos fragmentos creó."""
     rows = [
         {
             "restaurant_id": restaurant_id,
@@ -50,6 +54,7 @@ def add_document(db: Client, restaurant_id: str, source: str, title: str, text: 
 
 
 def delete_chunk(db: Client, restaurant_id: str, chunk_id: str) -> None:
+    """Borra un fragmento."""
     deleted = (
         db.table("knowledge_chunks")
         .delete()

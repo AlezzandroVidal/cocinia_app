@@ -1,7 +1,7 @@
 import json
 
 from app.agent.tools import build_registry
-from app.agent.tools.base import ToolContext
+from app.agent.tools.context import ToolContext
 from tests.fakes.data import CHICHA, LOMO, RESTAURANT, SESSION, SOLD_OUT, TABLE, demo_db
 
 registry = build_registry()

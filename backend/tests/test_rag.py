@@ -1,8 +1,8 @@
 from types import SimpleNamespace
 
-from app.agent.llm import LLMUnavailableError
-from app.agent.rag import retrieve
-from app.agent.tools.base import ToolContext
+from app.agent.llm.client import LLMUnavailableError
+from app.agent.rag.retrieval import retrieve
+from app.agent.tools.context import ToolContext
 from tests.fakes.data import RESTAURANT
 
 ROWS = [

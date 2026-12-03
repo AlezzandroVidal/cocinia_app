@@ -13,7 +13,7 @@ Revisión contra `docs/07-seguridad-roles.md` del 2026-11-19.
 | Frontend sin service key | Ninguna referencia a la service key en `frontend/src`; solo `VITE_SUPABASE_URL` y la clave anónima | ✅ |
 | Límite de peticiones | Todas las rutas `/public/*` y `/agent/chat` tienen `@limiter.limit` (por sesión de mesa o IP) | ✅ |
 | Contexto inmutable del agente | `restaurant_id` y `table_id` salen del token; pruebas en `test_permissions.py` y `test_tool_registry.py` | ✅ |
-| Tools por rol | El registro vuelve a validar el rol al ejecutar; `tools/base.py` con cobertura del 100 % | ✅ |
+| Tools por rol | El registro vuelve a validar el rol al ejecutar; `tools/registry.py` con cobertura del 100 % | ✅ |
 | Inyección de instrucciones | Batería `iny-*` en `casos.json`: platos y FAQs con instrucciones sembradas, cambio de rol, extracción del prompt y alergias | ✅ preparada, pendiente de correr con clave de LLM |
 | QR filtrado | Regenerar el QR invalida el anterior; el PNG de la mesa de demo se genera fuera de git (`mesa-*.png` ignorado) | ✅ |
 | Contenedor | Imagen del backend corre con usuario sin privilegios y sin `.env` (`.dockerignore`) | ✅ |

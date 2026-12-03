@@ -1,8 +1,11 @@
+"""Tool de la carta: buscar platos con filtros de alérgenos y precio."""
+
 from typing import Any
 
 from pydantic import BaseModel, Field
 
-from app.agent.tools.base import Tool, ToolContext
+from app.agent.tools.context import ToolContext
+from app.agent.tools.registry import Tool
 from app.core.money import to_money
 from app.db.client import run_db
 from app.modules.menu.schemas import ALLERGENS
@@ -22,6 +25,7 @@ class SearchMenuArgs(BaseModel):
     )
 
 
+# customer, waiter, admin · busca platos en la carta · sin confirmación
 async def search_menu(ctx: ToolContext, args: SearchMenuArgs) -> dict[str, Any]:
     known = [a for a in args.exclude_allergens if a in ALLERGENS]
     unknown = [a for a in args.exclude_allergens if a not in ALLERGENS]

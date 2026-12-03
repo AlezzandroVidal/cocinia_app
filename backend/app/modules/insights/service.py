@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 
 from supabase import Client
 
-from app.agent.llm import build_providers
+from app.agent.llm.client import build_providers
 from app.core.config import get_settings
 from app.core.money import to_money
 from app.modules.insights import metrics

@@ -1,8 +1,8 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app.agent.floor_vision import parse_floor
-from app.agent.llm import LLMUnavailableError, get_llm
+from app.agent.llm.client import LLMUnavailableError, get_llm
+from app.agent.vision.floor_photo import parse_floor
 from app.core.deps import Actor, get_actor
 from app.core.errors import DomainError
 from app.db.client import get_db

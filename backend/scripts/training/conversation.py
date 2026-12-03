@@ -1,11 +1,14 @@
+"""Arma un ejemplo de entrenamiento ejecutando las tools reales sobre datos en memoria."""
+
 import json
 from datetime import date
 from typing import Any
 
-from app.agent.prompts import system_prompt
-from app.agent.tools.base import ToolContext, ToolRegistry
+from app.agent.core.prompts import system_prompt
+from app.agent.tools.context import ToolContext
+from app.agent.tools.registry import ToolRegistry
+from scripts.training.data.world import World
 from scripts.training.gen import SkipExampleError
-from scripts.training.world import World
 
 Row = dict[str, Any]
 
@@ -15,7 +18,7 @@ class ToolFailedError(SkipExampleError):
 
 
 class Conversation:
-    """Arma un ejemplo con los mismos mensajes que construye app/agent/runner.py."""
+    """Arma un ejemplo con los mismos mensajes que construye app/agent/core/runner.py."""
 
     def __init__(
         self, registry: ToolRegistry, world: World, role: str, today: date, scenario: str

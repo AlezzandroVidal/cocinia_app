@@ -1,19 +1,20 @@
+"""Tools de reservas: clima (API externa), reservar y listar reservas del día."""
+
 from datetime import date, datetime, time
 from typing import Any, Literal
 
 from pydantic import BaseModel, EmailStr, Field
 
-from app.agent.tools.base import Tool, ToolContext
-from app.agent.tools.common import ADMIN, FRONT
+from app.agent.tools.context import ToolContext
+from app.agent.tools.registry import Tool
+from app.agent.tools.shared import FRONT
 from app.core.config import get_settings
 from app.db.client import run_db
 from app.integrations import weather
-from app.modules.reports.service import sales_report as build_sales_report
 from app.modules.reservations import service
 from app.modules.reservations.notify import human_date, send_confirmation
 
 BOOKING = frozenset({"customer", "waiter", "admin"})
-PERIOD_DAYS = {"today": 1, "week": 7, "month": 30}
 
 
 class WhenArgs(BaseModel):
@@ -32,6 +33,7 @@ async def _forecast(ctx: ToolContext, info: dict, moment: datetime) -> weather.F
     return await weather.forecast_at(info["latitude"], info["longitude"], info["timezone"], moment)
 
 
+# customer, waiter, admin · pronóstico del clima · sin confirmación
 async def check_weather(ctx: ToolContext, args: WhenArgs) -> dict[str, Any]:
     info = await run_db(lambda: service.restaurant_info(ctx.db, ctx.restaurant_id))
     forecast = await _forecast(ctx, info, args.moment)
@@ -54,6 +56,7 @@ class ReservationArgs(WhenArgs):
     notes: str | None = Field(default=None, max_length=300)
 
 
+# customer, waiter, admin · reserva una mesa · sin confirmación
 async def create_reservation(ctx: ToolContext, args: ReservationArgs) -> dict[str, Any]:
     settings = get_settings()
     info = await run_db(lambda: service.restaurant_info(ctx.db, ctx.restaurant_id))
@@ -87,6 +90,7 @@ class DayArgs(BaseModel):
     date: date
 
 
+# waiter, admin · reservas de un día · sin confirmación
 async def list_reservations(ctx: ToolContext, args: DayArgs) -> dict[str, Any]:
     rows = await run_db(lambda: service.list_for_day(ctx.db, ctx.restaurant_id, args.date))
     info = await run_db(lambda: service.restaurant_info(ctx.db, ctx.restaurant_id))
@@ -103,27 +107,6 @@ async def list_reservations(ctx: ToolContext, args: DayArgs) -> dict[str, Any]:
             }
             for r in rows
         ]
-    }
-
-
-class PeriodArgs(BaseModel):
-    period: Literal["today", "week", "month"] = "week"
-
-
-async def sales_report(ctx: ToolContext, args: PeriodArgs) -> dict[str, Any]:
-    # Consultas predefinidas: el modelo nunca escribe SQL
-    report = await run_db(
-        lambda: build_sales_report(ctx.db, ctx.restaurant_id, PERIOD_DAYS[args.period])
-    )
-    return {
-        "period": args.period,
-        "total": str(report["total"]),
-        "orders": report["orders"],
-        "average_ticket": str(report["average_ticket"]),
-        "top_items": [f"{i['name']} ({i['quantity']})" for i in report["top_items"]],
-        "peak_hours": [
-            h["hour"] for h in sorted(report["by_hour"], key=lambda h: -h["orders"])[:3]
-        ],
     }
 
 
@@ -152,14 +135,5 @@ TOOLS = [
         list_reservations,
         FRONT,
         "Revisando reservas…",
-    ),
-    Tool(
-        "sales_report",
-        "Reporte de ventas del día, la semana o el mes: total, pedidos, ticket promedio, "
-        "platos más pedidos y horas pico.",
-        PeriodArgs,
-        sales_report,
-        ADMIN,
-        "Calculando ventas…",
     ),
 ]

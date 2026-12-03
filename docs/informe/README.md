@@ -6,10 +6,10 @@ Guía para armar el informe y la presentación. No es texto para copiar: redacta
 
 | Sección | Qué debe responder | Evidencia en el repositorio |
 |---|---|---|
-| a. Arquitectura del agente | Piezas (frontend, API, agente, LLM, Supabase), flujo de un mensaje con streaming, failover entre proveedores | `02-arquitectura.md`, `04-agente.md`, `adr/`, `backend/app/agent/runner.py` |
+| a. Arquitectura del agente | Piezas (frontend, API, agente, LLM, Supabase), flujo de un mensaje con streaming, failover entre proveedores | `02-arquitectura.md`, `04-agente.md`, `adr/`, `backend/app/agent/core/runner.py` |
 | b. Negocio | Problema del restaurante, roles (comensal, mozo, cocina, admin), flujo QR → pedido → cocina → cuenta | `00-vision.md`, `03-modelo-datos.md`, `07-seguridad-roles.md` |
 | c. Tools, APIs y código | Tabla de tools por rol, validación con Pydantic, confirmación humana, APIs externas (clima, correo) | `04-agente.md`, `backend/app/agent/tools/`, `backend/app/integrations/` |
-| d. RAG | Datos propios, chunking, embeddings (Gemini, 768 dim.), búsqueda híbrida en pgvector, umbral de similitud | `evaluacion/dataset-rag.md`, `evaluacion/dataset-rag.json`, `backend/app/agent/rag.py`, migración `hybrid_search` |
+| d. RAG | Datos propios, chunking, embeddings (Gemini, 768 dim.), búsqueda híbrida en pgvector, umbral de similitud | `evaluacion/dataset-rag.md`, `evaluacion/dataset-rag.json`, `backend/app/agent/rag/`, migración `hybrid_search` |
 | e. Implementación en Python | Módulos FastAPI, servicios compartidos entre API y agente, pruebas | `backend/`, `10-convenciones-codigo.md` |
 | f. Datos y pruebas | Los 5 casos reales + negativos + inyección, métricas por proveedor, carga, E2E, cobertura | `08-pruebas.md`, `evaluacion/*.md`, `evaluacion/revision-seguridad.md` |
 | Mejoramiento | Modo operador, onboarding por foto, observabilidad y evaluación continua, chat estilo ChatGPT con historial y adjuntos | Fases 6–8 y 10 en `phases/` |

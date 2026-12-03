@@ -1,9 +1,12 @@
+"""Tools del pedido en la mesa: agregar, quitar, ver, confirmar y pedir la cuenta."""
+
 from typing import Any
 from uuid import UUID
 
 from pydantic import BaseModel, Field
 
-from app.agent.tools.base import Tool, ToolContext
+from app.agent.tools.context import ToolContext
+from app.agent.tools.registry import Tool
 from app.db.client import run_db
 from app.modules.orders import service as orders
 from app.modules.sessions.billing import build_bill
@@ -27,6 +30,7 @@ class AddItemArgs(BaseModel):
     notes: str | None = Field(default=None, max_length=200)
 
 
+# customer · agrega un plato al pedido · sin confirmación
 async def add_order_item(ctx: ToolContext, args: AddItemArgs) -> dict[str, Any]:
     session = ctx.table_session()
     order = await run_db(
@@ -41,6 +45,7 @@ class RemoveItemArgs(BaseModel):
     line_id: UUID = Field(description="line_id obtenido con get_order")
 
 
+# customer · quita un plato del pedido · sin confirmación
 async def remove_order_item(ctx: ToolContext, args: RemoveItemArgs) -> dict[str, Any]:
     session = ctx.table_session()
     order = await run_db(lambda: orders.remove_item(ctx.db, session, str(args.line_id)))
@@ -51,6 +56,7 @@ class NoArgs(BaseModel):
     pass
 
 
+# customer · muestra el pedido y lo ya enviado · sin confirmación
 async def get_order(ctx: ToolContext, _: NoArgs) -> dict[str, Any]:
     session = ctx.table_session()
     draft = await run_db(lambda: orders.get_draft(ctx.db, session))
@@ -61,6 +67,7 @@ async def get_order(ctx: ToolContext, _: NoArgs) -> dict[str, Any]:
     }
 
 
+# customer · prepara el envío a cocina · confirma el comensal
 async def confirm_order(ctx: ToolContext, _: NoArgs) -> dict[str, Any]:
     # El modelo nunca envía a cocina: solo pide al comensal que confirme con el botón
     draft = await run_db(lambda: orders.get_draft(ctx.db, ctx.table_session()))
@@ -75,6 +82,7 @@ async def confirm_order(ctx: ToolContext, _: NoArgs) -> dict[str, Any]:
     }
 
 
+# customer · muestra la cuenta de la mesa · sin confirmación
 async def get_bill(ctx: ToolContext, _: NoArgs) -> dict[str, Any]:
     session = ctx.table_session()
     bill = await run_db(lambda: build_bill(ctx.db, ctx.restaurant_id, session["id"]))
