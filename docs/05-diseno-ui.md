@@ -101,18 +101,19 @@ Añade componentes con `npx shadcn@latest add <nombre>`; nunca construyas versio
 
 ## Fueguito, la mascota
 
-Llamita chef dibujada en `docs/design/Fueguito en dieciséis expresiones culinarias.png`. Las 12 poses recortadas con fondo transparente están en `frontend/src/assets/mascot/` y se usan con `<Fueguito pose="…" />` (`components/brand/fueguito.tsx`).
+Llamita chef en estilo plano de sticker: `docs/design/Hoja de stickers_ chefs llama en acción.png` (fondo transparente). Las 16 poses están en `frontend/src/assets/mascot/` y se usan con `<Fueguito pose="…" />` (`components/brand/fueguito.tsx`).
 
 | Pose | Dónde |
 |---|---|
-| `wave` | Login, bienvenida del chat, barra del comensal |
+| `wave` | Login, bienvenida del chat, cabecera del chat, barra del comensal, botón flotante del personal |
 | `thinking` | Mientras el bot responde; login al entrar; QR no válido |
-| `headset` | Avatar del bot, cabecera del chat y botón flotante del personal |
-| `serving` · `notepad` · `laptop` | El bot sugiere platos · cambia el pedido · prepara una acción |
-| `notepad` | Celebración «¡Tu pedido está tomado!» |
-| `sad` · `sleeping` · `love` | Errores · local cerrado · despedida y reserva cancelada |
+| `cheer` | Respuesta normal del bot |
+| `serving` · `checklist` · `laptop` | El bot sugiere platos · cambia el pedido · prepara una acción |
+| `running` · `checklist` | Celebración del pedido: corre a la cocina y muestra la lista |
+| `stressed` · `sleeping` · `love` | Errores y clave incorrecta · local cerrado · despedida y reserva cancelada |
+| `tasting` · `angry` · `surprised` · `presenting` · `cool` · `trophy` | Disponibles para nuevas pantallas |
 
-Fuego: `FireFlame` (SVG con ruido que sube, como fuego real) para la carga (`FlameLoader`), el login y la celebración; `Embers` para las brasas. Colores en los tokens `--color-fire-*`. Todo respeta `prefers-reduced-motion`.
+Celebración del pedido (`FireCurtain`): cuatro capas de llamas planas suben hasta cubrir la pantalla, se asientan y dejan una tarjeta clara con texto oscuro (contraste AA sobre el fuego); al cerrar se hunden y vuelve la carta. La carga usa `FlameLoader`. Todo respeta `prefers-reduced-motion`.
 
 ## Movimiento
 

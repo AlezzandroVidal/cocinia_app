@@ -25,7 +25,7 @@ test("el comensal pide desde el QR, sigue su pedido y pide la cuenta", async ({ 
   await guest.getByRole("button", { name: "Ver pedido, 1 plato" }).click();
   await guest.getByRole("button", { name: /Enviar a cocina/ }).click();
   await expect(guest.getByRole("heading", { name: "¡Tu pedido está tomado!" })).toBeVisible();
-  await guest.getByRole("button", { name: "Listo, gracias" }).click();
+  await guest.getByRole("button", { name: "Volver a la carta" }).click();
   await expect(guest.getByRole("region", { name: "Tus pedidos" })).toBeVisible();
 
   const ticket = cook.getByTestId("ticket").filter({ hasText: "poco ají" });

@@ -2,11 +2,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { Navigate, useNavigate } from "react-router";
+import { AnimatePresence, motion } from "motion/react";
 import { z } from "zod";
 
-import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { Fueguito } from "@/components/brand/fueguito";
+import { BrandLogo } from "@/components/layout/brand-logo";
+import { Card } from "@/components/ui/card";
 import { LoginForm, type LoginValues } from "@/features/auth/components/login-form";
-import { LoginHero } from "@/features/auth/components/login-hero";
 import { fetchProfile, signIn } from "@/lib/auth/api";
 import { useStaffProfile } from "@/lib/auth/use-staff-profile";
 import { ROLE_HOME } from "@/lib/auth/roles";
@@ -43,30 +45,36 @@ export function LoginPage() {
     }
   };
 
-  // Fueguito reacciona al formulario: piensa mientras entra y se pone triste si falla
+  // Fueguito reacciona al formulario: piensa mientras entra y se estresa si falla
   const { isSubmitting, errors } = form.formState;
-  const pose = isSubmitting ? "thinking" : errors.root ? "sad" : "wave";
+  const pose = isSubmitting ? "thinking" : errors.root ? "stressed" : "wave";
 
   return (
-    <main className="grid min-h-dvh bg-canvas lg:grid-cols-[1.1fr_1fr]">
-      <LoginHero pose={pose} />
-      <section className="relative z-10 -mt-6 flex flex-col rounded-t-xl bg-canvas px-6 pt-8 pb-10 lg:mt-0 lg:justify-center lg:rounded-none lg:px-16">
-        <div className="absolute top-4 right-4">
-          <ThemeToggle />
-        </div>
-        <div className="mx-auto flex w-full max-w-sm flex-col gap-6">
-          <div>
-            <p className="text-sm font-bold tracking-wide text-primary-600 uppercase">
-              Personal del restaurante
-            </p>
-            <h1 className="mt-1 text-3xl font-extrabold text-ink">Ingreso del personal</h1>
-            <p className="mt-2 text-sm text-muted-foreground">
+    <main className="grid min-h-dvh place-items-center bg-canvas p-4">
+      <div className="flex w-full max-w-sm flex-col items-center">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={pose}
+            initial={{ opacity: 0, scale: 0.95, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+            className="relative z-10 -mb-6"
+          >
+            <Fueguito pose={pose} float className="h-28" alt="Fueguito, la mascota de Cocinia" />
+          </motion.div>
+        </AnimatePresence>
+        <Card className="flex w-full flex-col gap-6 p-8 pt-10">
+          <BrandLogo className="h-8 self-center" />
+          <div className="text-center">
+            <h1 className="text-xl font-extrabold text-ink">Ingreso del personal</h1>
+            <p className="text-sm text-muted-foreground">
               Usa la cuenta que te dio el administrador.
             </p>
           </div>
           <LoginForm form={form} onSubmit={onSubmit} />
-        </div>
-      </section>
+        </Card>
+      </div>
     </main>
   );
 }

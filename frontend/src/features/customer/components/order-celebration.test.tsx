@@ -24,9 +24,9 @@ describe("OrderCelebration", () => {
     expect(props.onChat).toHaveBeenCalled();
   });
 
-  it("se cierra con «Listo, gracias»", async () => {
+  it("vuelve a la carta al cerrarse", async () => {
     const props = renderCelebration();
-    await userEvent.click(screen.getByRole("button", { name: "Listo, gracias" }));
+    await userEvent.click(screen.getByRole("button", { name: "Volver a la carta" }));
     expect(props.onClose).toHaveBeenCalled();
   });
 
