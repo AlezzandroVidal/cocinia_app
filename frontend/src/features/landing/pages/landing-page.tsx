@@ -35,8 +35,6 @@ export function LandingPage() {
       <LandingNav name={name} onReserve={() => scrollTo("reservar")} />
       <main>
         <LandingHero
-          name={name}
-          isOpen={restaurant?.is_open}
           photos={photos}
           onReserve={() => scrollTo("reservar")}
           onAsk={() => ask()}
