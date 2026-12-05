@@ -39,6 +39,7 @@ class ItemIn(BaseModel):
     price: Money = Field(ge=0, max_digits=10, decimal_places=2)
     image_url: str | None = None
     is_available: bool = True
+    prep_minutes: int | None = Field(default=None, ge=1, le=180)
 
 
 class ItemUpdate(BaseModel):
@@ -50,6 +51,7 @@ class ItemUpdate(BaseModel):
     price: Money | None = Field(default=None, ge=0, max_digits=10, decimal_places=2)
     image_url: str | None = None
     is_available: bool | None = None
+    prep_minutes: int | None = Field(default=None, ge=1, le=180)
 
 
 class ItemOut(BaseModel):
@@ -62,6 +64,7 @@ class ItemOut(BaseModel):
     price: Money
     image_url: str | None
     is_available: bool
+    prep_minutes: int | None = None
 
 
 class AvailabilityIn(BaseModel):

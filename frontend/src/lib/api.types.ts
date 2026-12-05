@@ -419,6 +419,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders/draft/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Draft Notes */
+        put: operations["set_draft_notes_api_v1_orders_draft_notes_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders/draft/items/{line_id}": {
         parameters: {
             query?: never;
@@ -655,7 +672,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Reindex */
+        /**
+         * Reindex
+         * @description Rehace los fragmentos de la carta y vectoriza todo lo pendiente.
+         */
         post: operations["reindex_api_v1_knowledge_reindex_post"];
         delete?: never;
         options?: never;
@@ -1453,6 +1473,13 @@ export interface components {
             /** Table Id */
             table_id?: string | null;
         };
+        /** DraftNotesIn */
+        DraftNotesIn: {
+            /** Notes */
+            notes?: string | null;
+            /** Table Id */
+            table_id?: string | null;
+        };
         /** FineTunedCard */
         FineTunedCard: {
             /** Name */
@@ -1738,6 +1765,8 @@ export interface components {
              * @default true
              */
             is_available: boolean;
+            /** Prep Minutes */
+            prep_minutes?: number | null;
         };
         /** ItemOut */
         ItemOut: {
@@ -1762,6 +1791,8 @@ export interface components {
             image_url: string | null;
             /** Is Available */
             is_available: boolean;
+            /** Prep Minutes */
+            prep_minutes?: number | null;
         };
         /** ItemSales */
         ItemSales: {
@@ -1790,6 +1821,8 @@ export interface components {
             image_url?: string | null;
             /** Is Available */
             is_available?: boolean | null;
+            /** Prep Minutes */
+            prep_minutes?: number | null;
         };
         /** KnowledgeOut */
         KnowledgeOut: {
@@ -3528,6 +3561,42 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_draft_notes_api_v1_orders_draft_notes_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-table-session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftNotesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
