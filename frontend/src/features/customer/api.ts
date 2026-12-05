@@ -9,7 +9,9 @@ export type PublicCategory = Schemas["PublicCategory"];
 export type PublicRestaurant = Schemas["PublicRestaurantOut"];
 export type TableSessionGrant = Schemas["TableSessionOut"];
 
+// El comensal no tiene Realtime: se consulta seguido para ver lo que piden otros en la mesa
 const ORDERS_POLL_MS = 10_000;
+const MENU_POLL_MS = 60_000;
 
 export const customerKeys = {
   all: ["customer"] as const,
@@ -55,10 +57,12 @@ export function useCustomerQueries(session: string) {
     menu: useQuery({
       queryKey: customerKeys.menu,
       queryFn: () => api<PublicCategory[]>("/public/menu", options),
+      refetchInterval: MENU_POLL_MS,
     }),
     draft: useQuery({
       queryKey: customerKeys.draft,
       queryFn: () => api<Order | null>("/orders/draft", options),
+      refetchInterval: ORDERS_POLL_MS,
     }),
     orders: useQuery({
       queryKey: customerKeys.orders,
@@ -76,6 +80,13 @@ export function useBill(session: string, enabled: boolean) {
   });
 }
 
+interface AddDishInput {
+  menu_item_id: string;
+  name: string;
+  quantity: number;
+  notes: string | null;
+}
+
 export function useCustomerActions(session: string) {
   const queryClient = useQueryClient();
   const setDraft = (order: Order) => queryClient.setQueryData(customerKeys.draft, order);
@@ -84,8 +95,12 @@ export function useCustomerActions(session: string) {
 
   return {
     add: useMutation({
-      mutationFn: (body: { menu_item_id: string; quantity: number; notes: string | null }) =>
-        api<Order>("/orders/draft/items", { method: "POST", body, tableSession }),
+      mutationFn: ({ menu_item_id, quantity, notes }: AddDishInput) =>
+        api<Order>("/orders/draft/items", {
+          method: "POST",
+          body: { menu_item_id, quantity, notes },
+          tableSession,
+        }),
       onSuccess: setDraft,
       onError,
     }),

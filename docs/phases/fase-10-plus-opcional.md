@@ -57,6 +57,9 @@
 - [x] Los pedidos servidos salen del tablero con animación; cocina ordena por llegada
 - [x] Pantalla de turnos (`/staff/board`): «En preparación» y «Listo para servir» por mesa, a pantalla completa para una TV
 - [x] Servicio de demo del día (`make db-demo-service`): pedidos en cada estado y visitas abiertas y cerradas
+- [x] Vista del comensal en el celular: barra inferior con el asistente y «Ver pedido» (cantidad y total), sugerencias del chat en una fila deslizable y filtros de la carta en una línea
+- [x] Aviso al añadir o quitar platos, desde la carta y desde el chat: toast con «Ver pedido», nota dentro del chat y contador del pedido en la cabecera del chat
+- [x] Pedido sincronizado entre los celulares de la mesa (consulta cada 10 s) y carta cada 60 s para ver platos agotados
 
 ## Opción C — Voz
 

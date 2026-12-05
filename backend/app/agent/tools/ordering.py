@@ -25,6 +25,11 @@ def _summary(order: dict[str, Any] | None) -> dict[str, Any]:
     return {"order_id": order["id"], "lines": lines, "total": str(order["total"])}
 
 
+def _cart_event(change: str, name: str, quantity: int) -> dict[str, Any]:
+    """Avisa a la pantalla del comensal qué cambió en su pedido."""
+    return {"type": "cart", "data": {"change": change, "name": name, "quantity": quantity}}
+
+
 class AddItemArgs(BaseModel):
     menu_item_id: UUID = Field(description="id obtenido con search_menu")
     quantity: int = Field(default=1, ge=1, le=20)
@@ -39,7 +44,9 @@ async def add_order_item(ctx: ToolContext, args: AddItemArgs) -> dict[str, Any]:
             ctx.db, ctx.restaurant_id, session, str(args.menu_item_id), args.quantity, args.notes
         )
     )
-    return {"ok": True, **_summary(order), "ui": {"type": "cart", "data": {}}}
+    added = str(args.menu_item_id)
+    name = next((i["name"] for i in order["items"] if str(i["menu_item_id"]) == added), "Plato")
+    return {"ok": True, **_summary(order), "ui": _cart_event("added", name, args.quantity)}
 
 
 class RemoveItemArgs(BaseModel):
@@ -49,8 +56,12 @@ class RemoveItemArgs(BaseModel):
 # customer · quita un plato del pedido · sin confirmación
 async def remove_order_item(ctx: ToolContext, args: RemoveItemArgs) -> dict[str, Any]:
     session = ctx.table_session()
-    order = await run_db(lambda: orders.remove_item(ctx.db, session, str(args.line_id)))
-    return {"ok": True, **_summary(order), "ui": {"type": "cart", "data": {}}}
+    before = await run_db(lambda: orders.get_draft(ctx.db, session))
+    line_id = str(args.line_id)
+    line = next((i for i in (before or {}).get("items", []) if str(i["id"]) == line_id), None)
+    order = await run_db(lambda: orders.remove_item(ctx.db, session, line_id))
+    name, quantity = (line["name"], line["quantity"]) if line else ("Plato", 1)
+    return {"ok": True, **_summary(order), "ui": _cart_event("removed", name, quantity)}
 
 
 class NoArgs(BaseModel):
