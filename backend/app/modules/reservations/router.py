@@ -29,7 +29,7 @@ router = APIRouter(tags=["reservations"])
 Db = Annotated[Client, Depends(get_db)]
 Staff = Annotated[Actor, Depends(require_roles(*STAFF))]
 Front = Annotated[Actor, Depends(require_roles(*FRONT))]
-Booking = Annotated[Actor, Depends(require_roles("customer", "waiter", "admin"))]
+Booking = Annotated[Actor, Depends(require_roles("customer", "visitor", "waiter", "admin"))]
 
 
 @router.get("/reservations")

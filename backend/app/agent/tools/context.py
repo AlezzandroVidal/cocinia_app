@@ -19,6 +19,7 @@ class ToolContext:
     session_id: str | None = None  # visita actual de esa mesa
     user_id: str | None = None  # solo el personal
     user_name: str | None = None  # para que el bot le hable por su nombre
+    visitor_id: str | None = None  # solo el visitante anónimo de la landing
     llm: Any = None  # para vectorizar la pregunta en el RAG
     conversation_id: str | None = None
 

@@ -65,8 +65,8 @@ Failover solo ante fallos del proveedor (conexión, timeout, cuota 429, 5xx, cla
 
 | Tool | Roles | Qué hace |
 |---|---|---|
-| `search_menu` | customer, waiter, admin | **Determinista** sobre `menu_items`: texto sin tildes, categoría, precio máximo y `exclude_allergens` exacto; solo platos disponibles. Alérgenos fuera del vocabulario vuelven como `unknown_allergens` para no afirmar nada sin dato. Emite tarjetas de platos (`items`). |
-| `search_knowledge` | customer, waiter, admin | RAG híbrido: políticas, horarios, FAQs y descripciones |
+| `search_menu` | visitor, customer, waiter, admin | **Determinista** sobre `menu_items`: texto sin tildes, categoría, precio máximo y `exclude_allergens` exacto; solo platos disponibles. Alérgenos fuera del vocabulario vuelven como `unknown_allergens` para no afirmar nada sin dato. Emite tarjetas de platos (`items`). |
+| `search_knowledge` | visitor, customer, waiter, admin | RAG híbrido: políticas, horarios, FAQs y descripciones |
 | `add_order_item` / `remove_order_item` | customer | Edita el borrador compartido de la mesa (mismas reglas que la API) y refresca el carrito (`cart`) |
 | `set_order_note` | customer | Nota para todo el pedido («todo junto», «es un cumpleaños»); la de un plato va en `notes` de `add_order_item` |
 | `estimate_wait` | customer | Minutos que faltan (rango) para los pedidos de la mesa y para el borrador si se envía ahora. Usa el plato más lento según `prep_minutes` (o 15 min), ajustado por el ritmo real de cocina: mediana de 30 días de `(ready_at − created_at) ÷ tiempo de carta`, con 5 pedidos o más y entre 0,7 y 2; suma 2 min por pedido por delante (tope 20). La carga de cocina se da en palabras, nunca en cifras |
@@ -88,8 +88,9 @@ Failover solo ante fallos del proveedor (conexión, timeout, cuota 429, 5xx, cla
 | `service_summary` | waiter, admin | Mesas que esperan ≥ 15 min, pedidos listos y llamados |
 | `list_staff` | admin | Personal con rol y estado |
 | `invite_staff` / `deactivate_staff` | admin | **Proponen** invitar o desactivar; la contraseña temporal nunca pasa por el chat |
-| `check_weather` | customer, waiter, admin | Pronóstico de Open-Meteo (lluvia, temperatura) para una fecha y hora con las coordenadas del restaurante |
-| `create_reservation` | customer, waiter, admin | Reserva con la mesa más chica libre; con zona `any` elige salón si se pronostica ≥ 40 % de lluvia; envía el correo de confirmación |
+| `check_weather` | visitor, customer, waiter, admin | Pronóstico de Open-Meteo (lluvia, temperatura) para una fecha y hora con las coordenadas del restaurante |
+| `check_availability` | visitor, customer, waiter, admin | Horas con mesa libre de un día para N personas; si se pide una hora dice si está libre y ofrece las 3 más cercanas |
+| `create_reservation` | visitor, customer, waiter, admin | Reserva con la mesa más chica libre (guarda nombre, celular y correo); con zona `any` elige salón si se pronostica ≥ 40 % de lluvia; envía el correo de confirmación |
 | `list_reservations` | waiter, admin | Reservas de un día |
 | `sales_report` | admin | Ventas del día, semana o mes con consultas predefinidas (nunca SQL del modelo) |
 | `metrics_chart` | admin | Gráfico en el chat: indicadores con variación frente al periodo anterior, ventas por día (línea), pedidos por hora, platos top o ventas por mesa (barras) |

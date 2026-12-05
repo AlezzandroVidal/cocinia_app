@@ -1,4 +1,4 @@
-import { Armchair, Mail, Users } from "lucide-react";
+import { Armchair, Mail, Phone, Users } from "lucide-react";
 
 import { ConfirmDialog } from "@/components/feedback/confirm-dialog";
 import { Badge } from "@/components/ui/badge";
@@ -42,6 +42,12 @@ export function ReservationCard({ reservation }: { reservation: Reservation }) {
               <Mail className="size-4" />
               {reservation.email}
             </span>
+          )}
+          {reservation.phone && (
+            <a href={`tel:${reservation.phone}`} className="flex items-center gap-1 hover:text-ink">
+              <Phone className="size-4" />
+              {reservation.phone}
+            </a>
           )}
         </div>
         {reservation.notes && <p className="text-sm text-primary-600">{reservation.notes}</p>}

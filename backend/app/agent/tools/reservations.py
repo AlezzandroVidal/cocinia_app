@@ -13,8 +13,9 @@ from app.db.client import run_db
 from app.integrations import weather
 from app.modules.reservations import service
 from app.modules.reservations.notify import human_date, send_confirmation
+from app.modules.reservations.schemas import PHONE
 
-BOOKING = frozenset({"customer", "waiter", "admin"})
+BOOKING = frozenset({"visitor", "customer", "waiter", "admin"})
 
 
 class WhenArgs(BaseModel):
@@ -34,7 +35,7 @@ async def _forecast(ctx: ToolContext, info: dict, moment: datetime) -> weather.F
     return await weather.forecast_at(info["latitude"], info["longitude"], info["timezone"], moment)
 
 
-# customer, waiter, admin · pronóstico del clima · sin confirmación
+# visitor, customer, waiter, admin · pronóstico del clima · sin confirmación
 async def check_weather(ctx: ToolContext, args: WhenArgs) -> dict[str, Any]:
     info = await run_db(lambda: service.restaurant_info(ctx.db, ctx.restaurant_id))
     forecast = await _forecast(ctx, info, args.moment)
@@ -54,10 +55,11 @@ class ReservationArgs(WhenArgs):
     party_size: int = Field(ge=1, le=20)
     area: Literal["any", "indoor", "terrace"] = "any"
     email: EmailStr | None = None
+    phone: str | None = Field(default=None, pattern=PHONE, description="Celular de contacto")
     notes: str | None = Field(default=None, max_length=300)
 
 
-# customer, waiter, admin · reserva una mesa · sin confirmación
+# visitor, customer, waiter, admin · reserva una mesa · el visitante la confirma en el chat antes
 async def create_reservation(ctx: ToolContext, args: ReservationArgs) -> dict[str, Any]:
     settings = get_settings()
     info = await run_db(lambda: service.restaurant_info(ctx.db, ctx.restaurant_id))

@@ -21,11 +21,16 @@ def owned(db: Client, ctx: ToolContext, conversation_id: str) -> bool:
         .eq("restaurant_id", ctx.restaurant_id)
     )
     # Una conversación solo continúa en la misma mesa (sesión) o con el mismo usuario
+    return bool(owner_filter(query, ctx).limit(1).execute().data)
+
+
+def owner_filter(query: Any, ctx: ToolContext) -> Any:
+    """Solo las conversaciones de quien pregunta: su mesa, su visita anónima o su usuario."""
     if ctx.role == "customer":
-        query = query.eq("session_id", ctx.session_id)
-    else:
-        query = query.eq("user_id", ctx.user_id)
-    return bool(query.limit(1).execute().data)
+        return query.eq("session_id", ctx.session_id)
+    if ctx.role == "visitor":
+        return query.eq("visitor_id", ctx.visitor_id)
+    return query.eq("user_id", ctx.user_id)
 
 
 def resolve(db: Client, ctx: ToolContext, conversation_id: str | None) -> str:
@@ -38,6 +43,7 @@ def resolve(db: Client, ctx: ToolContext, conversation_id: str | None) -> str:
         "table_id": ctx.table_id,
         "session_id": ctx.session_id,
         "user_id": ctx.user_id,
+        "visitor_id": ctx.visitor_id,
     }
     return db.table("conversations").insert(row).execute().data[0]["id"]
 

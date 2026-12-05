@@ -29,13 +29,13 @@ class SearchMenuArgs(BaseModel):
     )
 
 
-# customer, waiter, admin · busca platos en la carta · sin confirmación
+# visitor, customer, waiter, admin · busca platos en la carta · sin confirmación
 async def search_menu(ctx: ToolContext, args: SearchMenuArgs) -> dict[str, Any]:
     # ── 1. Separar alérgenos conocidos de los que no tenemos registrados ──
     known = [a for a in args.exclude_allergens if a in ALLERGENS]
     unknown = [a for a in args.exclude_allergens if a not in ALLERGENS]
-    # El comensal nunca ve platos agotados aunque el modelo lo pida
-    with_unavailable = args.include_unavailable and ctx.role != "customer"
+    # El público nunca ve platos agotados aunque el modelo lo pida
+    with_unavailable = args.include_unavailable and ctx.role not in ("customer", "visitor")
     # ── 2. Filtrar la carta (modules/menu/search.py) ──────────────────
     items = await run_db(
         lambda: search_items(
@@ -84,7 +84,7 @@ TOOLS = [
         ),
         params=SearchMenuArgs,
         handler=search_menu,
-        roles=frozenset({"customer", "waiter", "admin"}),
+        roles=frozenset({"visitor", "customer", "waiter", "admin"}),
         label="Buscando en la carta…",
     ),
 ]
