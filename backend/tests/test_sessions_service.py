@@ -33,6 +33,16 @@ def test_qr_opens_session_when_table_is_free():
     assert not joined and not db.rows("waiter_calls")
 
 
+def test_first_guest_of_a_table_opened_by_staff_joins_without_alert():
+    db = demo_db()
+    db.rows("table_sessions")[0]["opened_by"] = "mozo-1"
+    _, _, first = service.session_for_qr(db, QR)
+    assert not first and not db.rows("waiter_calls")
+    _, _, second = service.session_for_qr(db, QR)
+    assert second
+    assert [c["kind"] for c in db.rows("waiter_calls")] == ["scan"]
+
+
 def test_unknown_qr_is_not_found():
     with pytest.raises(DomainError):
         service.session_for_qr(demo_db(), "qr-falso")
