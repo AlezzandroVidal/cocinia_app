@@ -26,3 +26,8 @@ training/output/
 
 # Vercel CLI
 .vercel
+
+# Herramientas locales del asistente de código
+CLAUDE.md
+.claude/
+scripts/install-skills.sh
