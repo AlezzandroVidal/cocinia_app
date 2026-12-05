@@ -19,15 +19,13 @@ const ORBIT = [
 ];
 
 interface LandingHeroProps {
-  name: string;
-  isOpen?: boolean;
   photos: string[];
   onReserve: () => void;
   onAsk: () => void;
   onScan: () => void;
 }
 
-export function LandingHero({ name, isOpen, photos, onReserve, onAsk, onScan }: LandingHeroProps) {
+export function LandingHero({ photos, onReserve, onAsk, onScan }: LandingHeroProps) {
   const rise = (delay: number) => ({
     initial: { opacity: 0, y: 24 },
     animate: { opacity: 1, y: 0 },
@@ -49,29 +47,18 @@ export function LandingHero({ name, isOpen, photos, onReserve, onAsk, onScan }: 
 
       <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-5 md:grid-cols-[1.1fr_1fr]">
         <div className="flex flex-col items-start gap-6">
-          <motion.span
-            {...rise(0)}
-            className="flex items-center gap-2 rounded-full border border-primary-foreground/15 bg-primary-foreground/5 px-3 py-1 text-xs font-semibold backdrop-blur"
-          >
-            <span
-              className={
-                isOpen ? "size-2 rounded-full bg-success" : "size-2 rounded-full bg-fire-orange"
-              }
-            />
-            {name} · {isOpen ? "Abierto ahora" : "Reserva para tu próxima visita"}
-          </motion.span>
           <motion.h1
-            {...rise(0.1)}
+            {...rise(0)}
             className="text-5xl leading-[1.05] font-extrabold tracking-tight md:text-7xl"
           >
             Cocina peruana{" "}
             <RotatingWord words={["al carbón", "con sazón", "sin esperas", "con alma"]} />
           </motion.h1>
-          <motion.p {...rise(0.2)} className="max-w-lg text-lg text-primary-foreground/75">
+          <motion.p {...rise(0.1)} className="max-w-lg text-lg text-primary-foreground/75">
             Reserva en segundos, pregúntale a Fueguito lo que quieras y, ya en tu mesa, escanea el
             QR para pedir sin esperar al mozo.
           </motion.p>
-          <motion.div {...rise(0.3)} className="flex flex-wrap gap-3">
+          <motion.div {...rise(0.2)} className="flex flex-wrap gap-3">
             <Button size="lg" onClick={onReserve} className="active:scale-[0.97]">
               <CalendarHeart /> Reservar mesa
             </Button>
