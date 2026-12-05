@@ -5,6 +5,7 @@ Si uno falla (cuota, caída) pasa al siguiente: failover. Embeddings siempre con
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from functools import lru_cache
+from operator import attrgetter
 from typing import Any
 
 from openai import (
@@ -37,10 +38,14 @@ PROVIDER_ERRORS = (
     NotFoundError,
 )
 
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+GEMINI = frozenset({"gemini", "gemini_backup"})
+
 # Verifica modelos vigentes antes de cada demo: los catálogos gratuitos cambian.
 _CATALOG = {
     # El modelo de Gemini sale de GEMINI_MODEL
-    "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai/", ""),
+    "gemini": (GEMINI_URL, ""),
+    "gemini_backup": (GEMINI_URL, ""),
     "groq": ("https://api.groq.com/openai/v1", "openai/gpt-oss-120b"),
     "openrouter": ("https://openrouter.ai/api/v1", "openrouter/free"),
 }
@@ -70,6 +75,7 @@ def build_providers(settings: Settings) -> list[Provider]:
     """Lista de proveedores configurados, en el orden de LLM_ORDER."""
     keys = {
         "gemini": settings.gemini_api_key,
+        "gemini_backup": settings.gemini_backup_api_key,
         "groq": settings.groq_api_key,
         "openrouter": settings.openrouter_api_key,
     }
@@ -78,7 +84,7 @@ def build_providers(settings: Settings) -> list[Provider]:
         if name == "ollama" and settings.ollama_base_url:
             providers.append(_ollama(settings))
         elif name in _CATALOG and keys.get(name):
-            model = settings.gemini_model if name == "gemini" else _CATALOG[name][1]
+            model = settings.gemini_model if name in GEMINI else _CATALOG[name][1]
             providers.append(Provider(name, _CATALOG[name][0], keys[name], model))
     return providers
 
@@ -122,37 +128,43 @@ class LLMClient:
             return provider, stream
         raise LLMUnavailableError
 
+    async def _gemini(self, call: str, error: str, **kwargs: Any) -> Any:
+        """Visión y embeddings solo con Gemini: prueba cada cuenta configurada."""
+        accounts = [p for p in self._providers if p.name in GEMINI]
+        if not accounts:
+            raise LLMUnavailableError(f"Se requiere Gemini para {error}")
+        for provider in accounts:
+            api = attrgetter(call)(self._clients[provider.name])
+            try:
+                return await api.create(**kwargs)
+            except PROVIDER_ERRORS:
+                continue
+        raise LLMUnavailableError(f"Gemini no respondió para {error}")
+
     async def describe_image(self, prompt: str, data_url: str) -> str:
-        """Describe una imagen con el primer proveedor que soporte visión."""
-        gemini = next((p for p in self._providers if p.name == "gemini"), None)
-        if gemini is None:
-            raise LLMUnavailableError("Se requiere Gemini para leer imágenes")
+        """Describe una imagen con Gemini, el proveedor con visión."""
         content = [
             {"type": "text", "text": prompt},
             {"type": "image_url", "image_url": {"url": data_url}},
         ]
-        try:
-            response = await self._clients["gemini"].chat.completions.create(
-                model=gemini.model, messages=[{"role": "user", "content": content}]
-            )
-        except PROVIDER_ERRORS as exc:
-            raise LLMUnavailableError("No se pudo leer la imagen") from exc
+        response = await self._gemini(
+            "chat.completions",
+            "leer imágenes",
+            model=self._settings.gemini_model,
+            messages=[{"role": "user", "content": content}],
+        )
         return response.choices[0].message.content or ""
 
     async def embed(self, texts: list[str]) -> list[list[float]]:
         """RAG · Convierte textos en vectores de 768 dimensiones con Gemini."""
-        gemini = next((p for p in self._providers if p.name == "gemini"), None)
-        if gemini is None:
-            raise LLMUnavailableError("Se requiere Gemini para embeddings")
-        try:
-            response = await self._clients["gemini"].embeddings.create(
-                model=self._settings.embedding_model,
-                input=texts,
-                # 768 debe coincidir con la columna vector(768) de knowledge_chunks
-                dimensions=self._settings.embedding_dimensions,
-            )
-        except PROVIDER_ERRORS as exc:
-            raise LLMUnavailableError("No se pudieron calcular embeddings") from exc
+        response = await self._gemini(
+            "embeddings",
+            "embeddings",
+            model=self._settings.embedding_model,
+            input=texts,
+            # 768 debe coincidir con la columna vector(768) de knowledge_chunks
+            dimensions=self._settings.embedding_dimensions,
+        )
         return [item.embedding for item in response.data]
 
 

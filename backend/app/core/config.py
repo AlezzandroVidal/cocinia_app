@@ -28,11 +28,13 @@ class Settings(BaseSettings):
     public_app_url: str = "http://localhost:5173"
 
     gemini_api_key: str = ""
+    # Otra cuenta de Gemini: entra en LLM_ORDER como gemini_backup
+    gemini_backup_api_key: str = ""
     # El catálogo gratuito cambia seguido: se elige el modelo sin tocar código
     gemini_model: str = "gemini-3.5-flash-lite"
     groq_api_key: str = ""
     openrouter_api_key: str = ""
-    llm_order: Annotated[list[str], NoDecode] = ["gemini", "groq", "openrouter"]
+    llm_order: Annotated[list[str], NoDecode] = ["gemini", "groq", "openrouter", "gemini_backup"]
     # Modelo propio servido con Ollama (training/README.md); vacío lo desactiva
     ollama_base_url: str = ""
     ollama_model: str = "cocinia-llama"

@@ -55,6 +55,7 @@ Configurados en `backend/.env` (ver README). El orden de `LLM_ORDER` define el f
 | Gemini (AI Studio) | Proveedor principal: chat, embeddings del RAG y visión | Modelo en `GEMINI_MODEL` (por defecto `gemini-3.5-flash-lite`); cuota gratuita diaria variable |
 | Groq | Respaldo con tools | Modelo `openai/gpt-oss-120b`; el plan gratuito permite 8 000 tokens por minuto (2 o 3 pasos del agente) |
 | OpenRouter | Respaldo | `openrouter/free` enruta a un modelo gratuito disponible |
+| Gemini de respaldo | Tercer respaldo: chat, y también embeddings y visión si la cuenta principal falla | `GEMINI_BACKUP_API_KEY`, otra cuenta de AI Studio; `gemini_backup` en `LLM_ORDER` |
 
 Failover solo ante fallos del proveedor (conexión, timeout, cuota 429, 5xx, clave o modelo inválidos). Un `400` al pedir la respuesta es un error nuestro y no se oculta; si el proveedor corta el stream a mitad (Groq valida los argumentos de las tools así), se trata como no disponible.
 

@@ -76,3 +76,22 @@ def test_gemini_model_comes_from_settings(monkeypatch):
     monkeypatch.setenv("GEMINI_MODEL", "gemini-nuevo")
     [gemini] = build_providers(Settings(_env_file=None))
     assert gemini.model == "gemini-nuevo"
+
+
+def test_gemini_backup_is_another_gemini_account(monkeypatch):
+    monkeypatch.setenv("LLM_ORDER", "gemini,gemini_backup")
+    monkeypatch.setenv("GEMINI_API_KEY", "g1")
+    monkeypatch.setenv("GEMINI_BACKUP_API_KEY", "g2")
+    main, backup = build_providers(Settings(_env_file=None))
+    assert (backup.name, backup.api_key, backup.base_url) == ("gemini_backup", "g2", main.base_url)
+    assert backup.model == main.model
+
+
+async def test_embeddings_fail_over_to_the_backup_gemini_account():
+    settings = Settings(_env_file=None)
+    providers = [Provider(n, "http://x", "k", "m") for n in ("gemini", "groq", "gemini_backup")]
+    llm = LLMClient(providers, settings)
+    vectors = type("R", (), {"data": [type("E", (), {"embedding": [0.1]})()]})()
+    llm._clients["gemini"].embeddings = FakeCompletions(error(RateLimitError, 429))
+    llm._clients["gemini_backup"].embeddings = FakeCompletions(vectors)
+    assert await llm.embed(["hola"]) == [[0.1]]
