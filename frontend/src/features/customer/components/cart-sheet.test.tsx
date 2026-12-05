@@ -5,30 +5,29 @@ import { makeOrder } from "@/lib/test-data";
 
 import { CartSheet } from "./cart-sheet";
 
+function renderCart(draft: ReturnType<typeof makeOrder>, onSend = vi.fn()) {
+  render(
+    <CartSheet
+      draft={draft}
+      open
+      onOpenChange={() => {}}
+      sending={false}
+      onRemove={() => {}}
+      onSend={onSend}
+    />,
+  );
+  return onSend;
+}
+
 describe("CartSheet", () => {
-  it("no se muestra sin platos", () => {
-    render(
-      <CartSheet
-        draft={makeOrder({ items: [], total: 0 })}
-        sending={false}
-        onRemove={() => {}}
-        onSend={() => {}}
-      />,
-    );
-    expect(screen.queryByRole("button", { name: /ver pedido/i })).not.toBeInTheDocument();
+  it("sin platos explica cómo añadir y no deja enviar", async () => {
+    renderCart(makeOrder({ items: [], total: 0 }));
+    expect(await screen.findByText(/aún no añadiste platos/i)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /enviar a cocina/i })).not.toBeInTheDocument();
   });
 
-  it("muestra cantidad y total, y envía el borrador", async () => {
-    const onSend = vi.fn();
-    render(
-      <CartSheet
-        draft={makeOrder({ status: "draft" })}
-        sending={false}
-        onRemove={() => {}}
-        onSend={onSend}
-      />,
-    );
-    await userEvent.click(screen.getByRole("button", { name: /ver pedido · 2/i }));
+  it("muestra los platos y envía el borrador", async () => {
+    const onSend = renderCart(makeOrder({ status: "draft" }));
     await userEvent.click(await screen.findByRole("button", { name: /enviar a cocina/i }));
     expect(onSend).toHaveBeenCalledWith("o1");
   });

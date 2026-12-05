@@ -5,6 +5,7 @@ import {
   chatReducer,
   initialChat,
   type ChatAction,
+  type ChatCartChange,
   type ChatConfirm,
   type ChatDish,
   type ChatMessage,
@@ -23,7 +24,7 @@ import { readSse } from "@/lib/sse";
 interface AgentChatOptions {
   auth?: ChatAuth;
   storageKey: string;
-  onOrderChange?: () => void;
+  onOrderChange?: (change: ChatCartChange) => void;
 }
 
 function readStored(key: string) {
@@ -113,7 +114,11 @@ export function useAgentChat({ auth = {}, storageKey, onOrderChange }: AgentChat
         if (event === "items") dispatch({ type: "items", dishes: payload.items as ChatDish[] });
         if (event === "confirm")
           dispatch({ type: "confirm", confirm: payload as unknown as ChatConfirm });
-        if (event === "cart") onOrderChange?.();
+        if (event === "cart") {
+          const change = payload as unknown as ChatCartChange;
+          dispatch({ type: "cart", change });
+          onOrderChange?.(change);
+        }
         if (event === "confirm_action")
           dispatch({ type: "action", action: payload as unknown as ChatAction });
         if (event === "error") dispatch({ type: "error", detail: payload.detail as string });

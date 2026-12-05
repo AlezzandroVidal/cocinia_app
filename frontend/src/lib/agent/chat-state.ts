@@ -12,6 +12,13 @@ export interface ChatConfirm {
   total: string;
 }
 
+/** Lo que el agente cambió en el pedido del comensal */
+export interface ChatCartChange {
+  change: "added" | "removed";
+  name: string;
+  quantity: number;
+}
+
 export interface ChatAction {
   title: string;
   description: string;
@@ -39,6 +46,7 @@ export interface ChatMessage {
   tools: ChatTool[];
   dishes: ChatDish[];
   confirm?: ChatConfirm;
+  cart: ChatCartChange[];
   actions: ChatAction[];
   error?: string;
   /** id en la base: permite editar (usuario) o valorar (asistente) */
@@ -62,6 +70,7 @@ export type ChatEvent =
   | { type: "tool"; tool: ChatTool }
   | { type: "items"; dishes: ChatDish[] }
   | { type: "confirm"; confirm: ChatConfirm }
+  | { type: "cart"; change: ChatCartChange }
   | { type: "action"; action: ChatAction }
   | { type: "error"; detail: string }
   | { type: "done"; messageId?: number | null }
@@ -81,6 +90,7 @@ const empty = (
   attachments,
   tools: [],
   dishes: [],
+  cart: [],
   actions: [],
 });
 
@@ -122,6 +132,8 @@ export function chatReducer(state: ChatState, action: ChatEvent): ChatState {
       return updateLast(state, (m) => ({ ...m, dishes: action.dishes }));
     case "confirm":
       return updateLast(state, (m) => ({ ...m, confirm: action.confirm }));
+    case "cart":
+      return updateLast(state, (m) => ({ ...m, cart: [...m.cart, action.change] }));
     case "action":
       return updateLast(state, (m) => ({ ...m, actions: [...m.actions, action.action] }));
     case "error":

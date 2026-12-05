@@ -46,14 +46,15 @@ export function ChatComposer({ disabled, suggestions, onSend, onUpload }: ChatCo
   return (
     <div className="flex flex-col gap-2">
       {suggestions.length > 0 && (
-        <div className="flex flex-wrap gap-2">
+        // Una fila deslizable: apiladas ocupaban media pantalla en el celular
+        <div className="scrollbar-none -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
           {suggestions.map((suggestion) => (
             <button
               key={suggestion}
               type="button"
               disabled={disabled}
               onClick={() => submit(suggestion)}
-              className="shrink-0 rounded-full border bg-card px-3 py-1.5 text-sm text-ink transition-colors hover:bg-muted disabled:opacity-50"
+              className="min-h-9 shrink-0 rounded-full border bg-card px-3 py-1.5 text-sm whitespace-nowrap text-ink transition-colors hover:bg-muted disabled:opacity-50"
             >
               {suggestion}
             </button>
