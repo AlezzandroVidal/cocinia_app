@@ -1,10 +1,12 @@
 """Tiempos de cocina: cuánto suele tardar cada plato y cuánto le falta a un pedido.
 
-Con historial real (ready_at) se usa el promedio de los últimos días; sin él, el
-tiempo estimado que el admin puso en la carta; sin ninguno, un valor por defecto."""
+Cada plato parte del tiempo de la carta (o un valor por defecto). El historial real
+(ready_at) no se reparte por plato, porque un pedido junta platos rápidos y lentos:
+mide cuánto más lenta o rápida va la cocina que la carta y ajusta todos los tiempos."""
 
 from collections import defaultdict
 from datetime import UTC, datetime, timedelta
+from statistics import median
 from typing import Any
 
 from supabase import Client
@@ -12,7 +14,9 @@ from supabase import Client
 Row = dict[str, Any]
 DEFAULT_MINUTES = 15
 HISTORY_DAYS = 30
-MIN_SAMPLES = 3
+MIN_SAMPLES = 5
+# La calibración nunca deforma la carta más allá de estos límites
+PACE_LIMITS = (0.7, 2.0)
 # Cada pedido por delante en la cola retrasa un poco el nuestro, hasta un tope
 MINUTES_PER_ORDER_AHEAD = 2
 MAX_QUEUE_DELAY = 20
@@ -23,7 +27,13 @@ def _minutes(start: str, end: str) -> float:
     return (datetime.fromisoformat(end) - datetime.fromisoformat(start)).total_seconds() / 60
 
 
-def _history_by_item(db: Client, restaurant_id: str, now: datetime) -> dict[str, list[float]]:
+def _expected(item_ids: list[str], prep: dict[str, int]) -> int:
+    """Minutos según la carta: la cocina trabaja en paralelo, manda el plato más lento."""
+    return max((prep.get(i, DEFAULT_MINUTES) for i in item_ids), default=DEFAULT_MINUTES)
+
+
+def _kitchen_pace(db: Client, restaurant_id: str, prep: dict[str, int], now: datetime) -> float:
+    """Tiempo real ÷ tiempo de carta, mediana de los últimos días (1 sin historial)."""
     since = (now - timedelta(days=HISTORY_DAYS)).isoformat()
     orders = (
         db.table("orders")
@@ -34,29 +44,33 @@ def _history_by_item(db: Client, restaurant_id: str, now: datetime) -> dict[str,
         .data
     )
     took = {o["id"]: _minutes(o["created_at"], o["ready_at"]) for o in orders if o.get("ready_at")}
-    samples: dict[str, list[float]] = defaultdict(list)
-    if took:
-        lines = db.table("order_items").select("order_id, menu_item_id").in_("order_id", list(took))
-        for line in lines.execute().data:
-            samples[line["menu_item_id"]].append(took[line["order_id"]])
-    return samples
+    if len(took) < MIN_SAMPLES:
+        return 1.0
+    items: dict[str, list[str]] = defaultdict(list)
+    lines = db.table("order_items").select("order_id, menu_item_id").in_("order_id", list(took))
+    for line in lines.execute().data:
+        items[line["order_id"]].append(line["menu_item_id"])
+    ratios = [took[o] / _expected(ids, prep) for o, ids in items.items()]
+    low, high = PACE_LIMITS
+    return min(max(median(ratios), low), high) if len(ratios) >= MIN_SAMPLES else 1.0
 
 
 def dish_minutes(db: Client, restaurant_id: str, now: datetime | None = None) -> dict[str, Row]:
-    """Minutos típicos por plato y de dónde salen: historial, carta o valor por defecto."""
+    """Minutos típicos por plato y de dónde salen: carta ajustada por historial, o estimado."""
     now = now or datetime.now(UTC)
-    history = _history_by_item(db, restaurant_id, now)
-    menu = db.table("menu_items").select("id, prep_minutes").eq("restaurant_id", restaurant_id)
-    typical: dict[str, Row] = {}
-    for item in menu.execute().data:
-        seen = history.get(item["id"], [])
-        if len(seen) >= MIN_SAMPLES:
-            typical[item["id"]] = {"minutes": round(sum(seen) / len(seen)), "basis": "historial"}
-        elif item["prep_minutes"]:
-            typical[item["id"]] = {"minutes": item["prep_minutes"], "basis": "carta"}
-        else:
-            typical[item["id"]] = {"minutes": DEFAULT_MINUTES, "basis": "estimado"}
-    return typical
+    query = db.table("menu_items").select("id, prep_minutes").eq("restaurant_id", restaurant_id)
+    menu = query.execute().data
+    prep = {m["id"]: m["prep_minutes"] or DEFAULT_MINUTES for m in menu}
+    known = {m["id"] for m in menu if m["prep_minutes"]}
+    pace = _kitchen_pace(db, restaurant_id, prep, now)
+    calibrated = "historial" if pace != 1.0 else "carta"
+    return {
+        item_id: {
+            "minutes": max(1, round(minutes * pace)),
+            "basis": calibrated if item_id in known else "estimado",
+        }
+        for item_id, minutes in prep.items()
+    }
 
 
 def orders_ahead(db: Client, restaurant_id: str, before: str | None = None) -> int:
