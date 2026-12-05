@@ -65,6 +65,7 @@ describe("historial y edición", () => {
       tools: [],
       dishes: [],
       cart: [],
+      charts: [],
       actions: [],
       messageId: 1,
     };

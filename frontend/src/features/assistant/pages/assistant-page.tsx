@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Fueguito } from "@/components/brand/fueguito";
 import { ChatWorkspace } from "@/components/chat/chat-workspace";
 import { ConfirmActionCard } from "@/components/chat/confirm-action-card";
+import { ChatChart } from "@/components/chat/chat-chart";
 import { DishStrip } from "@/components/chat/dish-strip";
 import { useAgentChat } from "@/lib/agent/use-agent-chat";
 import type { StaffRole } from "@/lib/auth/roles";
@@ -47,6 +48,9 @@ export function AssistantPage() {
         renderExtras={(message) => (
           <>
             {message.dishes.length > 0 && <DishStrip dishes={message.dishes} />}
+            {message.charts.map((chart, index) => (
+              <ChatChart key={`${chart.title}-${index}`} chart={chart} />
+            ))}
             {message.actions.map((action) => (
               <ConfirmActionCard
                 key={action.path + action.title}

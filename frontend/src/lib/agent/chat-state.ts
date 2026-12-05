@@ -28,6 +28,21 @@ export interface ChatAction {
   body: Record<string, unknown> | null;
 }
 
+/** Gráfico de métricas que el agente muestra al admin */
+export interface ChatChart {
+  kind: "bar" | "line" | "kpis";
+  title: string;
+  period: "today" | "week" | "month";
+  unit?: "money" | "count";
+  points?: { label: string; value: number }[];
+  kpis?: {
+    label: string;
+    value: number | string;
+    unit: "money" | "count" | "text";
+    change: number | null;
+  }[];
+}
+
 export interface ChatTool {
   name: string;
   label: string;
@@ -49,6 +64,7 @@ export interface ChatMessage {
   confirm?: ChatConfirm;
   cart: ChatCartChange[];
   actions: ChatAction[];
+  charts: ChatChart[];
   error?: string;
   /** id en la base: permite editar (usuario) o valorar (asistente) */
   messageId?: number;
@@ -73,6 +89,7 @@ export type ChatEvent =
   | { type: "confirm"; confirm: ChatConfirm }
   | { type: "cart"; change: ChatCartChange }
   | { type: "action"; action: ChatAction }
+  | { type: "chart"; chart: ChatChart }
   | { type: "error"; detail: string }
   | { type: "done"; messageId?: number | null }
   | { type: "rate"; messageId: number; rating: Rating };
@@ -93,6 +110,7 @@ const empty = (
   dishes: [],
   cart: [],
   actions: [],
+  charts: [],
 });
 
 function updateLast(state: ChatState, patch: (message: ChatMessage) => ChatMessage): ChatState {
@@ -137,6 +155,8 @@ export function chatReducer(state: ChatState, action: ChatEvent): ChatState {
       return updateLast(state, (m) => ({ ...m, cart: [...m.cart, action.change] }));
     case "action":
       return updateLast(state, (m) => ({ ...m, actions: [...m.actions, action.action] }));
+    case "chart":
+      return updateLast(state, (m) => ({ ...m, charts: [...m.charts, action.chart] }));
     case "error":
       return { ...updateLast(state, (m) => ({ ...m, error: action.detail })), streaming: false };
     case "done":
