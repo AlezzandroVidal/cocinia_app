@@ -119,3 +119,5 @@ Pega al menos una clave en `backend/.env` y reinicia `make api`:
 ## Cómo trabajar
 
 Sigue las fases en orden: [`docs/phases/README.md`](docs/phases/README.md). Cada fase tiene objetivo, tareas, criterios de aceptación y archivos que toca.
+
+Cada fase se cierra con lint y pruebas en verde y su doc actualizado.
