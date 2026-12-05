@@ -44,7 +44,9 @@ async def retrieve(ctx: ToolContext, query: str, k: int = 5) -> list[Row]:
         "p_embedding": await _question_vector(ctx, query),
         "p_k": k,
     }
-    # ── 2. Búsqueda híbrida en Supabase: vector + texto, fusionados con RRF ──
+    # ── 2. ★ AQUÍ SE LEE LA BASE VECTORIAL (tabla knowledge_chunks) ★
+    #    Búsqueda híbrida en Supabase: vector + texto, fusionados con RRF.
+    #    El SQL está en supabase/migrations/*_hybrid_search.sql
     rows = await run_db(lambda: ctx.db.rpc("match_knowledge_hybrid", params).execute().data)
     # ── 3. Umbral: descarta lo poco parecido (RAG_MIN_SIMILARITY) ──
     return [

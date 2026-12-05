@@ -5,8 +5,7 @@ from pydantic import BaseModel, Field
 from supabase import Client
 
 from app.agent.llm.client import LLMClient, LLMUnavailableError, get_llm
-from app.agent.rag.step1_chunk_menu import rebuild_menu_chunks
-from app.agent.rag.step2_embed_chunks import embed_if_possible
+from app.agent.rag.reindex import reindex_menu
 from app.agent.vision.menu_photo import MAX_ITEMS, ImportedItem, read_menu_photo
 from app.core.deps import Actor, require_roles
 from app.core.errors import llm_unavailable
@@ -45,16 +44,12 @@ async def preview_from_photo(
         raise llm_unavailable() from exc
 
 
-async def _reindex(db: Client, llm: LLMClient, restaurant_id: str) -> None:
-    await run_db(lambda: rebuild_menu_chunks(db, restaurant_id))
-    await embed_if_possible(db, llm, restaurant_id)
-
-
 @router.post("/import", status_code=201)
 async def save_import(
     body: ImportIn, actor: Admin, db: Db, llm: Llm, tasks: BackgroundTasks
 ) -> ImportResult:
     items = [i.model_dump(mode="json") for i in body.items]
     result = await run_db(lambda: import_items(db, actor.restaurant_id, items))
-    tasks.add_task(_reindex, db, llm, actor.restaurant_id)
+    # RAG: la carta cambió entera, se rehacen y vectorizan todos sus fragmentos
+    tasks.add_task(reindex_menu, db, llm, actor.restaurant_id)
     return result

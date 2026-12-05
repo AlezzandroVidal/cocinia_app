@@ -6,22 +6,31 @@ Cómo funciona una tool:
   context.py    quién pregunta: restaurante, rol, mesa
   shared.py     grupos de roles y confirm_action (la persona confirma con un botón)
 
-Catálogo (C = comensal, M = mozo, K = cocina, A = admin):
-  menu_search.py        search_menu                                   C M A
-  knowledge_rag.py      search_knowledge (RAG)                        C M A
-                        save_to_knowledge                             A
-  ordering.py           add_order_item, remove_order_item, get_order,
-                        confirm_order, get_bill                       C
-  call_waiter.py        call_waiter                                   C
-  menu_availability.py  set_item_availability                         M K A
-  table_setup.py        create_tables                                 A
-  floor_orders.py       list_active_orders, update_order_status       M K A
-  floor_service.py      list_open_calls, resolve_call, open_table,
-                        close_table, service_summary                  M A
-  staff.py              list_staff, invite_staff, deactivate_staff    A
-  reservations.py       check_weather, create_reservation             C M A
-                        list_reservations                             M A
-  reports.py            sales_report                                  A
+Catálogo. Roles: C = comensal, M = mozo, K = cocina, A = admin.
+Fuente: RAG = base vectorial knowledge_chunks · BD = tablas en vivo con SQL · API = externa
+
+  Archivo               Tools                                     Roles   Fuente
+  knowledge_rag.py      search_knowledge                          C M A   RAG
+                        save_to_knowledge (escribe en el RAG)     A       RAG
+  menu_search.py        search_menu                               C M A   BD
+  ordering.py           add_order_item, remove_order_item,
+                        get_order, confirm_order, get_bill        C       BD
+  call_waiter.py        call_waiter                               C       BD
+  menu_availability.py  set_item_availability                     M K A   BD
+  table_setup.py        create_tables                             A       BD
+  floor_orders.py       list_active_orders, update_order_status   M K A   BD
+  floor_service.py      list_open_calls, resolve_call,
+                        open_table, close_table, service_summary  M A     BD
+  staff.py              list_staff, invite_staff,
+                        deactivate_staff                          A       BD
+  reservations.py       check_weather                             C M A   API clima
+                        create_reservation                        C M A   BD
+                        list_reservations                         M A     BD
+  reports.py            sales_report                              A       BD
+
+Solo search_knowledge pasa por el RAG. Las demás leen datos que cambian a cada momento
+(pedidos, mesas, stock), por eso van directo a la base. Todas devuelven su resultado
+a Gemini en core/runner.py.
 """
 
 from app.agent.tools.call_waiter import TOOLS as CALL_WAITER_TOOLS
