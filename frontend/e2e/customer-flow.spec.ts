@@ -22,7 +22,7 @@ test("el comensal pide desde el QR, sigue su pedido y pide la cuenta", async ({ 
   await guest.getByRole("button", { name: /^Ceviche clásico/ }).click();
   await guest.getByLabel("Nota para cocina").fill("poco ají");
   await guest.getByRole("button", { name: /Añadir ·/ }).click();
-  await guest.getByRole("button", { name: /Ver pedido · 1/ }).click();
+  await guest.getByRole("button", { name: "Ver pedido, 1 plato" }).click();
   await guest.getByRole("button", { name: /Enviar a cocina/ }).click();
   await expect(guest.getByRole("region", { name: "Tus pedidos" })).toBeVisible();
 
