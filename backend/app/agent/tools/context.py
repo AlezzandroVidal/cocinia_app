@@ -18,6 +18,7 @@ class ToolContext:
     table_id: str | None = None  # solo el comensal (token QR de la mesa)
     session_id: str | None = None  # visita actual de esa mesa
     user_id: str | None = None  # solo el personal
+    user_name: str | None = None  # para que el bot le hable por su nombre
     llm: Any = None  # para vectorizar la pregunta en el RAG
     conversation_id: str | None = None
 

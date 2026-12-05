@@ -11,6 +11,7 @@ from app.agent.tools.context import ToolContext
 from app.agent.tools.registry import Tool
 from app.db.client import run_db
 from app.modules.orders import service as orders
+from app.modules.orders.trace import order_steps
 from app.modules.sessions.billing import build_bill
 
 CUSTOMER = frozenset({"customer"})
@@ -89,14 +90,18 @@ class NoArgs(BaseModel):
     pass
 
 
-# customer · muestra el pedido y lo ya enviado · sin confirmación
+# customer · muestra el pedido, lo ya enviado y cómo va cada uno · sin confirmación
 async def get_order(ctx: ToolContext, _: NoArgs) -> dict[str, Any]:
     session = ctx.table_session()
     draft = await run_db(lambda: orders.get_draft(ctx.db, session))
     sent = await run_db(lambda: orders.list_session_orders(ctx.db, session["id"]))
+    ids = [o["id"] for o in sent]
+    steps = await run_db(lambda: order_steps(ctx.db, ctx.restaurant_id, ids))
     return {
         "draft": _summary(draft),
-        "sent": [{"status": o["status"], **_summary(o)} for o in sent],
+        "sent": [
+            {"status": o["status"], **_summary(o), "steps": steps.get(o["id"], [])} for o in sent
+        ],
     }
 
 
@@ -151,7 +156,7 @@ TOOLS = [
     ),
     Tool(
         "get_order",
-        "Muestra el pedido en curso y el estado de los ya enviados.",
+        "Muestra el pedido en curso y cómo va cada pedido enviado (estado y hora de cada paso).",
         NoArgs,
         get_order,
         CUSTOMER,
