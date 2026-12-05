@@ -25,6 +25,7 @@ def minutes_since(iso: str) -> int:
 
 
 def _compact(order: dict[str, Any]) -> dict[str, Any]:
+    """Pedido en pocas palabras para el LLM: mesa, estado, minutos y platos."""
     return {
         "order_id": order["id"],
         "table": order["table_number"],
@@ -51,12 +52,14 @@ class UpdateStatusArgs(BaseModel):
 
     @model_validator(mode="after")
     def needs_target(self) -> "UpdateStatusArgs":
+        """Exige saber a qué pedido se refiere: por mesa o por id."""
         if self.table_number is None and self.order_id is None:
             raise ValueError("Indica table_number u order_id")
         return self
 
 
 def _pick_order(ctx: ToolContext, args: UpdateStatusArgs) -> dict[str, Any]:
+    """Primer pedido activo de esa mesa (o id) que este rol puede pasar al nuevo estado."""
     active = orders.list_orders(ctx.db, ctx.restaurant_id, ACTIVE, PAGE)
     candidates = [
         o
@@ -76,6 +79,7 @@ def _pick_order(ctx: ToolContext, args: UpdateStatusArgs) -> dict[str, Any]:
 # waiter, kitchen, admin · cambia el estado · confirmación solo al cancelar
 async def update_order_status(ctx: ToolContext, args: UpdateStatusArgs) -> dict[str, Any]:
     order = await run_db(lambda: _pick_order(ctx, args))
+    # Cancelar no se deshace: lo confirma la persona con un botón
     if args.status == "cancelled":
         return confirm_action(
             f"Cancelar pedido de la mesa {order['table_number']}",

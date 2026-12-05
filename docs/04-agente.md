@@ -11,7 +11,7 @@ Código en `backend/app/agent/`. Es el atractivo principal de Cocinia y el núcl
 | `core/runner.py` | Bucle de tool-calling como generador de eventos (máximo 6 pasos) |
 | `core/events.py` | Tipos de evento: `delta`, `tool`, `items`, `confirm`, `cart`, `usage`, `final` |
 | `core/prompts.py` | System prompt por rol y `PROMPT_VERSION` |
-| `rag/` | `chunking.py` → `menu_chunks.py` → `embeddings.py` → `retrieval.py` (búsqueda híbrida con umbral) |
+| `rag/` | `step1_chunk_documents.py` · `step1_chunk_menu.py` → `step2_embed_chunks.py` → `step3_search_chunks.py` (búsqueda híbrida con umbral) |
 | `chat/conversations.py` | Conversación en el servidor: dueño, historial y mensajes con métricas |
 | `tools/` | `registry.py` (roles y validación), `context.py`, `shared.py` y un archivo por dominio |
 | `api/chat_router.py` | `POST /api/v1/agent/chat` con respuesta SSE y valoración de respuestas |

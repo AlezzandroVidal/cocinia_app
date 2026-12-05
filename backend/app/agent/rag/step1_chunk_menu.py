@@ -1,4 +1,6 @@
-"""Paso 1b del RAG · Convierte cada plato de la carta en un fragmento de texto buscable."""
+"""RAG · Paso 1 (carta) · Convierte cada plato en un fragmento de texto buscable.
+
+Un plato = un fragmento. Se rehace cada vez que el admin edita la carta."""
 
 from typing import Any
 
@@ -11,7 +13,7 @@ MENU_SOURCE = "menu"
 
 
 def menu_chunk(item: Row, category: str) -> str:
-    """Texto de un plato tal como lo verá el buscador."""
+    """Texto de un plato tal como lo guardará el RAG."""
     allergens = ", ".join(item["allergens"]) or "ninguno registrado"
     price = to_money(item["price"])
     return (
@@ -22,11 +24,13 @@ def menu_chunk(item: Row, category: str) -> str:
 
 
 def _categories(db: Client, restaurant_id: str) -> dict[str, str]:
+    """Nombre de cada categoría por su id."""
     rows = db.table("menu_categories").select("id, name").eq("restaurant_id", restaurant_id)
     return {c["id"]: c["name"] for c in rows.execute().data}
 
 
 def _chunk_row(restaurant_id: str, item: Row, category: str) -> Row:
+    """Fila lista para insertar en knowledge_chunks (todavía sin vector)."""
     return {
         "restaurant_id": restaurant_id,
         "source": MENU_SOURCE,
@@ -36,11 +40,13 @@ def _chunk_row(restaurant_id: str, item: Row, category: str) -> Row:
 
 
 def rebuild_menu_chunks(db: Client, restaurant_id: str) -> int:
-    """Rehace los fragmentos de toda la carta."""
+    """Borra y rehace los fragmentos de toda la carta; devuelve cuántos creó."""
     categories = _categories(db, restaurant_id)
     items = db.table("menu_items").select("*").eq("restaurant_id", restaurant_id).execute().data
+    # ── 1. Borrar los fragmentos viejos de la carta ───────────────────
     chunks = db.table("knowledge_chunks")
     chunks.delete().eq("restaurant_id", restaurant_id).eq("source", MENU_SOURCE).execute()
+    # ── 2. Un fragmento nuevo por plato ───────────────────────────────
     rows = [_chunk_row(restaurant_id, i, categories.get(i["category_id"], "")) for i in items]
     if rows:
         db.table("knowledge_chunks").insert(rows).execute()

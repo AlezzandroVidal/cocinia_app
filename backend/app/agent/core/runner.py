@@ -28,11 +28,13 @@ async def run_agent(
     user_message: str,
 ) -> AsyncIterator[AgentEvent]:
     """Ejecuta el agente y emite eventos mientras responde."""
+    # ── 0. Conversación: reglas del rol + historial + pregunta nueva ──
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": system_prompt(ctx.role)},
         *history,
         {"role": "user", "content": user_message},
     ]
+    # El LLM solo ve las tools de su rol
     schemas = registry.schemas(ctx.role)
 
     for _ in range(MAX_STEPS):
@@ -65,6 +67,8 @@ async def run_agent(
             return
 
         # ── 3. Ejecutar cada tool y devolver su resultado al LLM ──────
+        # Con search_knowledge el resultado son los fragmentos del RAG: en la siguiente
+        # vuelta el LLM los lee y redacta la respuesta solo con esos datos
         messages.append(step.assistant_message())
         for call in step.tool_calls:
             result = await registry.run(ctx, call.name, call.arguments)
@@ -79,6 +83,7 @@ async def run_agent(
                     "result": result,
                 },
             )
+            # "ui" es para la pantalla (tarjetas, botones), no para el LLM
             if ui:
                 yield AgentEvent(ui["type"], ui["data"])
             content = json.dumps(result, ensure_ascii=False, default=str)

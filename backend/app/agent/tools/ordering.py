@@ -15,6 +15,7 @@ CUSTOMER = frozenset({"customer"})
 
 
 def _summary(order: dict[str, Any] | None) -> dict[str, Any]:
+    """Pedido resumido: líneas y total."""
     if not order:
         return {"lines": [], "total": "0.00"}
     lines = [
