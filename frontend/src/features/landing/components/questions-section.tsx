@@ -26,7 +26,11 @@ export function QuestionsSection({ onAsk }: { onAsk: (question: string) => void 
             Fueguito conoce la carta, los alérgenos, los horarios y las mesas libres. Te responde al
             instante y, si quieres, te deja la reserva lista.
           </p>
-          <Fueguito pose="thinking" float className="mt-4 h-44 self-center md:self-start" />
+          <Fueguito
+            pose="thinking"
+            float
+            className="mt-2 h-28 self-center md:mt-4 md:h-44 md:self-start"
+          />
         </div>
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {QUESTIONS.map(({ icon: Icon, text }, i) => (
