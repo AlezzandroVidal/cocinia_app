@@ -5,14 +5,13 @@
 ## Tareas
 
 - [x] Monorepo con `backend/`, `frontend/`, `supabase/`, `docs/`
-- [x] `CLAUDE.md`, skills de proyecto y documentación base
+- [x] Reglas del proyecto y documentación base
 - [x] Devcontainer para Codespaces (Node 22, Python 3.13, uv)
 - [x] Backend: app factory, config, `/health`, registro de tools con roles, bucle del agente, pruebas
 - [x] Frontend: Vite, React, Tailwind 4 con tokens del diseño, layout con barra lateral, pantalla de pedido de ejemplo
 - [x] CI de GitHub Actions
 - [x] Subir a GitHub y abrir el Codespace
 - [x] Crear proyecto en Supabase y completar los `.env` (`backend/`, `frontend/` y `supabase/`)
-- [x] Ejecutar `scripts/install-skills.sh` (skill `emil-design-eng` de `emilkowalski/skills`)
 - [x] Ejecutar `npx shadcn@latest add dialog tabs select dropdown-menu sheet skeleton table form` (ajustados a los tokens)
 - [ ] Proteger la rama `main` y activar CI obligatorio (manual: el token del Codespace no tiene permisos de administración y los repos privados gratuitos no admiten protección; ver notas)
 
