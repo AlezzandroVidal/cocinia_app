@@ -72,6 +72,16 @@ where not exists (
   select 1 from public.knowledge_chunks k where k.restaurant_id = r.id and k.content = d.content
 );
 
+-- Minutos de cocina estimados por plato (el agente los usa hasta tener historial real)
+update public.menu_items m
+set prep_minutes = p.minutes
+from public.restaurants r,
+  (values ('Ceviche clásico', 12), ('Causa limeña', 8), ('Anticuchos', 15), ('Lomo saltado', 18),
+          ('Ají de gallina', 12), ('Arroz con mariscos', 22), ('Tallarín saltado de verduras', 15),
+          ('Suspiro limeño', 4), ('Chicha morada', 2), ('Limonada frozen', 4)
+  ) as p (name, minutes)
+where r.slug = 'demo' and m.restaurant_id = r.id and m.name = p.name and m.prep_minutes is null;
+
 -- Plano del salón demo: salón (mesas cuadradas) y terraza (redondas). Unidades del lienzo 1000 × 700
 update public.dining_tables t
 set pos_x = p.x, pos_y = p.y, width = p.w, height = p.h, shape = p.shape

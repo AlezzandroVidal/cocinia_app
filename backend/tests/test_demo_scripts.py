@@ -34,7 +34,7 @@ def test_demo_service_fills_every_state_and_is_repeatable():
     now = datetime(2026, 11, 21, 20, 0, tzinfo=UTC)
     first = build_service(db, RESTAURANT, now, random.Random(1))
     assert build_service(db, RESTAURANT, now, random.Random(1)) == first
-    statuses = {o["status"] for o in db.rows("orders") if o["notes"] == "servicio-demo"}
+    statuses = {o["status"] for o in db.rows("orders") if o.get("demo_tag") == "servicio-demo"}
     assert statuses == {"pending", "preparing", "ready", "served"}
-    assert len([o for o in db.rows("orders") if o["notes"] == "servicio-demo"]) == first
+    assert len([o for o in db.rows("orders") if o.get("demo_tag") == "servicio-demo"]) == first
     assert all(o["session_id"] for o in db.rows("orders"))

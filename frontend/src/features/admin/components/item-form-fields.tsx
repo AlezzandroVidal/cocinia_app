@@ -90,6 +90,30 @@ export function ItemFormFields({ form, categories }: ItemFormFieldsProps) {
       </div>
       <FormField
         control={control}
+        name="prep_minutes"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>Tiempo de preparación (min)</FormLabel>
+            <FormControl>
+              <Input
+                type="number"
+                min={1}
+                max={180}
+                placeholder="Ej.: 15 · el asistente lo usa para estimar la espera"
+                value={field.value ?? ""}
+                onChange={(e) =>
+                  field.onChange(
+                    Number.isNaN(e.target.valueAsNumber) ? null : e.target.valueAsNumber,
+                  )
+                }
+              />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+      <FormField
+        control={control}
         name="description"
         render={({ field }) => (
           <FormItem>

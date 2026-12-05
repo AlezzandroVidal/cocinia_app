@@ -9,7 +9,8 @@ Row = dict[str, Any]
 FOREIGN_KEY_VIOLATION = "23503"
 UNIQUE_VIOLATION = "23505"
 ITEM_COLUMNS = (
-    "id, category_id, name, description, ingredients, allergens, price, image_url, is_available"
+    "id, category_id, name, description, ingredients, allergens, price, image_url, is_available, "
+    "prep_minutes"
 )
 
 

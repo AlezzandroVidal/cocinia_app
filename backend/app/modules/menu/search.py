@@ -40,7 +40,9 @@ def search_items(
         .execute()
         .data
     }
-    columns = "id, category_id, name, description, ingredients, allergens, price, image_url"
+    columns = (
+        "id, category_id, name, description, ingredients, allergens, price, image_url, prep_minutes"
+    )
     rows = db.table("menu_items").select(f"{columns}, is_available")
     rows = rows.eq("restaurant_id", restaurant_id)
     if not include_unavailable:

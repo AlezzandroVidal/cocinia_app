@@ -59,6 +59,7 @@ async def search_menu(ctx: ToolContext, args: SearchMenuArgs) -> dict[str, Any]:
                 "allergens": i["allergens"],
                 "description": i["description"],
                 "available": i["is_available"],
+                "prep_minutes": i["prep_minutes"],
             }
             for i in items
         ],

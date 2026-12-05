@@ -23,9 +23,9 @@ restaurants 1─┬─* profiles (staff: admin | waiter | kitchen)
 | `dining_tables` | Mesas con QR | `number`, `seats`, `qr_token`, `pos_x/pos_y/width/height` (canvas), `shape`, `area`, `rotation`, `floor_id` (sin piso = el primero) |
 | `floor_elements` | Elementos fijos del plano | `kind` (`wall`, `bar`, `door`, `window`, `plant`, `kitchen`, `cashier`, `restroom`, `stairs`, `zone`), `label`, posición, tamaño, `rotation`, `floor_id`; lectura del personal, escritura del admin (RLS) |
 | `menu_categories` | Categorías | `name` único por restaurante, `sort_order` |
-| `menu_items` | Platos | `name` único por restaurante, `price`, `allergens text[]`, `is_available`, `image_url` |
+| `menu_items` | Platos | `name` único por restaurante, `price`, `allergens text[]`, `is_available`, `image_url`, `prep_minutes` (tiempo estimado de cocina, opcional) |
 | `table_sessions` | Grupo de comensales en una mesa | `opened_at`, `closed_at`, `opened_by`; una sola abierta por mesa |
-| `orders` | Pedido de una mesa | `status`, `table_id`, `session_id`, `notes`, `source` (`menu`, `agent`, `staff`: origen para medir la conversión del bot) |
+| `orders` | Pedido de una mesa | `status`, `table_id`, `session_id`, `notes` (petición del comensal para todo el pedido), `source` (`menu`, `agent`, `staff`: origen para medir la conversión del bot), `preparing_at`, `ready_at`, `served_at` (los pone un trigger al cambiar de estado), `demo_tag` (marca de los datos de demo) |
 | `order_items` | Líneas del pedido | `quantity`, `unit_price`, `notes` |
 | `waiter_calls` | Llamado de mozo o cuenta | `kind` (`waiter`/`bill`), `session_id`, `resolved_at` |
 | `reservations` | Reservas | `starts_at`, `ends_at`, `party_size`, `status`, `email`, `notes`; sin choques por mesa (restricción `exclude`) |
