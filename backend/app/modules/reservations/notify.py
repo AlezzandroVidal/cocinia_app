@@ -1,7 +1,8 @@
 from datetime import datetime
 
 from app.core.config import Settings
-from app.integrations.email import reservation_email, send_email
+from app.integrations.email import send_email
+from app.integrations.reservation_email import Booking, reservation_email
 from app.modules.reservations.tokens import issue_cancel_token
 
 DAYS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
@@ -22,12 +23,15 @@ async def send_confirmation(
     token = issue_cancel_token(str(reservation["id"]), restaurant_id, expires, settings)
     cancel_url = f"{settings.public_app_url}/reservas/cancelar?token={token}"
     email = reservation_email(
-        reservation["email"],
-        reservation["guest_name"],
-        restaurant,
-        human_date(local_start),
-        reservation["party_size"],
-        reservation["area"],
-        cancel_url,
+        Booking(
+            to=reservation["email"],
+            guest=reservation["guest_name"],
+            restaurant=restaurant,
+            when=human_date(local_start),
+            party=reservation["party_size"],
+            area=reservation["area"],
+            cancel_url=cancel_url,
+            app_url=settings.public_app_url,
+        )
     )
     return await send_email(settings, email)

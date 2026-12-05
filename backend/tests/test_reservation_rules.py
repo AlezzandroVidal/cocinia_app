@@ -4,7 +4,8 @@ import httpx
 
 from app.core.config import Settings
 from app.integrations import email as email_module
-from app.integrations.email import Email, reservation_email, send_email
+from app.integrations.email import Email, send_email
+from app.integrations.reservation_email import Booking, reservation_email
 from app.integrations.weather import describe, forecast_at, pick_hour
 from app.modules.reservations.slots import candidate_slots, fits_hours
 
@@ -61,16 +62,13 @@ async def test_weather_service_failure_never_breaks_a_booking():
 
 
 async def test_email_is_logged_without_provider_and_sent_with_resend():
-    message = reservation_email(
-        "ana@cocinia.pe",
-        "<Ana>",
-        "Demo",
-        "viernes 20/11 a las 20:00",
-        4,
-        "indoor",
-        "http://x/c?t=1",
-    )
-    assert "&lt;Ana&gt;" in message.html and "salón" in message.html
+    booking = Booking(
+        "ana@cocinia.pe", "<Ana>", "Demo", "viernes 20/11 a las 20:00", 4, "indoor",
+        "http://x/c?t=1", "http://app",
+    )  # fmt: skip
+    message = reservation_email(booking)
+    assert "&lt;Ana&gt;" in message.html and "Salón" in message.html
+    assert "http://x/c?t=1" in message.html and "http://app/icon-192.png" in message.html
     assert await send_email(Settings(_env_file=None), message) is False
     sent = []
     resend = httpx.AsyncClient(
