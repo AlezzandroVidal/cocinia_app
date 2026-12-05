@@ -5,8 +5,8 @@ from pydantic import BaseModel, Field
 from supabase import Client
 
 from app.agent.llm.client import LLMClient, LLMUnavailableError, get_llm
-from app.agent.rag.embeddings import embed_if_possible
-from app.agent.rag.menu_chunks import rebuild_menu_chunks
+from app.agent.rag.step1_chunk_menu import rebuild_menu_chunks
+from app.agent.rag.step2_embed_chunks import embed_if_possible
 from app.agent.vision.menu_photo import MAX_ITEMS, ImportedItem, read_menu_photo
 from app.core.deps import Actor, require_roles
 from app.core.errors import llm_unavailable

@@ -1,6 +1,6 @@
 from app.agent.chat import conversations
 from app.agent.core.prompts import PROMPT_VERSION
-from app.agent.rag.retrieval import relevant
+from app.agent.rag.step3_search_chunks import relevant
 from app.agent.tools.context import ToolContext
 from tests.fakes.data import RESTAURANT, SESSION, TABLE, demo_db
 

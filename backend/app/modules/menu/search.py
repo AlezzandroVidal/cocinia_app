@@ -1,3 +1,7 @@
+"""Búsqueda en la carta con filtros, en código (sin LLM ni vectores).
+
+La usa la tool search_menu: así los alérgenos se filtran de forma exacta."""
+
 import unicodedata
 from typing import Any
 
@@ -8,11 +12,13 @@ MAX_RESULTS = 8
 
 
 def _normalize(text: str) -> str:
+    """Minúsculas y sin tildes: «Ají» y «aji» coinciden."""
     folded = unicodedata.normalize("NFKD", text.lower())
     return "".join(c for c in folded if not unicodedata.combining(c))
 
 
 def _haystack(item: Row, category: str) -> str:
+    """Todo el texto buscable de un plato, normalizado."""
     return _normalize(" ".join([item["name"], item["description"], category, *item["ingredients"]]))
 
 
@@ -25,6 +31,7 @@ def search_items(
     exclude_allergens: list[str] | None = None,
     include_unavailable: bool = False,
 ) -> list[Row]:
+    """Platos que cumplen todos los filtros (máximo MAX_RESULTS)."""
     categories = {
         c["id"]: c["name"]
         for c in db.table("menu_categories")
@@ -43,6 +50,7 @@ def search_items(
     wanted_category = _normalize(category)
     avoid = set(exclude_allergens or [])
     results = []
+    # Un plato queda solo si pasa todos los filtros
     for item in items:
         category_name = categories.get(item["category_id"], "")
         haystack = _haystack(item, category_name)
@@ -52,6 +60,7 @@ def search_items(
             continue
         if max_price is not None and float(item["price"]) > max_price:
             continue
+        # Basta un alérgeno en común para descartar el plato
         if avoid & set(item["allergens"]):
             continue
         results.append({**item, "category": category_name})

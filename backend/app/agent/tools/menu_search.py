@@ -1,4 +1,6 @@
-"""Tool de la carta: buscar platos con filtros de alérgenos y precio."""
+"""Tool de la carta · Busca platos con filtros de texto, categoría, precio y alérgenos.
+
+No usa el RAG: la carta se filtra en código para que las alergias sean deterministas."""
 
 from typing import Any
 
@@ -27,10 +29,12 @@ class SearchMenuArgs(BaseModel):
 
 # customer, waiter, admin · busca platos en la carta · sin confirmación
 async def search_menu(ctx: ToolContext, args: SearchMenuArgs) -> dict[str, Any]:
+    # ── 1. Separar alérgenos conocidos de los que no tenemos registrados ──
     known = [a for a in args.exclude_allergens if a in ALLERGENS]
     unknown = [a for a in args.exclude_allergens if a not in ALLERGENS]
     # El comensal nunca ve platos agotados aunque el modelo lo pida
     with_unavailable = args.include_unavailable and ctx.role != "customer"
+    # ── 2. Filtrar la carta (modules/menu/search.py) ──────────────────
     items = await run_db(
         lambda: search_items(
             ctx.db,
@@ -42,6 +46,7 @@ async def search_menu(ctx: ToolContext, args: SearchMenuArgs) -> dict[str, Any]:
             with_unavailable,
         )
     )
+    # ── 3. Respuesta para el LLM + tarjetas de platos para la interfaz ──
     result: dict[str, Any] = {
         "items": [
             {

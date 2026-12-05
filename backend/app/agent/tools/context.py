@@ -1,4 +1,4 @@
-"""Contexto de cada tool: restaurante, rol, mesa y usuario de quien pregunta."""
+"""Contexto de cada tool: quién pregunta y desde dónde."""
 
 from dataclasses import dataclass
 from typing import Any
@@ -10,13 +10,15 @@ from app.core.errors import DomainError
 
 @dataclass(frozen=True)
 class ToolContext:
+    """Lo arma el backend, nunca el LLM: el modelo no puede cambiar de restaurante ni de mesa."""
+
     db: Client
     restaurant_id: str
-    role: str
-    table_id: str | None = None
-    session_id: str | None = None
-    user_id: str | None = None
-    llm: Any = None
+    role: str  # customer, waiter, kitchen o admin
+    table_id: str | None = None  # solo el comensal (token QR de la mesa)
+    session_id: str | None = None  # visita actual de esa mesa
+    user_id: str | None = None  # solo el personal
+    llm: Any = None  # para vectorizar la pregunta en el RAG
     conversation_id: str | None = None
 
     def table_session(self) -> dict[str, str]:
