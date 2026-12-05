@@ -14,7 +14,7 @@ import {
   OrderCelebration,
   type TakenOrder,
 } from "@/features/customer/components/order-celebration";
-import { OrdersTracker } from "@/features/customer/components/orders-tracker";
+import { OrdersBar } from "@/features/customer/components/orders-bar";
 import { ServiceActions } from "@/features/customer/components/service-actions";
 import { StatusScreen } from "@/features/customer/components/status-screen";
 import { draftSummary } from "@/features/customer/lib/draft-summary";
@@ -108,7 +108,7 @@ function CustomerMenu({ slug, session }: { slug: string; session: StoredTableSes
           tableNumber={session.tableNumber}
           isOpen={restaurant.data?.is_open}
         />
-        <OrdersTracker orders={orders.data ?? []} />
+        <OrdersBar orders={orders.data ?? []} />
         {menu.isError ? (
           <ErrorState onRetry={() => menu.refetch()} />
         ) : menu.isPending ? (

@@ -10,3 +10,10 @@ export const STEPS = [
 export function stepIndex(status: OrderStatus): number {
   return STEPS.findIndex((step) => step.status === status);
 }
+
+// Lo más urgente para el comensal: listo > en cocina > recibido > servido
+const PRIORITY: OrderStatus[] = ["ready", "preparing", "pending", "served"];
+
+export function headlineStatus(statuses: OrderStatus[]): OrderStatus | null {
+  return PRIORITY.find((status) => statuses.includes(status)) ?? null;
+}

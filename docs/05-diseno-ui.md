@@ -113,7 +113,9 @@ Llamita chef en estilo plano de sticker: `docs/design/Hoja de stickers_ chefs ll
 | `stressed` · `sleeping` · `love` | Errores y clave incorrecta · local cerrado · despedida y reserva cancelada |
 | `tasting` · `angry` · `surprised` · `presenting` · `cool` · `trophy` | Disponibles para nuevas pantallas |
 
-Celebración del pedido (`FireCurtain`): cuatro capas de llamas planas suben hasta cubrir la pantalla, se asientan y dejan una tarjeta clara con texto oscuro (contraste AA sobre el fuego); al cerrar se hunden y vuelve la carta. La carga usa `FlameLoader`. Todo respeta `prefers-reduced-motion`.
+Fuego en el mismo estilo plano: `MinimalFlame` (cuatro capas que cambian de forma a distinto ritmo, con chispas) para la carga (`FlameLoader`) y el estallido del botón + (`FlameBurst`). Celebración del pedido (`FireCurtain`): filas de esas llamas en cuatro colores suben hasta cubrir la pantalla, se asientan y dejan una tarjeta clara con texto oscuro (contraste AA sobre el fuego); al cerrar se hunden y vuelve la carta. Todo respeta `prefers-reduced-motion`.
+
+Carta del comensal: categorías en mosaicos con ícono (todas a la vista), botón + que añade uno al instante y «Tus pedidos» en una barra que abre el detalle en un panel, sin empujar la carta.
 
 ## Movimiento
 
