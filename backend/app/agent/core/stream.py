@@ -42,6 +42,7 @@ class StepAccumulator:
         return text
 
     def _call_for(self, part: Any) -> ToolCall:
+        """Llamada a tool a la que pertenece este trozo del stream."""
         key = part.index if part.index is not None else len(self.calls)
         current = self.calls.get(key)
         # Gemini manda llamadas paralelas completas con el mismo índice: un id nuevo es otra llamada

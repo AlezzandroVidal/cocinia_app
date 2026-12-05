@@ -25,10 +25,12 @@ class NoArgs(BaseModel):
 
 
 def _dishes(order: dict[str, Any]) -> list[str]:
+    """Platos del pedido como texto corto para el LLM."""
     return [f"{i['quantity']} × {i['name']}" for i in order["items"]]
 
 
 def _wait(ctx: ToolContext) -> dict[str, Any]:
+    """Espera de los pedidos ya enviados de esta mesa y del borrador si se enviara ahora."""
     session = ctx.table_session()
     now = datetime.now(UTC)
     typical = timing.dish_minutes(ctx.db, ctx.restaurant_id, now)
@@ -72,6 +74,7 @@ class QuoteArgs(BaseModel):
 
 
 def _quote(ctx: ToolContext, args: QuoteArgs) -> dict[str, Any]:
+    """Precio exacto de una combinación con la carta real: subtotal, IGV, total y por persona."""
     ids = [str(line.menu_item_id) for line in args.lines]
     menu = {
         m["id"]: m
