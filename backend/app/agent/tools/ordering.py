@@ -1,4 +1,6 @@
-"""Tools del pedido en la mesa: agregar, quitar, ver, confirmar y pedir la cuenta."""
+"""Tools del pedido en la mesa: agregar, quitar, ver, confirmar y pedir la cuenta.
+
+Datos en vivo, sin RAG: el pedido cambia a cada momento y se lee directo de la base."""
 
 from typing import Any
 from uuid import UUID

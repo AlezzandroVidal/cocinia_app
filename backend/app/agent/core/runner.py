@@ -38,7 +38,8 @@ async def run_agent(
     schemas = registry.schemas(ctx.role)
 
     for _ in range(MAX_STEPS):
-        # ── 1. El LLM responde: texto o pide tools ────────────────────
+        # ── 1. ★ AQUÍ SE LLAMA AL LLM (Gemini; si falla, el siguiente de LLM_ORDER) ★
+        #    Recibe toda la conversación y responde con texto o pidiendo tools
         started = perf_counter()
         provider, stream = await llm.stream(messages, schemas)
         step = StepAccumulator()
@@ -67,8 +68,8 @@ async def run_agent(
             return
 
         # ── 3. Ejecutar cada tool y devolver su resultado al LLM ──────
-        # Con search_knowledge el resultado son los fragmentos del RAG: en la siguiente
-        # vuelta el LLM los lee y redacta la respuesta solo con esos datos
+        #    search_knowledge → fragmentos del RAG (documentos y platos)
+        #    las demás tools  → datos en vivo de la base (pedidos, mesas, carta…)
         messages.append(step.assistant_message())
         for call in step.tool_calls:
             result = await registry.run(ctx, call.name, call.arguments)
@@ -86,6 +87,7 @@ async def run_agent(
             # "ui" es para la pantalla (tarjetas, botones), no para el LLM
             if ui:
                 yield AgentEvent(ui["type"], ui["data"])
+            # ★ AQUÍ GEMINI RECIBE LOS DATOS: en la siguiente vuelta los lee y responde ★
             content = json.dumps(result, ensure_ascii=False, default=str)
             messages.append({"role": "tool", "tool_call_id": call.id, "content": content})
 

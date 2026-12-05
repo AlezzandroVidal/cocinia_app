@@ -76,6 +76,7 @@ async def answer_question(
     llm: Annotated[LLMClient, Depends(get_llm)],
 ) -> AddedOut:
     rid = actor.restaurant_id
+    # RAG: la respuesta del admin se guarda como FAQ (paso 1) y se vectoriza (paso 2)
     count = await run_db(lambda: unanswered.answer(db, rid, str(question_id), body.answer))
     return AddedOut(chunks=count, embedded=await embed_if_possible(db, llm, rid))
 
