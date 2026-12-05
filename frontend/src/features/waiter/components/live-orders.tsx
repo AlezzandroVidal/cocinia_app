@@ -5,6 +5,7 @@ import { CardGridSkeleton } from "@/components/feedback/card-grid-skeleton";
 import { ConfirmDialog } from "@/components/feedback/confirm-dialog";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
+import { OrderNote } from "@/components/orders/order-note";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -37,9 +38,11 @@ function OrderRow({ order, now, action }: { order: Order; now: number; action?: 
           {order.items.map((line) => (
             <li key={line.id}>
               {line.quantity} × {line.name}
+              {line.notes && <span className="text-primary-600"> · {line.notes}</span>}
             </li>
           ))}
         </ul>
+        <OrderNote note={order.notes} className="basis-full" />
         {action ?? <Badge variant="secondary">{STATUS_LABEL[order.status]}</Badge>}
       </Card>
     </motion.li>

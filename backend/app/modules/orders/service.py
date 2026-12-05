@@ -107,6 +107,13 @@ def add_item(
     return build_view(db, draft)
 
 
+def set_draft_notes(db: Client, restaurant_id: str, session: Row, notes: str | None) -> Row:
+    """Nota del pedido entero (p. ej. «todo junto», «es un cumpleaños»)."""
+    draft = _get_or_create_draft(db, restaurant_id, session)
+    updated = db.table("orders").update({"notes": notes}).eq("id", draft["id"]).execute().data
+    return build_view(db, updated[0])
+
+
 def remove_item(db: Client, session: Row, line_id: str) -> Row:
     draft = _find_draft(db, session["id"])
     if draft is None:

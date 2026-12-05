@@ -88,6 +88,12 @@ function CustomerMenu({ slug, session }: { slug: string; session: StoredTableSes
     });
   };
 
+  const sendFromCart = (orderId: string, note: string | null) => {
+    const saveNote =
+      note === (draft.data?.notes ?? null) ? Promise.resolve() : actions.note.mutateAsync(note);
+    void saveNote.then(() => sendOrder(orderId, "menu")).catch(() => {});
+  };
+
   const orderMore = () => {
     setTaken(null);
     document.getElementById("carta")?.scrollIntoView({ behavior: "smooth" });
@@ -151,7 +157,8 @@ function CustomerMenu({ slug, session }: { slug: string; session: StoredTableSes
         onOpenChange={setCartOpen}
         sending={actions.send.isPending}
         onRemove={(lineId) => actions.remove.mutate(lineId)}
-        onSend={(orderId) => void sendOrder(orderId, "menu").catch(() => {})}
+        onSaveNote={(note) => actions.note.mutate(note)}
+        onSend={sendFromCart}
       />
       <OrderCelebration
         order={taken}

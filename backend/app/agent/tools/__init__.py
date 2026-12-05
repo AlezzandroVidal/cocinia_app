@@ -14,11 +14,13 @@ Fuente: RAG = base vectorial knowledge_chunks · BD = tablas en vivo con SQL · 
                         save_to_knowledge (escribe en el RAG)     A       RAG
   menu_search.py        search_menu                               C M A   BD
   ordering.py           add_order_item, remove_order_item,
-                        get_order, confirm_order, get_bill        C       BD
+                        set_order_note, get_order,
+                        confirm_order, get_bill                   C       BD
   call_waiter.py        call_waiter                               C       BD
   menu_availability.py  set_item_availability                     M K A   BD
   table_setup.py        create_tables                             A       BD
   floor_orders.py       list_active_orders, update_order_status   M K A   BD
+  order_history.py      order_history                             M K A   BD
   floor_service.py      list_open_calls, resolve_call,
                         open_table, close_table, service_summary  M A     BD
   staff.py              list_staff, invite_staff,
@@ -39,6 +41,7 @@ from app.agent.tools.floor_service import TOOLS as FLOOR_SERVICE_TOOLS
 from app.agent.tools.knowledge_rag import TOOLS as KNOWLEDGE_TOOLS
 from app.agent.tools.menu_availability import TOOLS as MENU_AVAILABILITY_TOOLS
 from app.agent.tools.menu_search import TOOLS as MENU_TOOLS
+from app.agent.tools.order_history import TOOLS as ORDER_HISTORY_TOOLS
 from app.agent.tools.ordering import TOOLS as ORDERING_TOOLS
 from app.agent.tools.registry import ToolRegistry
 from app.agent.tools.reports import TOOLS as REPORT_TOOLS
@@ -48,7 +51,7 @@ from app.agent.tools.table_setup import TOOLS as TABLE_SETUP_TOOLS
 
 
 def build_registry() -> ToolRegistry:
-    """Registry con las 25 tools del agente."""
+    """Registry con las 27 tools del agente."""
     # El orden importa: es el que recibe el LLM y el que usa el dataset de entrenamiento
     return ToolRegistry(
         [
@@ -59,6 +62,7 @@ def build_registry() -> ToolRegistry:
             *MENU_AVAILABILITY_TOOLS,
             *TABLE_SETUP_TOOLS,
             *FLOOR_ORDER_TOOLS,
+            *ORDER_HISTORY_TOOLS,
             *FLOOR_SERVICE_TOOLS,
             *STAFF_TOOLS,
             *RESERVATION_TOOLS,

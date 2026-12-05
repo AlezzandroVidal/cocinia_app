@@ -1,5 +1,6 @@
 import { BellRing, Clock, Soup } from "lucide-react";
 
+import { OrderNote } from "@/components/orders/order-note";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { minutesSince, waitLevel } from "@/features/kitchen/lib/wait-time";
@@ -67,6 +68,7 @@ export function TicketCard({ order, now, role, onAdvance, busy }: TicketCardProp
           </li>
         ))}
       </ul>
+      <OrderNote note={order.notes} />
       {next ? (
         <Button size="lg" disabled={busy} onClick={() => onAdvance(next.status)}>
           {next.label}
