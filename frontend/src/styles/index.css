@@ -93,12 +93,11 @@
   --color-success: var(--success);
   --color-danger: var(--destructive);
   --color-flame: #fa2e14;
-  /* Fuego realista: del núcleo casi blanco a la brasa oscura */
+  /* Fuego plano: del núcleo casi blanco a la brasa oscura */
   --color-fire-core: #fff6d5;
   --color-fire-yellow: #ffc93c;
   --color-fire-orange: #ff7a1a;
   --color-fire-ember: #7a1206;
-  --color-night: #170c08;
   --color-cream: var(--cream);
   --color-primary-50: var(--primary-50);
   --color-primary-100: var(--primary-100);
@@ -121,29 +120,6 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
-  }
-}
-
-/* Parpadeo de la llama: cambia de forma, no de lugar */
-@keyframes flame-flicker {
-  0%,
-  100% {
-    transform: scale(1, 1);
-  }
-  25% {
-    transform: scale(0.97, 1.04);
-  }
-  50% {
-    transform: scale(1.03, 0.97);
-  }
-  75% {
-    transform: scale(0.98, 1.03);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .motion-fire {
-    animation: none !important;
   }
 }
 

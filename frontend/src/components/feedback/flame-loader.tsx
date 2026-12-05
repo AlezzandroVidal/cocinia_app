@@ -1,4 +1,4 @@
-import { FireFlame } from "@/components/brand/fire-flame";
+import { MinimalFlame } from "@/components/brand/minimal-flame";
 import { cn } from "@/lib/utils";
 
 interface FlameLoaderProps {
@@ -13,16 +13,14 @@ export function FlameLoader({ label = "Encendiendo los fogones…", fullScreen }
       role="status"
       aria-live="polite"
       className={cn(
-        "flex flex-col items-center justify-center gap-4 p-10 text-center",
+        "flex flex-col items-center justify-center gap-3 p-10 text-center",
         fullScreen && "min-h-dvh bg-canvas",
       )}
     >
-      <div className="relative">
-        <FireFlame className="h-24 w-16" speed={5} />
-        {/* Leños debajo de la llama */}
-        <div className="mx-auto -mt-2 h-1.5 w-14 rounded-full bg-fire-ember/70 blur-[1px]" />
-      </div>
-      <p className="text-sm font-semibold text-muted-foreground">{label}</p>
+      <MinimalFlame className="h-28 w-20" />
+      {/* Sombra de la llama sobre la mesa */}
+      <div className="h-2 w-16 rounded-full bg-ink/10" />
+      <p className="mt-2 text-sm font-semibold text-muted-foreground">{label}</p>
     </div>
   );
 }

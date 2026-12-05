@@ -63,6 +63,7 @@
 - [x] Fueguito, la mascota (16 poses en estilo plano): login que reacciona al formulario, avatar del bot que cambia de pose según lo que hace, botón flotante del asistente para el personal y pantallas de estado
 - [x] Carga con una llama animada y celebración del pedido: llamas planas que cubren la pantalla, Fueguito corre a la cocina, tarjeta «¡Tu pedido está tomado!» y vuelta a la carta
 - [x] El agente se presenta como Fueguito (prompt v6)
+- [x] Llama minimalista animada para la carga y el pedido; botón + que añade al instante con estallido de fuego; categorías completas en mosaicos; «Tus pedidos» en barra con panel
 
 ## Opción C — Voz
 
