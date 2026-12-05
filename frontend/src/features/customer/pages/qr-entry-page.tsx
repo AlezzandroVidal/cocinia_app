@@ -61,7 +61,7 @@ export function QrEntryPage() {
   }
   return (
     <StatusScreen
-      pose="sad"
+      pose="stressed"
       title="No pudimos abrir tu mesa"
       description={error.message}
       action={<Button onClick={() => grant.refetch()}>Reintentar</Button>}
