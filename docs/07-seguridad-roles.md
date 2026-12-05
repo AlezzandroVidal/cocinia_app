@@ -31,6 +31,12 @@
 - Si un QR se filtra, el admin regenera el token y el anterior deja de funcionar.
 - `/public/*` y `/agent/chat` tienen límite de peticiones por sesión (o IP).
 
+## Visitante de la landing
+
+- La landing pública (`/`) pide `POST /public/visit` con el slug del restaurante y recibe un token firmado (7 días) con el restaurante y un id de visitante al azar. No hay cuenta ni datos personales.
+- Con `X-Visitor` solo puede: ver la carta y el horario, consultar disponibilidad, reservar y hablar con el bot. No adjunta archivos (gastan visión del LLM) ni toca pedidos, mesas o datos del personal.
+- El bot del visitante solo tiene `search_menu`, `search_knowledge`, `check_weather`, `check_availability` y `create_reservation`; su chat se retoma solo con el mismo token (`conversations.visitor_id`).
+
 ## Agente
 
 - Validación de argumentos con Pydantic; argumentos inválidos devuelven error al modelo, no excepciones.

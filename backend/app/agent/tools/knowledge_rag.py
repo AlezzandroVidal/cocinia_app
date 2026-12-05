@@ -19,7 +19,7 @@ class SearchKnowledgeArgs(BaseModel):
     query: str = Field(min_length=2, max_length=200)
 
 
-# customer, waiter, admin · consulta el RAG · sin confirmación
+# visitor, customer, waiter, admin · consulta el RAG · sin confirmación
 async def search_knowledge(ctx: ToolContext, args: SearchKnowledgeArgs) -> dict[str, Any]:
     chunks = await retrieve(ctx, args.query)
     if not chunks:
@@ -58,7 +58,7 @@ TOOLS = [
         ),
         params=SearchKnowledgeArgs,
         handler=search_knowledge,
-        roles=frozenset({"customer", "waiter", "admin"}),
+        roles=frozenset({"visitor", "customer", "waiter", "admin"}),
         label="Consultando información del local…",
     ),
     Tool(

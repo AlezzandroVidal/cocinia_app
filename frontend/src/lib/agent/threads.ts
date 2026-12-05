@@ -7,7 +7,7 @@ import { api, type ApiOptions, type Schemas } from "@/lib/api";
 export type Thread = Schemas["ThreadOut"];
 export type Attachment = Schemas["Attachment"];
 type ThreadMessage = Schemas["ThreadMessageOut"];
-export type ChatAuth = Pick<ApiOptions, "tableSession">;
+export type ChatAuth = Pick<ApiOptions, "tableSession" | "visitor">;
 
 // La clave incluye la identidad: el historial de una mesa no se mezcla con el de otra
 export const threadKeys = {

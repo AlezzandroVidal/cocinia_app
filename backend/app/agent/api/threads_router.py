@@ -11,7 +11,7 @@ from app.agent.api.chat_router import CurrentActor, tool_context
 from app.agent.chat import threads
 from app.agent.chat.attachments import Attachment, read_attachment
 from app.agent.llm.client import LLMClient, LLMUnavailableError, get_llm
-from app.core.errors import llm_unavailable
+from app.core.errors import forbidden, llm_unavailable
 from app.core.rate_limit import chat_limit, limiter
 from app.db.client import get_db, run_db
 
@@ -78,6 +78,9 @@ async def upload_attachment(
     llm: Annotated[LLMClient, Depends(get_llm)],
     file: Annotated[UploadFile, File()],
 ) -> Attachment:
+    # Leer archivos gasta visión del LLM: el visitante anónimo de la landing no adjunta
+    if actor.role == "visitor":
+        raise forbidden()
     try:
         return await read_attachment(llm, file)
     except LLMUnavailableError as exc:

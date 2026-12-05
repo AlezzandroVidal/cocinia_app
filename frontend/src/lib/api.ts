@@ -7,6 +7,8 @@ const API_URL = import.meta.env.VITE_API_URL ?? "";
 export interface ApiOptions extends Omit<RequestInit, "body"> {
   body?: unknown;
   tableSession?: string;
+  /** Visitante anónimo de la landing (POST /public/visit) */
+  visitor?: string;
   anonymous?: boolean;
   form?: FormData;
 }
@@ -29,14 +31,15 @@ async function staffToken() {
 }
 
 export async function apiFetch(path: string, options: ApiOptions = {}): Promise<Response> {
-  const { body, tableSession, anonymous, form, headers, ...init } = options;
-  const token = tableSession || anonymous ? undefined : await staffToken();
+  const { body, tableSession, visitor, anonymous, form, headers, ...init } = options;
+  const token = tableSession || visitor || anonymous ? undefined : await staffToken();
   const response = await fetch(`${API_URL}/api/v1${path}`, {
     ...init,
     headers: {
       ...(!form && { "Content-Type": "application/json" }),
       ...(token && { Authorization: `Bearer ${token}` }),
       ...(tableSession && { "X-Table-Session": tableSession }),
+      ...(visitor && { "X-Visitor": visitor }),
       ...headers,
     },
     body: form ?? (body === undefined ? undefined : JSON.stringify(body)),

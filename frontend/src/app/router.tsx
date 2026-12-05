@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate, Outlet } from "react-router";
+import { createBrowserRouter, Outlet } from "react-router";
 
 import { FlameLoader } from "@/components/feedback/flame-loader";
 import { RequireRole } from "@/features/auth/components/require-role";
@@ -20,7 +20,12 @@ const page = (load: () => Promise<{ Component: React.ComponentType }>) => ({
 });
 
 export const router = createBrowserRouter([
-  { path: "/", element: <Navigate to="/staff" replace /> },
+  {
+    path: "/",
+    ...page(() =>
+      import("@/features/landing/pages/landing-page").then((m) => ({ Component: m.LandingPage })),
+    ),
+  },
   {
     path: "/login",
     ...page(() =>
