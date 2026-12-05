@@ -71,7 +71,7 @@ Failover solo ante fallos del proveedor (conexión, timeout, cuota 429, 5xx, cla
 | `set_order_note` | customer | Nota para todo el pedido («todo junto», «es un cumpleaños»); la de un plato va en `notes` de `add_order_item` |
 | `estimate_wait` | customer | Minutos que faltan (rango) para los pedidos de la mesa y para el borrador si se envía ahora. Usa el plato más lento según `prep_minutes` (o 15 min), ajustado por el ritmo real de cocina: mediana de 30 días de `(ready_at − created_at) ÷ tiempo de carta`, con 5 pedidos o más y entre 0,7 y 2; suma 2 min por pedido por delante (tope 20). La carga de cocina se da en palabras, nunca en cifras |
 | `price_quote` | customer, waiter, admin | Cuenta exacta de una combinación de platos con IGV incluido y monto por persona |
-| `get_order` | customer | Borrador, nota y estado de los pedidos enviados |
+| `get_order` | customer | Borrador, nota, estado de los pedidos enviados y hora de cada paso («¿cómo va mi pedido?») |
 | `confirm_order` | customer | **No envía nada.** Devuelve el resumen y emite `confirm`; solo el botón «Confirmar pedido» del comensal llama a `POST /orders/{id}/confirm` |
 | `get_bill` | customer | Cuenta de la mesa con IGV |
 | `call_waiter` | customer | Llamado de mozo o solicitud de cuenta |
@@ -79,6 +79,8 @@ Failover solo ante fallos del proveedor (conexión, timeout, cuota 429, 5xx, cla
 | `create_tables` | admin | Crea N mesas con su token QR |
 | `list_active_orders` | waiter, kitchen, admin | Pedidos activos con mesa, estado, minutos de espera y notas |
 | `order_history` | waiter, kitchen, admin | Pedidos enviados de un día (por defecto hoy), servidos o no, con notas y total; filtra por mesa |
+| `take_order` | waiter, admin | Abre la mesa si está libre y arma su pedido con notas; el envío a cocina lo confirma la persona con un botón |
+| `order_trace` | waiter, kitchen, admin | Trazabilidad de una mesa abierta: hora en que cada pedido se pidió, empezó a prepararse, estuvo listo y se sirvió |
 | `update_order_status` | waiter, kitchen, admin | Cambia el estado por número de mesa según el rol; cancelar solo se **propone** |
 | `list_open_calls` / `resolve_call` | waiter, admin | Llamados pendientes y marcar atendidos por mesa |
 | `open_table` | waiter, admin | Abre una mesa libre |
@@ -90,6 +92,7 @@ Failover solo ante fallos del proveedor (conexión, timeout, cuota 429, 5xx, cla
 | `create_reservation` | customer, waiter, admin | Reserva con la mesa más chica libre; con zona `any` elige salón si se pronostica ≥ 40 % de lluvia; envía el correo de confirmación |
 | `list_reservations` | waiter, admin | Reservas de un día |
 | `sales_report` | admin | Ventas del día, semana o mes con consultas predefinidas (nunca SQL del modelo) |
+| `metrics_chart` | admin | Gráfico en el chat: indicadores con variación frente al periodo anterior, ventas por día (línea), pedidos por hora, platos top o ventas por mesa (barras) |
 
 `search_menu` admite `include_unavailable` solo para el personal (para reactivar platos agotados); el comensal nunca ve platos agotados.
 

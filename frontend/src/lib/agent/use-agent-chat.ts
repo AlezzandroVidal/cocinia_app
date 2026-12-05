@@ -7,6 +7,7 @@ import {
   type ChatAction,
   type ChatCartChange,
   type ChatConfirm,
+  type ChatChart,
   type ChatDish,
   type ChatMessage,
   type ChatTool,
@@ -121,6 +122,7 @@ export function useAgentChat({ auth = {}, storageKey, onOrderChange }: AgentChat
         }
         if (event === "confirm_action")
           dispatch({ type: "action", action: payload as unknown as ChatAction });
+        if (event === "chart") dispatch({ type: "chart", chart: payload as unknown as ChatChart });
         if (event === "error") dispatch({ type: "error", detail: payload.detail as string });
         if (event === "done") messageId = payload.message_id as number | null;
       });
