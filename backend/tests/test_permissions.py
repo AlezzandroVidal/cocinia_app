@@ -41,6 +41,8 @@ MATRIX = [
     ("get", "/api/v1/orders", None, STAFF),
     ("post", "/api/v1/orders/draft/items", {"menu_item_id": LOMO, "table_id": TABLE},
      {"customer", "waiter", "admin"}),
+    ("put", "/api/v1/orders/draft/notes", {"notes": "Todo junto", "table_id": TABLE},
+     {"customer", "waiter", "admin"}),
     ("get", "/api/v1/calls", None, STAFF),
     ("post", "/api/v1/calls", {"kind": "waiter"}, {"customer"}),
     ("get", "/api/v1/sessions", None, STAFF),

@@ -13,6 +13,7 @@ function renderCart(draft: ReturnType<typeof makeOrder>, onSend = vi.fn()) {
       onOpenChange={() => {}}
       sending={false}
       onRemove={() => {}}
+      onSaveNote={() => {}}
       onSend={onSend}
     />,
   );
@@ -29,6 +30,13 @@ describe("CartSheet", () => {
   it("muestra los platos y envía el borrador", async () => {
     const onSend = renderCart(makeOrder({ status: "draft" }));
     await userEvent.click(await screen.findByRole("button", { name: /enviar a cocina/i }));
-    expect(onSend).toHaveBeenCalledWith("o1");
+    expect(onSend).toHaveBeenCalledWith("o1", null);
+  });
+
+  it("envía la nota del pedido junto con el borrador", async () => {
+    const onSend = renderCart(makeOrder({ status: "draft" }));
+    await userEvent.type(await screen.findByLabelText(/nota para el pedido/i), " Todo junto ");
+    await userEvent.click(screen.getByRole("button", { name: /enviar a cocina/i }));
+    expect(onSend).toHaveBeenCalledWith("o1", "Todo junto");
   });
 });

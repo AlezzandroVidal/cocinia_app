@@ -1,4 +1,4 @@
-"""Tools del pedido en la mesa: agregar, quitar, ver, confirmar y pedir la cuenta.
+"""Tools del pedido en la mesa: agregar, quitar, anotar, ver, confirmar y pedir la cuenta.
 
 Datos en vivo, sin RAG: el pedido cambia a cada momento y se lee directo de la base."""
 
@@ -24,7 +24,12 @@ def _summary(order: dict[str, Any] | None) -> dict[str, Any]:
         {"line_id": i["id"], "name": i["name"], "quantity": i["quantity"], "notes": i["notes"]}
         for i in order["items"]
     ]
-    return {"order_id": order["id"], "lines": lines, "total": str(order["total"])}
+    return {
+        "order_id": order["id"],
+        "lines": lines,
+        "note": order.get("notes"),
+        "total": str(order["total"]),
+    }
 
 
 def _cart_event(change: str, name: str, quantity: int) -> dict[str, Any]:
@@ -64,6 +69,20 @@ async def remove_order_item(ctx: ToolContext, args: RemoveItemArgs) -> dict[str,
     order = await run_db(lambda: orders.remove_item(ctx.db, session, line_id))
     name, quantity = (line["name"], line["quantity"]) if line else ("Plato", 1)
     return {"ok": True, **_summary(order), "ui": _cart_event("removed", name, quantity)}
+
+
+class OrderNoteArgs(BaseModel):
+    note: str | None = Field(
+        description="Petición para todo el pedido; vacía la borra", max_length=300
+    )
+
+
+# customer · anota una petición para todo el pedido · sin confirmación
+async def set_order_note(ctx: ToolContext, args: OrderNoteArgs) -> dict[str, Any]:
+    note = (args.note or "").strip() or None
+    session = ctx.table_session()
+    order = await run_db(lambda: orders.set_draft_notes(ctx.db, ctx.restaurant_id, session, note))
+    return {"ok": True, **_summary(order)}
 
 
 class NoArgs(BaseModel):
@@ -120,6 +139,15 @@ TOOLS = [
         remove_order_item,
         CUSTOMER,
         "Actualizando el pedido…",
+    ),
+    Tool(
+        "set_order_note",
+        "Anota una petición para todo el pedido (p. ej. «todo junto», «es un cumpleaños»). "
+        "Para un solo plato usa notes en add_order_item.",
+        OrderNoteArgs,
+        set_order_note,
+        CUSTOMER,
+        "Anotando tu pedido…",
     ),
     Tool(
         "get_order",
