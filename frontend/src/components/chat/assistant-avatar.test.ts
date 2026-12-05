@@ -10,6 +10,7 @@ const base: ChatMessage = {
   tools: [],
   dishes: [],
   cart: [],
+  charts: [],
   actions: [],
 };
 const dish = { id: "d", name: "Suspiro", price: 18, image_url: null, allergens: [] };

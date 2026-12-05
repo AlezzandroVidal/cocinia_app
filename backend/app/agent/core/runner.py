@@ -30,7 +30,7 @@ async def run_agent(
     """Ejecuta el agente y emite eventos mientras responde."""
     # ── 0. Conversación: reglas del rol + historial + pregunta nueva ──
     messages: list[dict[str, Any]] = [
-        {"role": "system", "content": system_prompt(ctx.role)},
+        {"role": "system", "content": system_prompt(ctx.role, name=ctx.user_name)},
         *history,
         {"role": "user", "content": user_message},
     ]

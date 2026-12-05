@@ -24,6 +24,7 @@ export function toChatMessage(message: ThreadMessage): ChatMessage {
     dishes: [],
     cart: [],
     actions: [],
+    charts: [],
     messageId: message.id,
     rating: message.rating ?? null,
   };

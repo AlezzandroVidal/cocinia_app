@@ -21,6 +21,7 @@ class Actor:
     table_id: str | None = None
     session_id: str | None = None
     user_id: str | None = None
+    name: str | None = None  # solo el personal
 
     @property
     def is_customer(self) -> bool:
@@ -33,7 +34,7 @@ def _staff_actor(db: Client, token: str) -> Actor:
         raise unauthorized()
     rows = (
         db.table("profiles")
-        .select("role, restaurant_id")
+        .select("role, restaurant_id, full_name")
         .eq("id", user.user.id)
         .eq("is_active", True)
         .limit(1)
@@ -42,7 +43,8 @@ def _staff_actor(db: Client, token: str) -> Actor:
     )
     if not rows:
         raise unauthorized("Usuario sin perfil activo")
-    return Actor(rows[0]["role"], rows[0]["restaurant_id"], user_id=user.user.id)
+    row = rows[0]
+    return Actor(row["role"], row["restaurant_id"], user_id=user.user.id, name=row["full_name"])
 
 
 def _customer_actor(db: Client, token: str) -> Actor:
