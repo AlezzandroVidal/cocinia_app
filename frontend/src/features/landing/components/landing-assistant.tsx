@@ -74,10 +74,10 @@ export function LandingAssistant({ visitor, open, onOpenChange, request }: Landi
         <button
           onClick={() => onOpenChange(true)}
           aria-label="Hablar con Fueguito"
-          className="group relative grid size-20 place-items-center rounded-full bg-primary shadow-card transition-transform hover:scale-105 active:scale-[0.97]"
+          className="group relative grid size-16 place-items-center rounded-full bg-primary shadow-card transition-transform hover:scale-105 active:scale-[0.97] md:size-20"
         >
           <span className="absolute inset-3 rounded-full bg-primary/40 motion-safe:animate-ping" />
-          <Fueguito pose="wave" className="relative h-16" />
+          <Fueguito pose="wave" className="relative h-12 md:h-16" />
         </button>
       </div>
 
