@@ -1,5 +1,6 @@
 import { LoaderCircle, Send } from "lucide-react";
 
+import { OrderNote } from "@/components/orders/order-note";
 import { Button } from "@/components/ui/button";
 import type { ChatConfirm } from "@/lib/agent/chat-state";
 
@@ -22,6 +23,7 @@ export function ConfirmCard({ confirm, busy, done, onConfirm, onEdit }: ConfirmC
           </li>
         ))}
       </ul>
+      <OrderNote note={confirm.note ?? null} className="bg-background" />
       <div className="font-bold text-ink">Total S/ {confirm.total}</div>
       {done ? (
         <p className="text-sm font-semibold text-success">Enviado a cocina ✓</p>

@@ -67,13 +67,15 @@ Failover solo ante fallos del proveedor (conexión, timeout, cuota 429, 5xx, cla
 | `search_menu` | customer, waiter, admin | **Determinista** sobre `menu_items`: texto sin tildes, categoría, precio máximo y `exclude_allergens` exacto; solo platos disponibles. Alérgenos fuera del vocabulario vuelven como `unknown_allergens` para no afirmar nada sin dato. Emite tarjetas de platos (`items`). |
 | `search_knowledge` | customer, waiter, admin | RAG híbrido: políticas, horarios, FAQs y descripciones |
 | `add_order_item` / `remove_order_item` | customer | Edita el borrador compartido de la mesa (mismas reglas que la API) y refresca el carrito (`cart`) |
-| `get_order` | customer | Borrador y estado de los pedidos enviados |
+| `set_order_note` | customer | Nota para todo el pedido («todo junto», «es un cumpleaños»); la de un plato va en `notes` de `add_order_item` |
+| `get_order` | customer | Borrador, nota y estado de los pedidos enviados |
 | `confirm_order` | customer | **No envía nada.** Devuelve el resumen y emite `confirm`; solo el botón «Confirmar pedido» del comensal llama a `POST /orders/{id}/confirm` |
 | `get_bill` | customer | Cuenta de la mesa con IGV |
 | `call_waiter` | customer | Llamado de mozo o solicitud de cuenta |
 | `set_item_availability` | waiter, kitchen, admin | Marca un plato agotado o disponible |
 | `create_tables` | admin | Crea N mesas con su token QR |
-| `list_active_orders` | waiter, kitchen, admin | Pedidos activos con mesa, estado y minutos de espera |
+| `list_active_orders` | waiter, kitchen, admin | Pedidos activos con mesa, estado, minutos de espera y notas |
+| `order_history` | waiter, kitchen, admin | Pedidos enviados de un día (por defecto hoy), servidos o no, con notas y total; filtra por mesa |
 | `update_order_status` | waiter, kitchen, admin | Cambia el estado por número de mesa según el rol; cancelar solo se **propone** |
 | `list_open_calls` / `resolve_call` | waiter, admin | Llamados pendientes y marcar atendidos por mesa |
 | `open_table` | waiter, admin | Abre una mesa libre |

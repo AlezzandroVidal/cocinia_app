@@ -2,6 +2,7 @@ import { Soup } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { SidePanel } from "@/components/feedback/side-panel";
+import { OrderNote } from "@/components/orders/order-note";
 import { Badge } from "@/components/ui/badge";
 import { localTime } from "@/lib/dates";
 import { STATUS_LABEL } from "@/lib/resources/order-flow";
@@ -80,6 +81,7 @@ export function OrderDetailPanel({ order, open, onOpenChange }: OrderDetailPanel
                 </li>
               ))}
             </ul>
+            <OrderNote note={order.notes} />
             <div className="flex justify-between border-t pt-3 text-lg font-extrabold text-ink">
               <span>Total</span>
               <span className="tabular-nums">{formatPrice(order.total)}</span>

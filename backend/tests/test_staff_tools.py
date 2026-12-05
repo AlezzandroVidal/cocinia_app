@@ -117,3 +117,23 @@ async def test_inviting_staff_never_creates_the_account_from_the_model():
     )
     assert result["ui"]["data"]["path"] == "/staff" and db.auth.admin.users == []
     assert "temporary_password" not in json.dumps(result)
+
+
+async def test_kitchen_sees_dish_and_order_notes():
+    db = demo_db()
+    orders.add_item(db, RESTAURANT, demo_session(), CHICHA, 1, "sin hielo")
+    draft = orders.set_draft_notes(db, RESTAURANT, demo_session(), "Todo junto")
+    orders.confirm(db, RESTAURANT, draft["id"], None)
+    [order] = (await run(db, "kitchen", "list_active_orders"))["orders"]
+    assert order["lines"] == ["1 × Chicha morada (sin hielo)"] and order["note"] == "Todo junto"
+
+
+async def test_history_includes_served_orders_by_table():
+    db = demo_db()
+    order = pending_order(db)
+    for status in ("preparing", "ready", "served"):
+        orders.change_status(db, RESTAURANT, order["id"], status, "admin")
+    assert (await run(db, "waiter", "list_active_orders"))["orders"] == []
+    history = await run(db, "waiter", "order_history", {"table_number": 4})
+    assert history["total"] == 1 and history["orders"][0]["status"] == "served"
+    assert "order_history" not in tools_of("customer")

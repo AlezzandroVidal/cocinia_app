@@ -15,6 +15,11 @@ class DraftItemIn(BaseModel):
     table_id: UUID | None = None
 
 
+class DraftNotesIn(BaseModel):
+    notes: str | None = Field(default=None, max_length=300)
+    table_id: UUID | None = None
+
+
 class ConfirmIn(BaseModel):
     source: Literal["menu", "agent"] = "menu"
 

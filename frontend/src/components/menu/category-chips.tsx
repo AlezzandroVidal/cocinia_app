@@ -8,7 +8,7 @@ interface CategoryChipsProps {
   categories: Category[];
   value: string;
   onChange: (id: string) => void;
-  /** Mosaicos con ícono arriba: todas las categorías a la vista, sin deslizar */
+  /** Mosaicos con ícono arriba, en una sola fila que se desliza */
   tiles?: boolean;
 }
 
@@ -19,9 +19,8 @@ export function CategoryChips({ categories, value, onChange, tiles }: CategoryCh
       role="tablist"
       aria-label="Categorías"
       className={cn(
-        tiles
-          ? "grid grid-cols-[repeat(auto-fill,minmax(3.5rem,1fr))] gap-2"
-          : "scrollbar-none flex w-fit max-w-full gap-1 overflow-x-auto rounded-full border bg-muted p-1",
+        "scrollbar-none flex max-w-full overflow-x-auto",
+        tiles ? "snap-x gap-2 pb-1" : "w-fit gap-1 rounded-full border bg-muted p-1",
       )}
     >
       {options.map((category) => {
@@ -36,8 +35,8 @@ export function CategoryChips({ categories, value, onChange, tiles }: CategoryCh
             className={cn(
               "shrink-0 font-semibold text-muted-foreground transition-[transform,background-color,color] duration-200 ease-out-strong hover:text-ink active:scale-[0.97]",
               tiles
-                ? "flex min-h-16 flex-col items-center justify-center gap-1 rounded-lg border bg-card px-1 py-2 text-center text-xs leading-tight"
-                : "flex min-h-10 items-center gap-2 rounded-full px-4 text-sm",
+                ? "flex min-h-16 min-w-18 snap-start flex-col items-center justify-center gap-1 rounded-lg border bg-card px-3 py-2 text-xs whitespace-nowrap"
+                : "flex min-h-10 items-center gap-2 rounded-full px-4 text-sm whitespace-nowrap",
               selected &&
                 "border-primary bg-primary text-primary-foreground shadow-card hover:text-primary-foreground",
             )}

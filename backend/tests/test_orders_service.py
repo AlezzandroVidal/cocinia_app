@@ -29,6 +29,15 @@ def test_different_note_is_a_new_line():
     assert len(view["items"]) == 2
 
 
+def test_order_note_is_kept_on_the_draft_and_sent_with_it():
+    db = demo_db()
+    service.add_item(db, RESTAURANT, demo_session(), LOMO, 1, None)
+    view = service.set_draft_notes(db, RESTAURANT, demo_session(), "Es un cumpleaños")
+    assert view["notes"] == "Es un cumpleaños"
+    sent = service.confirm(db, RESTAURANT, view["id"], demo_session()["id"])
+    assert sent["notes"] == "Es un cumpleaños"
+
+
 def test_price_is_copied_from_menu():
     db = demo_db()
     service.add_item(db, RESTAURANT, demo_session(), CHICHA, 1, None)

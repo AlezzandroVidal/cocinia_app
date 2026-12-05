@@ -48,6 +48,15 @@ async def test_sold_out_item_returns_error_to_the_model():
     }
 
 
+async def test_order_note_is_saved_and_read_back():
+    db = demo_db()
+    await run(db, "add_order_item", {"menu_item_id": CHICHA})
+    assert (await run(db, "set_order_note", {"note": " Es un cumpleaños "}))["note"] == (
+        "Es un cumpleaños"
+    )
+    assert (await run(db, "get_order", {}))["draft"]["note"] == "Es un cumpleaños"
+
+
 async def test_confirm_order_never_sends_to_kitchen():
     db = demo_db()
     await run(db, "add_order_item", {"menu_item_id": CHICHA})

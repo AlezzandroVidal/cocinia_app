@@ -13,6 +13,7 @@ from app.modules.orders import history, service
 from app.modules.orders.schemas import (
     ConfirmIn,
     DraftItemIn,
+    DraftNotesIn,
     OrderHistoryOut,
     OrderOut,
     StatusIn,
@@ -48,6 +49,17 @@ async def add_item(body: DraftItemIn, actor: Ordering, db: Db) -> OrderOut:
         return service.add_item(
             db, actor.restaurant_id, session, item_id, body.quantity, body.notes
         )
+
+    return await run_db(work)
+
+
+@router.put("/draft/notes")
+async def set_draft_notes(body: DraftNotesIn, actor: Ordering, db: Db) -> OrderOut:
+    notes = (body.notes or "").strip() or None
+
+    def work():
+        session = _session(db, actor, body.table_id)
+        return service.set_draft_notes(db, actor.restaurant_id, session, notes)
 
     return await run_db(work)
 
