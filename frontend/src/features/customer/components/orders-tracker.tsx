@@ -5,14 +5,11 @@ import { STEPS, stepIndex } from "@/features/customer/lib/order-steps";
 import type { Order } from "@/lib/resources/orders";
 import { cn } from "@/lib/utils";
 
+// Línea de pasos de cada pedido; se muestra dentro del panel de «Tus pedidos»
 export function OrdersTracker({ orders }: { orders: Order[] }) {
-  const visible = orders.filter((order) => stepIndex(order.status) >= 0);
-  if (!visible.length) return null;
-
   return (
-    <section className="flex flex-col gap-3" aria-label="Tus pedidos">
-      <h2 className="font-bold text-ink">Tus pedidos</h2>
-      {visible.map((order) => {
+    <div className="flex flex-col gap-3">
+      {orders.map((order) => {
         const current = stepIndex(order.status);
         return (
           <Card key={order.id} className="flex flex-col gap-3 p-4">
@@ -45,6 +42,6 @@ export function OrdersTracker({ orders }: { orders: Order[] }) {
           </Card>
         );
       })}
-    </section>
+    </div>
   );
 }
