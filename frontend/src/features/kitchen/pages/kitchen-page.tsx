@@ -30,53 +30,59 @@ export function KitchenPage() {
   const sorted = [...orders.data].sort((a, b) => a.created_at.localeCompare(b.created_at));
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <PageHeader
         title="Cocina"
         description="Los pedidos llegan solos. Al servirse desaparecen del tablero."
       />
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-3">
         {COLUMNS.map((column) => {
           const tickets = sorted.filter((o) => o.status === column.status);
           return (
-            <section key={column.status} className="flex flex-col gap-3" aria-label={column.title}>
-              <h2 className="flex items-center justify-between font-bold text-ink">
+            <section
+              key={column.status}
+              className="flex flex-col gap-2 rounded-lg bg-muted/40 p-2"
+              aria-label={column.title}
+            >
+              <h2 className="flex items-center justify-between px-1 text-sm font-bold text-ink">
                 <span>
                   {column.title}
-                  <span className="ml-2 text-sm font-medium text-muted-foreground">
+                  <span className="ml-2 text-xs font-medium text-muted-foreground">
                     {column.hint}
                   </span>
                 </span>
-                <span className="rounded-full bg-card px-2.5 text-sm tabular-nums">
+                <span className="rounded-full bg-card px-2 text-xs tabular-nums">
                   {tickets.length}
                 </span>
               </h2>
               {tickets.length === 0 && (
-                <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
-                  <ChefHat className="size-6" />
+                <div className="flex flex-col items-center gap-1 rounded-md border border-dashed p-4 text-xs text-muted-foreground">
+                  <ChefHat className="size-5" />
                   Vacío
                 </div>
               )}
-              <AnimatePresence initial={false} mode="popLayout">
-                {tickets.map((order) => (
-                  <motion.div
-                    key={order.id}
-                    layout
-                    initial={{ opacity: 0, scale: 0.97 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.97 }}
-                    transition={{ duration: 0.2, ease: EASE_OUT }}
-                  >
-                    <TicketCard
-                      order={order}
-                      now={now}
-                      role={role}
-                      busy={change.isPending}
-                      onAdvance={(status) => change.mutate({ order, status })}
-                    />
-                  </motion.div>
-                ))}
-              </AnimatePresence>
+              <div className="grid grid-cols-1 items-start gap-2 2xl:grid-cols-2">
+                <AnimatePresence initial={false} mode="popLayout">
+                  {tickets.map((order) => (
+                    <motion.div
+                      key={order.id}
+                      layout
+                      initial={{ opacity: 0, scale: 0.97 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.97 }}
+                      transition={{ duration: 0.2, ease: EASE_OUT }}
+                    >
+                      <TicketCard
+                        order={order}
+                        now={now}
+                        role={role}
+                        busy={change.isPending}
+                        onAdvance={(status) => change.mutate({ order, status })}
+                      />
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </div>
             </section>
           );
         })}
