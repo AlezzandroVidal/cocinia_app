@@ -34,7 +34,11 @@ async def test_search_menu_ignores_accents_and_flags_unknown_allergens():
 async def test_add_item_uses_table_session_and_refreshes_cart():
     db = demo_db()
     result = await run(db, "add_order_item", {"menu_item_id": LOMO, "quantity": 2})
-    assert result["lines"][0]["quantity"] == 2 and result["ui"]["type"] == "cart"
+    assert result["lines"][0]["quantity"] == 2
+    assert result["ui"] == {
+        "type": "cart",
+        "data": {"change": "added", "name": result["lines"][0]["name"], "quantity": 2},
+    }
     assert db.rows("orders")[0]["session_id"] == SESSION
 
 
@@ -61,6 +65,7 @@ async def test_remove_line_and_bill():
     added = await run(db, "add_order_item", {"menu_item_id": CHICHA})
     removed = await run(db, "remove_order_item", {"line_id": added["lines"][0]["line_id"]})
     assert removed["lines"] == []
+    assert removed["ui"]["data"] == {"change": "removed", "name": "Chicha morada", "quantity": 1}
     assert (await run(db, "get_bill", {}))["total"] == "0.00"
 
 

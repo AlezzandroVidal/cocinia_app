@@ -8,17 +8,22 @@ import { ErrorState } from "@/components/feedback/error-state";
 import { customerKeys, useCustomerActions, useCustomerQueries } from "@/features/customer/api";
 import { AssistantSheet } from "@/features/customer/components/assistant-sheet";
 import { CartSheet } from "@/features/customer/components/cart-sheet";
+import { CustomerDock } from "@/features/customer/components/customer-dock";
 import { CustomerHeader } from "@/features/customer/components/customer-header";
 import { MenuSection } from "@/features/customer/components/menu-section";
 import { OrdersTracker } from "@/features/customer/components/orders-tracker";
 import { ServiceActions } from "@/features/customer/components/service-actions";
 import { StatusScreen } from "@/features/customer/components/status-screen";
+import { draftSummary } from "@/features/customer/lib/draft-summary";
+import { notifyOrderChange } from "@/features/customer/lib/order-notice";
 import {
   clearTableSession,
   loadTableSession,
   type StoredTableSession,
 } from "@/features/customer/lib/table-session";
+import type { ChatCartChange } from "@/lib/agent/chat-state";
 import { ApiError } from "@/lib/api";
+import { useMediaQuery } from "@/lib/use-media-query";
 
 export function CustomerMenuPage() {
   const { slug = "" } = useParams();
@@ -39,6 +44,9 @@ function CustomerMenu({ slug, session }: { slug: string; session: StoredTableSes
   const queries = useCustomerQueries(session.token);
   const actions = useCustomerActions(session.token);
   const queryClient = useQueryClient();
+  const wide = useMediaQuery("(min-width: 1024px)");
+  const [chatOpen, setChatOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
   const all = Object.values(queries);
   const ended = all.some((q) => (q.error as ApiError | null)?.status === 401);
 
@@ -54,8 +62,27 @@ function CustomerMenu({ slug, session }: { slug: string; session: StoredTableSes
   }
 
   const { restaurant, menu, draft, orders } = queries;
+  const summary = draftSummary(draft.data);
+
+  const openCart = () => {
+    setChatOpen(false);
+    setCartOpen(true);
+  };
+
+  const addDish = (menu_item_id: string, name: string, quantity: number, notes: string | null) =>
+    actions.add
+      .mutateAsync({ menu_item_id, name, quantity, notes })
+      .then(() => notifyOrderChange({ change: "added", name, quantity }, openCart));
+
+  // El agente cambió el pedido: se recarga y, si el chat no está a la vista, se avisa
+  const onAgentOrderChange = (change: ChatCartChange) => {
+    void queryClient.invalidateQueries({ queryKey: customerKeys.draft });
+    void queryClient.invalidateQueries({ queryKey: customerKeys.bill });
+    if (!wide && !chatOpen) notifyOrderChange(change, openCart);
+  };
+
   return (
-    <div className="mx-auto grid min-h-dvh w-full max-w-7xl items-start gap-6 bg-canvas p-4 pb-48 lg:grid-cols-[minmax(0,1fr)_26rem] lg:p-6 lg:pb-28">
+    <div className="mx-auto grid min-h-dvh w-full max-w-7xl items-start gap-6 bg-canvas p-4 pb-28 lg:grid-cols-[minmax(0,1fr)_26rem] lg:p-6 lg:pb-28">
       <main className="flex min-w-0 flex-col gap-6">
         <CustomerHeader
           restaurantName={session.restaurantName}
@@ -71,9 +98,7 @@ function CustomerMenu({ slug, session }: { slug: string; session: StoredTableSes
           <MenuSection
             menu={menu.data}
             adding={actions.add.isPending}
-            onAdd={(item, quantity, notes) =>
-              actions.add.mutateAsync({ menu_item_id: item.id, quantity, notes })
-            }
+            onAdd={(item, quantity, notes) => addDish(item.id, item.name, quantity, notes)}
           />
         )}
         <ServiceActions
@@ -85,18 +110,31 @@ function CustomerMenu({ slug, session }: { slug: string; session: StoredTableSes
       <AssistantSheet
         slug={slug}
         session={session.token}
+        wide={wide}
+        open={chatOpen}
+        onOpenChange={setChatOpen}
+        orderCount={summary.count}
         sending={actions.send.isPending}
-        onAddDish={(dish) =>
-          actions.add.mutate({ menu_item_id: dish.id, quantity: 1, notes: null })
-        }
+        onAddDish={(dish) => void addDish(dish.id, dish.name, 1, null).catch(() => {})}
         onConfirm={(orderId) => actions.send.mutateAsync({ orderId, source: "agent" })}
-        onOrderChange={() => queryClient.invalidateQueries({ queryKey: customerKeys.draft })}
+        onOrderChange={onAgentOrderChange}
+        onOpenCart={openCart}
+      />
+      <CustomerDock
+        summary={summary}
+        showAssistant={!wide}
+        onOpenAssistant={() => setChatOpen(true)}
+        onOpenCart={openCart}
       />
       <CartSheet
         draft={draft.data}
+        open={cartOpen}
+        onOpenChange={setCartOpen}
         sending={actions.send.isPending}
         onRemove={(lineId) => actions.remove.mutate(lineId)}
-        onSend={(orderId) => actions.send.mutate({ orderId, source: "menu" })}
+        onSend={(orderId) =>
+          actions.send.mutate({ orderId, source: "menu" }, { onSuccess: () => setCartOpen(false) })
+        }
       />
     </div>
   );

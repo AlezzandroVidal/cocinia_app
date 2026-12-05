@@ -15,6 +15,7 @@ const SSE =
     'event: items\ndata: {"items":[{"id":"m1","name":"Chicha morada","price":12,"image_url":null,"allergens":[]}]}',
     'event: delta\ndata: {"text":"Te recomiendo "}',
     'event: delta\ndata: {"text":"la chicha."}',
+    'event: cart\ndata: {"change":"added","name":"Chicha morada","quantity":2}',
     'event: confirm\ndata: {"order_id":"o1","lines":[{"line_id":"l1","name":"Chicha morada","quantity":1,"notes":null}],"total":"12.00"}',
     "event: done\ndata: {}",
   ].join("\n\n") + "\n\n";
@@ -24,9 +25,21 @@ function renderSheet() {
     onAddDish: vi.fn(),
     onConfirm: vi.fn().mockResolvedValue(undefined),
     onOrderChange: vi.fn(),
+    onOpenCart: vi.fn(),
   };
   renderAt("/", {
-    "/": <AssistantSheet slug="demo" session="token" sending={false} {...props} />,
+    "/": (
+      <AssistantSheet
+        slug="demo"
+        session="token"
+        wide={false}
+        open
+        onOpenChange={() => {}}
+        orderCount={2}
+        sending={false}
+        {...props}
+      />
+    ),
   });
   return props;
 }
@@ -52,10 +65,9 @@ beforeEach(() => {
 });
 
 describe("AssistantSheet", () => {
-  it("muestra la respuesta en streaming con tools, platos y confirmación", async () => {
+  it("muestra la respuesta en streaming con tools, platos, cambios del pedido y confirmación", async () => {
     vi.mocked(apiFetch).mockResolvedValue(new Response(SSE));
     const props = renderSheet();
-    await userEvent.click(screen.getByRole("button", { name: "Abrir el asistente" }));
     await userEvent.click(screen.getByRole("button", { name: "¿Qué me recomiendas?" }));
 
     expect(await screen.findByText("Te recomiendo la chicha.")).toBeInTheDocument();
@@ -64,6 +76,16 @@ describe("AssistantSheet", () => {
       tableSession: "token",
       body: { message: "¿Qué me recomiendas?" },
     });
+
+    expect(props.onOrderChange).toHaveBeenCalledWith({
+      change: "added",
+      name: "Chicha morada",
+      quantity: 2,
+    });
+    expect(screen.getByText("Tu pedido se actualizó")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Ver pedido" }));
+    await userEvent.click(screen.getByRole("button", { name: "Ver tu pedido, 2 platos" }));
+    expect(props.onOpenCart).toHaveBeenCalledTimes(2);
 
     await userEvent.click(screen.getByRole("button", { name: "Añadir Chicha morada" }));
     expect(props.onAddDish).toHaveBeenCalledWith(expect.objectContaining({ id: "m1" }));
@@ -80,14 +102,12 @@ describe("AssistantSheet", () => {
       ),
     );
     renderSheet();
-    await userEvent.click(screen.getByRole("button", { name: "Abrir el asistente" }));
     await userEvent.type(screen.getByLabelText("Mensaje para el asistente"), "hola{Enter}");
     expect(await screen.findByText("El asistente no está disponible ahora.")).toBeInTheDocument();
   });
 
   it("lista los chats de la visita y reabre uno anterior", async () => {
     renderSheet();
-    await userEvent.click(screen.getByRole("button", { name: "Abrir el asistente" }));
     await userEvent.click(screen.getByRole("button", { name: "Ver chats anteriores" }));
     const history = await screen.findAllByRole("button", { name: /Mi cumpleaños/ });
     await userEvent.click(history[0]);
@@ -100,7 +120,6 @@ describe("AssistantSheet", () => {
   it("editar un mensaje lo reenvía reemplazando lo que siguió", async () => {
     vi.mocked(apiFetch).mockImplementation(async () => new Response(SSE));
     renderSheet();
-    await userEvent.click(screen.getByRole("button", { name: "Abrir el asistente" }));
     await userEvent.click(screen.getByRole("button", { name: "¿Qué me recomiendas?" }));
     await screen.findByText("Te recomiendo la chicha.");
     await userEvent.click(screen.getByRole("button", { name: "Editar tu mensaje" }));
@@ -121,7 +140,6 @@ describe("AssistantSheet", () => {
         : [],
     );
     renderSheet();
-    await userEvent.click(screen.getByRole("button", { name: "Abrir el asistente" }));
     const file = new File(["Sin maní"], "alergias.txt", { type: "text/plain" });
     await userEvent.upload(screen.getByLabelText("Adjuntar archivo"), file);
     expect(await screen.findByText("alergias.txt")).toBeInTheDocument();
