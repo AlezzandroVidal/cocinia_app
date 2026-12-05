@@ -57,6 +57,34 @@ async def test_order_note_is_saved_and_read_back():
     assert (await run(db, "get_order", {}))["draft"]["note"] == "Es un cumpleaños"
 
 
+async def test_estimate_wait_covers_sent_and_draft_orders():
+    db = demo_db()
+    await run(db, "add_order_item", {"menu_item_id": LOMO})
+    draft = db.rows("orders")[0]
+    db.table("orders").update({"status": "pending"}).eq("id", draft["id"]).execute()
+    await run(db, "add_order_item", {"menu_item_id": CHICHA})
+    result = await run(db, "estimate_wait", {})
+    assert result["sent"][0]["dishes"] == ["1 × Lomo saltado"]
+    assert result["sent"][0]["remaining_max"] >= result["sent"][0]["remaining_min"] >= 1
+    assert result["if_sent_now"]["dishes"] == ["1 × Chicha morada"]
+    assert result["kitchen_load"] == "baja"
+
+
+async def test_price_quote_is_exact_and_splits_between_people():
+    lines = [{"menu_item_id": LOMO, "quantity": 2}, {"menu_item_id": CHICHA, "quantity": 3}]
+    quote = await run(demo_db(), "price_quote", {"lines": lines, "people": 4})
+    assert quote["total"] == "120.00" and quote["per_person"] == "30.00"
+    unknown = "00000000-0000-0000-0000-000000000999"
+    bad = await run(demo_db(), "price_quote", {"lines": [{"menu_item_id": unknown}]})
+    assert bad == {"error": "unknown_dish", "menu_item_ids": [unknown]}
+
+
+async def test_customer_never_gets_restaurant_figures():
+    customer_tools = {s["function"]["name"] for s in registry.schemas("customer")}
+    assert {"estimate_wait", "price_quote"} <= customer_tools
+    assert not {"sales_report", "order_history", "list_active_orders"} & customer_tools
+
+
 async def test_confirm_order_never_sends_to_kitchen():
     db = demo_db()
     await run(db, "add_order_item", {"menu_item_id": CHICHA})

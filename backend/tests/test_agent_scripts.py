@@ -93,7 +93,7 @@ def test_demo_history_is_reproducible_marked_and_replaceable():
     write_history(db, RESTAURANT, first)
     write_history(db, RESTAURANT, first)
     orders = db.rows("orders")
-    assert len(orders) == len(first) and {o["notes"] for o in orders} == {MARK}
+    assert len(orders) == len(first) and {o["demo_tag"] for o in orders} == {MARK}
     assert all(o["status"] == "served" for o in orders)
 
 

@@ -16,10 +16,12 @@ def menu_chunk(item: Row, category: str) -> str:
     """Texto de un plato tal como lo guardará el RAG."""
     allergens = ", ".join(item["allergens"]) or "ninguno registrado"
     price = to_money(item["price"])
+    minutes = item.get("prep_minutes")
+    prep = f" Tiempo de preparación aproximado: {minutes} minutos." if minutes else ""
     return (
         f"Plato: {item['name']} ({category or 'sin categoría'}). Precio: S/ {price}. "
         f"Descripción: {item['description']}. Ingredientes: {', '.join(item['ingredients'])}. "
-        f"Alérgenos: {allergens}."
+        f"Alérgenos: {allergens}.{prep}"
     )
 
 

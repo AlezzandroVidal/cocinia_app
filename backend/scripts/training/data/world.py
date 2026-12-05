@@ -73,6 +73,7 @@ def build_world(snapshot: Row, extra_dishes: list[Row], rng: random.Random) -> W
                 "category_id": category_id,
                 "image_url": None,
                 "is_available": True,
+                "prep_minutes": None,
                 **{k: v for k, v in dish.items() if k != "category"},
             }
         )

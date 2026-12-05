@@ -9,6 +9,13 @@ from app.db.client import get_db
 
 Row = dict[str, Any]
 MARK = "servicio-demo"
+# Hora de cada estado ya alcanzado, en minutos desde que se envió
+_PREPARING, _READY, _SERVED = ("preparing_at", 2), ("ready_at", 14), ("served_at", 17)
+STAMPS = {
+    "preparing": [_PREPARING],
+    "ready": [_PREPARING, _READY],
+    "served": [_PREPARING, _READY, _SERVED],
+}
 SEED = 7
 # (minutos desde que se pidió, estado) de las mesas abiertas ahora mismo
 LIVE = [
@@ -42,9 +49,10 @@ def _insert_order(db: Client, rid: str, session: Row, status: str, at: datetime,
         "session_id": session["id"],
         "status": status,
         "source": "menu",
-        "notes": MARK,
+        "demo_tag": MARK,
         "created_at": _iso(at),
         "updated_at": _iso(at + timedelta(minutes=5)),
+        **{column: _iso(at + timedelta(minutes=m)) for column, m in STAMPS.get(status, [])},
     }
     order_id = db.table("orders").insert(row).execute().data[0]["id"]
     items = [{**line, "order_id": order_id, "restaurant_id": rid} for line in lines]
@@ -67,7 +75,7 @@ def _open_session(db: Client, rid: str, table_id: str, opened_at: datetime) -> R
 
 
 def clear(db: Client, rid: str) -> None:
-    db.table("orders").delete().eq("restaurant_id", rid).eq("notes", MARK).execute()
+    db.table("orders").delete().eq("restaurant_id", rid).eq("demo_tag", MARK).execute()
 
 
 def build_service(db: Client, rid: str, now: datetime, rng: random.Random) -> int:

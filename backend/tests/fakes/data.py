@@ -39,13 +39,13 @@ def demo_db() -> FakeSupabase:
         menu_items=[
             {"id": LOMO, "restaurant_id": RESTAURANT, "category_id": CATEGORY,
              "name": "Lomo saltado", "price": 42.0, "is_available": True, "description": "",
-             "ingredients": [], "allergens": ["soya"], "image_url": None},
+             "ingredients": [], "allergens": ["soya"], "image_url": None, "prep_minutes": 18},
             {"id": CHICHA, "restaurant_id": RESTAURANT, "category_id": None,
              "name": "Chicha morada", "price": 12.0, "is_available": True, "description": "",
-             "ingredients": [], "allergens": [], "image_url": None},
+             "ingredients": [], "allergens": [], "image_url": None, "prep_minutes": 2},
             {"id": SOLD_OUT, "restaurant_id": RESTAURANT, "category_id": CATEGORY,
              "name": "Trucha", "price": 40.0, "is_available": False, "description": "",
-             "ingredients": [], "allergens": ["pescado"], "image_url": None},
+             "ingredients": [], "allergens": ["pescado"], "image_url": None, "prep_minutes": None},
         ],
     )  # fmt: skip
 
