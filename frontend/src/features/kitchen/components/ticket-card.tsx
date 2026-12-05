@@ -29,25 +29,25 @@ export function TicketCard({ order, now, role, onAdvance, busy }: TicketCardProp
   const ready = order.status === "ready";
   return (
     <Card
-      className={cn("flex flex-col gap-3 p-4", ready && "border-success ring-1 ring-success")}
+      className={cn("flex flex-col gap-2 p-3", ready && "border-success ring-1 ring-success")}
       data-testid="ticket"
     >
       <div className="flex items-center justify-between">
-        <span className="text-xl font-extrabold text-ink">Mesa {order.table_number}</span>
+        <span className="text-base font-extrabold text-ink">Mesa {order.table_number}</span>
         <span
           className={cn(
-            "flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold",
+            "flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold",
             LEVEL_STYLE[waitLevel(minutes)],
           )}
         >
-          <Clock className="size-3.5" />
+          <Clock className="size-3" />
           {minutes} min
         </span>
       </div>
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-1.5">
         {order.items.map((line) => (
-          <li key={line.id} className="flex items-center gap-3">
-            <div className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-md bg-primary-50 text-primary-600">
+          <li key={line.id} className="flex items-center gap-2">
+            <div className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-sm bg-primary-50 text-primary-600">
               {line.image_url ? (
                 <img
                   src={line.image_url}
@@ -56,27 +56,27 @@ export function TicketCard({ order, now, role, onAdvance, busy }: TicketCardProp
                   className="size-full object-cover"
                 />
               ) : (
-                <Soup className="size-5" />
+                <Soup className="size-4" />
               )}
             </div>
-            <div className="min-w-0 flex-1 text-base">
+            <div className="min-w-0 flex-1 text-sm leading-tight">
               <span className="font-bold text-ink">{line.quantity} ×</span> {line.name}
               {line.notes && (
-                <div className="text-sm font-medium text-primary-600">{line.notes}</div>
+                <div className="text-xs font-medium text-primary-600">{line.notes}</div>
               )}
             </div>
           </li>
         ))}
       </ul>
-      <OrderNote note={order.notes} />
+      <OrderNote note={order.notes} className="px-2 py-1.5 text-xs" />
       {next ? (
-        <Button size="lg" disabled={busy} onClick={() => onAdvance(next.status)}>
+        <Button size="sm" disabled={busy} onClick={() => onAdvance(next.status)}>
           {next.label}
         </Button>
       ) : (
         ready && (
-          <p className="flex items-center gap-2 rounded-md bg-muted p-3 text-sm font-semibold text-ink">
-            <BellRing className="size-4 text-success" />
+          <p className="flex items-center gap-1.5 rounded-sm bg-muted px-2 py-1.5 text-xs font-semibold text-ink">
+            <BellRing className="size-3.5 text-success" />
             Esperando al mozo · listo hace {minutesSince(
               order.updated_at ?? order.created_at,
               now,
