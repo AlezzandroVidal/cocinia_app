@@ -35,9 +35,10 @@ backend/app/agent/
 ├── api/        Endpoints del chat (SSE) y de los hilos
 ├── core/       runner.py (bucle LLM ↔ tools) · prompts.py · stream.py · events.py
 ├── llm/        client.py: proveedores con failover y embeddings · model_card.json
-├── rag/        1. chunking.py · 1b. menu_chunks.py · 2. embeddings.py · 3. retrieval.py
+├── rag/        step1_chunk_documents · step1_chunk_menu · step2_embed_chunks ·
+│               step3_search_chunks (el __init__.py tiene el mapa del proceso)
 ├── tools/      registry.py (valida rol y argumentos) · context.py · shared.py
-│               + una tool por dominio: menu, knowledge, ordering, call_waiter,
+│               + una tool por dominio: menu_search, knowledge_rag, ordering, call_waiter,
 │                 menu_availability, table_setup, floor_orders, floor_service,
 │                 staff, reservations, reports
 ├── chat/       conversations.py · threads.py · attachments.py
@@ -65,13 +66,14 @@ api/chat_router.py ──► core/runner.py ──► llm/client.py (LLM)
                             │                   tools/<dominio>.py
                             │                          │
                             │          si es search_knowledge (RAG):
-                            │            rag/retrieval.py
+                            │            rag/step3_search_chunks.py
                             │              → embedding de la pregunta (Gemini, 768 dim.)
                             │              → match_knowledge_hybrid: pgvector + texto
                             │              → fusión RRF
                             │              → umbral de similitud
                             │                          │
                             └──────── resultado ───────┘   (máximo 6 vueltas)
+                     el LLM lee los fragmentos y redacta la respuesta
 ```
 
 ## Arranque en Codespaces
