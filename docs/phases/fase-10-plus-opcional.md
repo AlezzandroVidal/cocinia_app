@@ -60,6 +60,9 @@
 - [x] Vista del comensal en el celular: barra inferior con el asistente y «Ver pedido» (cantidad y total), sugerencias del chat en una fila deslizable y filtros de la carta en una línea
 - [x] Aviso al añadir o quitar platos, desde la carta y desde el chat: toast con «Ver pedido», nota dentro del chat y contador del pedido en la cabecera del chat
 - [x] Pedido sincronizado entre los celulares de la mesa (consulta cada 10 s) y carta cada 60 s para ver platos agotados
+- [x] Fueguito, la mascota: login con fuego y brasas que reacciona al formulario, avatar del bot que cambia de pose según lo que hace, botón flotante del asistente para el personal y pantallas de estado
+- [x] Carga con una llama animada (SVG) y celebración a pantalla completa «¡Tu pedido está tomado!» con opción de pedir algo más o hablar con Fueguito
+- [x] El agente se presenta como Fueguito (prompt v6)
 
 ## Opción C — Voz
 

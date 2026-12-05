@@ -1,22 +1,20 @@
-import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { Fueguito, type FueguitoPose } from "@/components/brand/fueguito";
 import { BrandLogo } from "@/components/layout/brand-logo";
 
 interface StatusScreenProps {
-  icon: LucideIcon;
+  pose: FueguitoPose;
   title: string;
   description: string;
   action?: ReactNode;
 }
 
-export function StatusScreen({ icon: Icon, title, description, action }: StatusScreenProps) {
+export function StatusScreen({ pose, title, description, action }: StatusScreenProps) {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-5 bg-canvas p-6 text-center">
       <BrandLogo className="h-6" />
-      <div className="grid size-16 place-items-center rounded-full bg-primary-50 text-primary-600">
-        <Icon className="size-8" />
-      </div>
+      <Fueguito pose={pose} float className="h-40" />
       <div className="flex max-w-xs flex-col gap-2">
         <h1 className="text-xl font-extrabold text-ink">{title}</h1>
         <p className="text-sm text-muted-foreground">{description}</p>

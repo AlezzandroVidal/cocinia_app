@@ -1,6 +1,6 @@
 import { ShoppingBag } from "lucide-react";
 
-import flame from "@/assets/brand/cocinia-flame.png";
+import { Fueguito } from "@/components/brand/fueguito";
 import { Button } from "@/components/ui/button";
 import { OrderCountBadge } from "@/features/customer/components/order-count-badge";
 import type { DraftSummary } from "@/features/customer/lib/draft-summary";
@@ -42,8 +42,10 @@ export function CustomerDock({
               hasOrder ? "size-12 p-0" : "flex-1 justify-start pl-2",
             )}
           >
-            <img src={flame} alt="" className="size-8 rounded-full bg-cream p-1" />
-            {!hasOrder && "Pregúntale a Cocinia"}
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-cream">
+              <Fueguito pose="wave" float className="h-8 w-auto" />
+            </span>
+            {!hasOrder && "Pregúntale a Fueguito"}
           </Button>
         )}
         {hasOrder && (

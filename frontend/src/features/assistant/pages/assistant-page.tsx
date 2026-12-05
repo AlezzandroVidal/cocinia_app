@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Sparkles } from "lucide-react";
 
+import { Fueguito } from "@/components/brand/fueguito";
 import { ChatWorkspace } from "@/components/chat/chat-workspace";
 import { ConfirmActionCard } from "@/components/chat/confirm-action-card";
 import { DishStrip } from "@/components/chat/dish-strip";
@@ -33,16 +33,16 @@ export function AssistantPage() {
         scope={scope}
         header={
           <div className="flex items-center gap-2">
-            <Sparkles className="size-5 text-primary" />
-            <div>
-              <h1 className="font-extrabold text-ink">Asistente</h1>
-              <p className="text-xs text-muted-foreground">
+            <Fueguito pose="laptop" className="h-11 w-auto shrink-0" />
+            <div className="min-w-0">
+              <h1 className="font-extrabold text-ink">Fueguito</h1>
+              <p className="truncate text-xs text-muted-foreground">
                 Consulta y actúa en el sistema; lo sensible lo confirmas tú.
               </p>
             </div>
           </div>
         }
-        welcome={`Hola${profile ? `, ${profile.fullName.split(" ")[0]}` : ""}. ¿En qué te ayudo? Puedes adjuntar fotos, PDF o notas.`}
+        welcome={`¡Hola${profile ? `, ${profile.fullName.split(" ")[0]}` : ""}! Soy Fueguito. ¿En qué te ayudo? Puedes adjuntar fotos, PDF o notas.`}
         suggestions={profile ? SUGGESTIONS[profile.role] : []}
         renderExtras={(message) => (
           <>

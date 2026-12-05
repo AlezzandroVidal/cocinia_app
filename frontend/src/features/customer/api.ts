@@ -117,12 +117,9 @@ export function useCustomerActions(session: string) {
           body: { source },
           tableSession,
         }),
-      onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: customerKeys.all });
-        toast.success("¡Pedido enviado!", {
-          description: "Cocina ya lo tiene. Te avisamos aquí cuando esté listo.",
-        });
-      },
+      // El aviso es la celebración de pantalla completa (OrderCelebration)
+      // Sin esperar la recarga: la celebración aparece al instante
+      onSuccess: () => void queryClient.invalidateQueries({ queryKey: customerKeys.all }),
       onError,
     }),
     call: useMutation({

@@ -99,6 +99,21 @@ Añade componentes con `npx shadcn@latest add <nombre>`; nunca construyas versio
 - **Panel de pedido:** líneas numeradas con precio y papelera, nota, resumen (subtotal, descuento en rojo, total grande) y dos botones: "Guardar" (suave) y "Enviar a cocina" (sólido).
 - **Insignias de beneficios** al pie de landing: tarjeta blanca con icono `flame`.
 
+## Fueguito, la mascota
+
+Llamita chef dibujada en `docs/design/Fueguito en dieciséis expresiones culinarias.png`. Las 12 poses recortadas con fondo transparente están en `frontend/src/assets/mascot/` y se usan con `<Fueguito pose="…" />` (`components/brand/fueguito.tsx`).
+
+| Pose | Dónde |
+|---|---|
+| `wave` | Login, bienvenida del chat, barra del comensal |
+| `thinking` | Mientras el bot responde; login al entrar; QR no válido |
+| `headset` | Avatar del bot, cabecera del chat y botón flotante del personal |
+| `serving` · `notepad` · `laptop` | El bot sugiere platos · cambia el pedido · prepara una acción |
+| `notepad` | Celebración «¡Tu pedido está tomado!» |
+| `sad` · `sleeping` · `love` | Errores · local cerrado · despedida y reserva cancelada |
+
+Fuego: `FireFlame` (SVG con ruido que sube, como fuego real) para la carga (`FlameLoader`), el login y la celebración; `Embers` para las brasas. Colores en los tokens `--color-fire-*`. Todo respeta `prefers-reduced-motion`.
+
 ## Movimiento
 
 Detalle en la skill `ui-polish`. Resumen: 150–250 ms, ease-out, escala de entrada desde 0.95, `active:scale-[0.97]` en botones, sin animar acciones repetitivas.

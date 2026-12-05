@@ -1,22 +1,12 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { LoaderCircle } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { Navigate, useNavigate } from "react-router";
 import { z } from "zod";
 
-import { BrandLogo } from "@/components/layout/brand-logo";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { LoginForm, type LoginValues } from "@/features/auth/components/login-form";
+import { LoginHero } from "@/features/auth/components/login-hero";
 import { fetchProfile, signIn } from "@/lib/auth/api";
 import { useStaffProfile } from "@/lib/auth/use-staff-profile";
 import { ROLE_HOME } from "@/lib/auth/roles";
@@ -26,8 +16,6 @@ const schema = z.object({
   email: z.email("Escribe un correo válido"),
   password: z.string().min(6, "Mínimo 6 caracteres"),
 });
-
-type LoginValues = z.infer<typeof schema>;
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -55,63 +43,30 @@ export function LoginPage() {
     }
   };
 
+  // Fueguito reacciona al formulario: piensa mientras entra y se pone triste si falla
   const { isSubmitting, errors } = form.formState;
+  const pose = isSubmitting ? "thinking" : errors.root ? "sad" : "wave";
 
   return (
-    <main className="grid min-h-screen place-items-center bg-canvas p-4">
-      <Card className="flex w-full max-w-sm flex-col gap-6 p-8">
-        <BrandLogo className="h-8 self-center" />
-        <div className="text-center">
-          <h1 className="text-xl font-extrabold text-ink">Ingreso del personal</h1>
-          <p className="text-sm text-muted-foreground">
-            Usa la cuenta que te dio el administrador.
-          </p>
+    <main className="grid min-h-dvh bg-canvas lg:grid-cols-[1.1fr_1fr]">
+      <LoginHero pose={pose} />
+      <section className="relative z-10 -mt-6 flex flex-col rounded-t-xl bg-canvas px-6 pt-8 pb-10 lg:mt-0 lg:justify-center lg:rounded-none lg:px-16">
+        <div className="absolute top-4 right-4">
+          <ThemeToggle />
         </div>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Correo</FormLabel>
-                  <FormControl>
-                    <Input type="email" autoComplete="email" className="h-11" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="password"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Contraseña</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="password"
-                      autoComplete="current-password"
-                      className="h-11"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            {errors.root && (
-              <p role="alert" className="text-sm font-medium text-danger">
-                {errors.root.message}
-              </p>
-            )}
-            <Button type="submit" size="lg" disabled={isSubmitting}>
-              {isSubmitting && <LoaderCircle className="animate-spin" />}
-              Ingresar
-            </Button>
-          </form>
-        </Form>
-      </Card>
+        <div className="mx-auto flex w-full max-w-sm flex-col gap-6">
+          <div>
+            <p className="text-sm font-bold tracking-wide text-primary-600 uppercase">
+              Personal del restaurante
+            </p>
+            <h1 className="mt-1 text-3xl font-extrabold text-ink">Ingreso del personal</h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Usa la cuenta que te dio el administrador.
+            </p>
+          </div>
+          <LoginForm form={form} onSubmit={onSubmit} />
+        </div>
+      </section>
     </main>
   );
 }

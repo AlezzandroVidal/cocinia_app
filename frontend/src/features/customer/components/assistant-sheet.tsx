@@ -1,7 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
-import flame from "@/assets/brand/cocinia-flame.png";
+import { Fueguito } from "@/components/brand/fueguito";
 import { CartChangeNote } from "@/components/chat/cart-change-note";
 import { ChatWorkspace } from "@/components/chat/chat-workspace";
 import { ConfirmCard } from "@/components/chat/confirm-card";
@@ -20,7 +20,7 @@ const SUGGESTIONS = [
   "Quiero pedir la cuenta",
 ];
 const WELCOME =
-  "¡Hola! Soy Cocinia. Puedo recomendarte platos, cuidar tus alergias y armar tu pedido. También puedes enviarme una foto. ¿Qué se te antoja?";
+  "¡Hola! Soy Fueguito, tu mozo virtual. Te recomiendo platos, cuido tus alergias y armo tu pedido. También puedes enviarme una foto. ¿Qué se te antoja?";
 
 interface AssistantSheetProps {
   slug: string;
@@ -46,10 +46,10 @@ export function AssistantSheet(props: AssistantSheetProps) {
 
   const title = (
     <div className="flex min-w-0 flex-1 items-center gap-2.5">
-      <img src={flame} alt="" className="size-9 shrink-0" />
+      <Fueguito pose="headset" className="h-10 w-auto shrink-0" />
       <div className="min-w-0">
-        <div className="font-extrabold text-ink">Cocinia</div>
-        <p className="truncate text-xs text-muted-foreground">Carta, alergias y tu pedido</p>
+        <div className="font-extrabold text-ink">Fueguito</div>
+        <p className="truncate text-xs text-muted-foreground">Tu mozo virtual</p>
       </div>
       <OrderPill count={orderCount} onOpen={props.onOpenCart} />
     </div>
@@ -91,7 +91,7 @@ export function AssistantSheet(props: AssistantSheetProps) {
   if (wide) {
     return (
       <Card
-        aria-label="Asistente Cocinia"
+        aria-label="Fueguito, el asistente"
         className="sticky top-4 flex h-[calc(100dvh-2rem)] flex-col bg-background p-4"
       >
         {workspace(title)}
@@ -107,7 +107,7 @@ export function AssistantSheet(props: AssistantSheetProps) {
         showCloseButton={false}
         className="flex h-dvh max-h-dvh flex-col gap-0 rounded-none border-none bg-background px-3 pt-[max(0.5rem,env(safe-area-inset-top))]"
       >
-        <SheetTitle className="sr-only">Asistente Cocinia</SheetTitle>
+        <SheetTitle className="sr-only">Fueguito, el asistente</SheetTitle>
         <SheetDescription className="sr-only">
           Te ayudo con la carta, alergias y tu pedido.
         </SheetDescription>
