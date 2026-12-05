@@ -1,5 +1,7 @@
 import { motion, useReducedMotion } from "motion/react";
 
+import { threePeakPath } from "@/components/brand/three-peak-path";
+
 // Silueta de llama plana (como la cabeza de Fueguito) en un viewBox de 100 × 140, con base en y = 136
 export function flamePath(width: number, height: number, lean: number): string {
   const cx = 50;
@@ -22,17 +24,28 @@ interface FlameShapeProps {
   delay?: number;
   /** Inclinación propia de la punta, para que una fila de llamas no se vea repetida */
   tilt?: number;
+  /** Tres picos como el logo; por defecto una sola punta */
+  threePeaks?: boolean;
 }
 
 // Una capa de llama que se inclina y se estira; cada capa a su ritmo da el parpadeo
-export function FlameShape({ width, height, color, speed, delay = 0, tilt = 0 }: FlameShapeProps) {
+export function FlameShape({
+  width,
+  height,
+  color,
+  speed,
+  delay = 0,
+  tilt = 0,
+  threePeaks = false,
+}: FlameShapeProps) {
   const still = useReducedMotion();
+  const path = threePeaks ? threePeakPath : flamePath;
   const frames = [
-    flamePath(width, height, tilt),
-    flamePath(width * 0.96, height * 1.06, tilt - width * 0.35),
-    flamePath(width * 1.03, height * 0.95, tilt + width * 0.25),
-    flamePath(width, height * 1.03, tilt - width * 0.1),
-    flamePath(width, height, tilt),
+    path(width, height, tilt),
+    path(width * 0.96, height * 1.06, tilt - width * 0.35),
+    path(width * 1.03, height * 0.95, tilt + width * 0.25),
+    path(width, height * 1.03, tilt - width * 0.1),
+    path(width, height, tilt),
   ];
   return (
     <motion.path

@@ -4,8 +4,8 @@ import { FlameShape } from "@/components/brand/flame-shape";
 import { cn } from "@/lib/utils";
 
 const LAYERS = [
-  { width: 40, height: 128, color: "var(--color-flame)", speed: 1.6 },
-  { width: 29, height: 92, color: "var(--color-fire-orange)", speed: 1.25 },
+  { width: 40, height: 128, color: "var(--color-flame)", speed: 1.6, threePeaks: true },
+  { width: 29, height: 92, color: "var(--color-fire-orange)", speed: 1.25, threePeaks: true },
   { width: 18, height: 58, color: "var(--color-fire-yellow)", speed: 1 },
   { width: 8, height: 26, color: "var(--color-fire-core)", speed: 0.8 },
 ];
@@ -16,7 +16,7 @@ const SPARKS = [
   { x: 48, delay: 1.3, drift: -4 },
 ];
 
-// Llama plana de cuatro capas que parpadean a distinto ritmo, con chispas que suben
+// Llama plana de tres picos y cuatro capas que parpadean a distinto ritmo, con chispas que suben
 export function MinimalFlame({ className }: { className?: string }) {
   return (
     <svg viewBox="0 -20 100 160" className={cn("overflow-visible", className)} aria-hidden>
