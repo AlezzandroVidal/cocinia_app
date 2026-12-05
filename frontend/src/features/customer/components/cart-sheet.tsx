@@ -14,7 +14,14 @@ interface CartSheetProps {
   onSend: (orderId: string) => void;
 }
 
-export function CartSheet({ draft, open, sending, onOpenChange, onRemove, onSend }: CartSheetProps) {
+export function CartSheet({
+  draft,
+  open,
+  sending,
+  onOpenChange,
+  onRemove,
+  onSend,
+}: CartSheetProps) {
   const lines = draft?.items ?? [];
 
   return (

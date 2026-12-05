@@ -1,6 +1,7 @@
 import { Pencil } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { Fueguito } from "@/components/brand/fueguito";
 import { AttachmentChips } from "@/components/chat/attachment-chips";
 import { MessageBubble } from "@/components/chat/message-bubble";
 import { MessageEditor } from "@/components/chat/message-editor";
@@ -36,7 +37,12 @@ export function ChatThread({
     <>
       <ul className="flex flex-col gap-4" aria-live="polite">
         {messages.length === 0 && (
-          <li className="rounded-lg border bg-card px-4 py-3 text-sm text-ink">{welcome}</li>
+          <li className="flex flex-col items-center gap-3 pt-2 text-center">
+            <Fueguito pose="wave" float className="h-28" alt="Fueguito te saluda" />
+            <p className="max-w-sm rounded-lg border bg-card px-4 py-3 text-sm text-ink">
+              {welcome}
+            </p>
+          </li>
         )}
         {messages.map((message) =>
           editing === message.id && onEdit ? (

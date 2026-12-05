@@ -1,8 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { CalendarCheck, CalendarX } from "lucide-react";
 import { useSearchParams } from "react-router";
 
-import { Skeleton } from "@/components/ui/skeleton";
+import { FlameLoader } from "@/components/feedback/flame-loader";
 import { StatusScreen } from "@/features/customer/components/status-screen";
 import { api } from "@/lib/api";
 
@@ -18,11 +17,12 @@ export function CancelReservationPage() {
     staleTime: Infinity,
   });
 
-  if (cancel.isPending && token.length > 10) return <Skeleton className="m-6 h-40 rounded-lg" />;
+  if (cancel.isPending && token.length > 10)
+    return <FlameLoader fullScreen label="Cancelando tu reserva…" />;
   if (cancel.isSuccess) {
     return (
       <StatusScreen
-        icon={CalendarCheck}
+        pose="love"
         title="Reserva cancelada"
         description="Gracias por avisarnos. ¡Te esperamos otro día!"
       />
@@ -30,7 +30,7 @@ export function CancelReservationPage() {
   }
   return (
     <StatusScreen
-      icon={CalendarX}
+      pose="sad"
       title="No pudimos cancelar"
       description="El enlace no es válido, ya se usó o la reserva ya pasó. Llámanos si necesitas ayuda."
     />

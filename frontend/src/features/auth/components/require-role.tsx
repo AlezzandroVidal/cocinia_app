@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Navigate } from "react-router";
 
-import { Skeleton } from "@/components/ui/skeleton";
+import { FlameLoader } from "@/components/feedback/flame-loader";
 import { useStaffProfile } from "@/lib/auth/use-staff-profile";
 import { ROLE_HOME, type StaffRole } from "@/lib/auth/roles";
 
@@ -12,7 +12,7 @@ interface RequireRoleProps {
 
 export function RequireRole({ roles, children }: RequireRoleProps) {
   const { data: profile, isPending } = useStaffProfile();
-  if (isPending) return <Skeleton className="m-6 h-40 rounded-lg" />;
+  if (isPending) return <FlameLoader fullScreen />;
   if (!profile) return <Navigate to="/login" replace />;
   if (!roles.includes(profile.role)) return <Navigate to={ROLE_HOME[profile.role]} replace />;
   return children;

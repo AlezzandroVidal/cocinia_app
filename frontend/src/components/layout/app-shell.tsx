@@ -1,5 +1,6 @@
 import { Outlet } from "react-router";
 
+import { FueguitoFab } from "@/components/layout/fueguito-fab";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Topbar } from "@/components/layout/topbar";
 import type { StaffProfile } from "@/lib/auth/api";
@@ -22,6 +23,7 @@ export function AppShell() {
         <Topbar profile={profile} />
         <Outlet />
       </main>
+      <FueguitoFab />
     </div>
   );
 }
