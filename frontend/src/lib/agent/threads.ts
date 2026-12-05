@@ -22,6 +22,7 @@ export function toChatMessage(message: ThreadMessage): ChatMessage {
     attachments: message.attachments,
     tools: [],
     dishes: [],
+    cart: [],
     actions: [],
     messageId: message.id,
     rating: message.rating ?? null,
