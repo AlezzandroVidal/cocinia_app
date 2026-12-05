@@ -25,6 +25,7 @@ def minutes_since(iso: str) -> int:
 
 
 def _line(item: dict[str, Any]) -> str:
+    """Una línea del pedido como texto: «2 × Lomo saltado (sin cebolla)»."""
     text = f"{item['quantity']} × {item['name']}"
     return f"{text} ({item['notes']})" if item["notes"] else text
 
