@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate, Outlet } from "react-router";
 
+import { FlameLoader } from "@/components/feedback/flame-loader";
 import { RequireRole } from "@/features/auth/components/require-role";
 import type { StaffRole } from "@/lib/auth/roles";
 
@@ -12,7 +13,11 @@ function only(roles: StaffRole[]) {
 }
 
 // Carga diferida: el comensal en 4G no descarga el código del personal
-const page = (load: () => Promise<{ Component: React.ComponentType }>) => ({ lazy: load });
+const page = (load: () => Promise<{ Component: React.ComponentType }>) => ({
+  lazy: load,
+  // Mientras llega el código de la pantalla se ve la llama encendiéndose
+  hydrateFallbackElement: <FlameLoader fullScreen />,
+});
 
 export const router = createBrowserRouter([
   { path: "/", element: <Navigate to="/staff" replace /> },

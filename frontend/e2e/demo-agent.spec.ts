@@ -29,8 +29,8 @@ test("demo completa: QR → chat → pedido → cocina → cuenta", async ({ bro
     .fill("Quiero 2 lomos saltados y una chicha morada. Eso es todo, envíalo a cocina.");
   await guest.getByRole("button", { name: "Enviar", exact: true }).click();
   await guest.getByRole("button", { name: "Confirmar pedido" }).click({ timeout: 90_000 });
-  await expect(guest.getByText("Enviado a cocina ✓")).toBeVisible();
-  await guest.keyboard.press("Escape");
+  await expect(guest.getByRole("heading", { name: "¡Tu pedido está tomado!" })).toBeVisible();
+  await guest.getByRole("button", { name: "Listo, gracias" }).click();
 
   const ticket = cook.getByTestId("ticket").filter({ hasText: table });
   await expect(ticket.getByText("Lomo saltado")).toBeVisible();

@@ -1,4 +1,3 @@
-import { DoorClosed, QrCode } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useParams } from "react-router";
@@ -11,6 +10,10 @@ import { CartSheet } from "@/features/customer/components/cart-sheet";
 import { CustomerDock } from "@/features/customer/components/customer-dock";
 import { CustomerHeader } from "@/features/customer/components/customer-header";
 import { MenuSection } from "@/features/customer/components/menu-section";
+import {
+  OrderCelebration,
+  type TakenOrder,
+} from "@/features/customer/components/order-celebration";
 import { OrdersTracker } from "@/features/customer/components/orders-tracker";
 import { ServiceActions } from "@/features/customer/components/service-actions";
 import { StatusScreen } from "@/features/customer/components/status-screen";
@@ -31,7 +34,7 @@ export function CustomerMenuPage() {
   if (!session) {
     return (
       <StatusScreen
-        icon={QrCode}
+        pose="wave"
         title="Escanea el QR de tu mesa"
         description="Así sabemos dónde llevar tu pedido."
       />
@@ -47,6 +50,7 @@ function CustomerMenu({ slug, session }: { slug: string; session: StoredTableSes
   const wide = useMediaQuery("(min-width: 1024px)");
   const [chatOpen, setChatOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
+  const [taken, setTaken] = useState<TakenOrder | null>(null);
   const all = Object.values(queries);
   const ended = all.some((q) => (q.error as ApiError | null)?.status === 401);
 
@@ -54,7 +58,7 @@ function CustomerMenu({ slug, session }: { slug: string; session: StoredTableSes
     clearTableSession(slug);
     return (
       <StatusScreen
-        icon={DoorClosed}
+        pose="love"
         title="¡Gracias por tu visita!"
         description="Tu mesa ya se cerró. Escanea el QR de nuevo si vuelves a sentarte."
       />
@@ -73,6 +77,21 @@ function CustomerMenu({ slug, session }: { slug: string; session: StoredTableSes
     actions.add
       .mutateAsync({ menu_item_id, name, quantity, notes })
       .then(() => notifyOrderChange({ change: "added", name, quantity }, openCart));
+
+  const sendOrder = (orderId: string, source: "menu" | "agent") => {
+    // Se guarda lo enviado antes de que el borrador se vacíe al confirmar
+    const lines = (draft.data?.items ?? []).map(({ name, quantity }) => ({ name, quantity }));
+    return actions.send.mutateAsync({ orderId, source }).then(() => {
+      setChatOpen(false);
+      setCartOpen(false);
+      setTaken({ lines });
+    });
+  };
+
+  const orderMore = () => {
+    setTaken(null);
+    document.getElementById("carta")?.scrollIntoView({ behavior: "smooth" });
+  };
 
   // El agente cambió el pedido: se recarga y, si el chat no está a la vista, se avisa
   const onAgentOrderChange = (change: ChatCartChange) => {
@@ -116,7 +135,7 @@ function CustomerMenu({ slug, session }: { slug: string; session: StoredTableSes
         orderCount={summary.count}
         sending={actions.send.isPending}
         onAddDish={(dish) => void addDish(dish.id, dish.name, 1, null).catch(() => {})}
-        onConfirm={(orderId) => actions.send.mutateAsync({ orderId, source: "agent" })}
+        onConfirm={(orderId) => sendOrder(orderId, "agent")}
         onOrderChange={onAgentOrderChange}
         onOpenCart={openCart}
       />
@@ -132,9 +151,16 @@ function CustomerMenu({ slug, session }: { slug: string; session: StoredTableSes
         onOpenChange={setCartOpen}
         sending={actions.send.isPending}
         onRemove={(lineId) => actions.remove.mutate(lineId)}
-        onSend={(orderId) =>
-          actions.send.mutate({ orderId, source: "menu" }, { onSuccess: () => setCartOpen(false) })
-        }
+        onSend={(orderId) => void sendOrder(orderId, "menu").catch(() => {})}
+      />
+      <OrderCelebration
+        order={taken}
+        onClose={() => setTaken(null)}
+        onOrderMore={orderMore}
+        onChat={() => {
+          setTaken(null);
+          setChatOpen(true);
+        }}
       />
     </div>
   );
