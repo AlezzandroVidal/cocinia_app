@@ -31,7 +31,7 @@ export function MenuSection({ menu, adding, onAdd }: MenuSectionProps) {
   );
 
   return (
-    <section className="flex flex-col gap-4" aria-label="Carta">
+    <section id="carta" className="flex scroll-mt-4 flex-col gap-4" aria-label="Carta">
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
           <CategoryChips categories={categories} value={category} onChange={setCategory} />

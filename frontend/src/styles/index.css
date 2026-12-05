@@ -93,6 +93,12 @@
   --color-success: var(--success);
   --color-danger: var(--destructive);
   --color-flame: #fa2e14;
+  /* Fuego realista: del núcleo casi blanco a la brasa oscura */
+  --color-fire-core: #fff6d5;
+  --color-fire-yellow: #ffc93c;
+  --color-fire-orange: #ff7a1a;
+  --color-fire-ember: #7a1206;
+  --color-night: #170c08;
   --color-cream: var(--cream);
   --color-primary-50: var(--primary-50);
   --color-primary-100: var(--primary-100);
@@ -115,6 +121,44 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
+  }
+}
+
+/* Brasas que suben y se apagan; --x y --d varían en cada una */
+@keyframes ember-rise {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x, 0px), -70vh) scale(0.3);
+    opacity: 0;
+  }
+}
+
+/* Parpadeo de la llama: cambia de forma, no de lugar */
+@keyframes flame-flicker {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  25% {
+    transform: scale(0.97, 1.04);
+  }
+  50% {
+    transform: scale(1.03, 0.97);
+  }
+  75% {
+    transform: scale(0.98, 1.03);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-fire {
+    animation: none !important;
   }
 }
 
