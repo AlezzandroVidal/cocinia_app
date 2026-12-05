@@ -68,6 +68,8 @@ Failover solo ante fallos del proveedor (conexión, timeout, cuota 429, 5xx, cla
 | `search_knowledge` | customer, waiter, admin | RAG híbrido: políticas, horarios, FAQs y descripciones |
 | `add_order_item` / `remove_order_item` | customer | Edita el borrador compartido de la mesa (mismas reglas que la API) y refresca el carrito (`cart`) |
 | `set_order_note` | customer | Nota para todo el pedido («todo junto», «es un cumpleaños»); la de un plato va en `notes` de `add_order_item` |
+| `estimate_wait` | customer | Minutos que faltan (rango) para los pedidos de la mesa y para el borrador si se envía ahora. Usa el plato más lento: promedio real de 30 días si hay 3 muestras o más (`ready_at − created_at`), si no `prep_minutes` de la carta, si no 15 min; suma 2 min por pedido por delante (tope 20). La carga de cocina se da en palabras, nunca en cifras |
+| `price_quote` | customer, waiter, admin | Cuenta exacta de una combinación de platos con IGV incluido y monto por persona |
 | `get_order` | customer | Borrador, nota y estado de los pedidos enviados |
 | `confirm_order` | customer | **No envía nada.** Devuelve el resumen y emite `confirm`; solo el botón «Confirmar pedido» del comensal llama a `POST /orders/{id}/confirm` |
 | `get_bill` | customer | Cuenta de la mesa con IGV |

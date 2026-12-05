@@ -16,6 +16,8 @@ Fuente: RAG = base vectorial knowledge_chunks · BD = tablas en vivo con SQL · 
   ordering.py           add_order_item, remove_order_item,
                         set_order_note, get_order,
                         confirm_order, get_bill                   C       BD
+  wait_time.py          estimate_wait                             C       BD
+                        price_quote                               C M A   BD
   call_waiter.py        call_waiter                               C       BD
   menu_availability.py  set_item_availability                     M K A   BD
   table_setup.py        create_tables                             A       BD
@@ -48,16 +50,18 @@ from app.agent.tools.reports import TOOLS as REPORT_TOOLS
 from app.agent.tools.reservations import TOOLS as RESERVATION_TOOLS
 from app.agent.tools.staff import TOOLS as STAFF_TOOLS
 from app.agent.tools.table_setup import TOOLS as TABLE_SETUP_TOOLS
+from app.agent.tools.wait_time import TOOLS as WAIT_TIME_TOOLS
 
 
 def build_registry() -> ToolRegistry:
-    """Registry con las 27 tools del agente."""
+    """Registry con las 29 tools del agente."""
     # El orden importa: es el que recibe el LLM y el que usa el dataset de entrenamiento
     return ToolRegistry(
         [
             *MENU_TOOLS,
             *KNOWLEDGE_TOOLS,
             *ORDERING_TOOLS,
+            *WAIT_TIME_TOOLS,
             *CALL_WAITER_TOOLS,
             *MENU_AVAILABILITY_TOOLS,
             *TABLE_SETUP_TOOLS,

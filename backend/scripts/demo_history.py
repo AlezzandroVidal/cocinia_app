@@ -13,6 +13,8 @@ SEED = 42
 # Picos de almuerzo y cena, como en un restaurante limeño
 HOUR_WEIGHTS = {12: 3, 13: 6, 14: 5, 15: 2, 16: 1, 17: 1, 18: 2, 19: 4, 20: 6, 21: 4, 22: 2}
 WEEKEND_BOOST = 1.6
+PEAK = {13, 14, 20, 21}
+DEFAULT_PREP = 15
 
 
 def _plan(day: date, rng: random.Random) -> list[int]:
@@ -40,7 +42,11 @@ def build_history(
         .data
     )
     menu = (
-        db.table("menu_items").select("id, price").eq("restaurant_id", restaurant_id).execute().data
+        db.table("menu_items")
+        .select("id, price, prep_minutes")
+        .eq("restaurant_id", restaurant_id)
+        .execute()
+        .data
     )
     orders = []
     for offset in range(days, 0, -1):
@@ -57,10 +63,17 @@ def build_history(
                 }
                 for item in rng.sample(menu, k=rng.randint(1, min(4, len(menu))))
             ]
+            picked = {line["menu_item_id"] for line in lines}
+            prep = max(i["prep_minutes"] or DEFAULT_PREP for i in menu if i["id"] in picked)
+            # La cocina tarda más en las horas punta
+            ready = moment + timedelta(minutes=prep + rng.randint(0, 6 if hour in PEAK else 3))
             orders.append(
                 {
                     "table_id": rng.choice(tables)["id"],
                     "created_at": moment.astimezone(UTC).isoformat(),
+                    "preparing_at": (moment + timedelta(minutes=rng.randint(1, 3))).isoformat(),
+                    "ready_at": ready.isoformat(),
+                    "served_at": (ready + timedelta(minutes=rng.randint(1, 4))).isoformat(),
                     "lines": lines,
                 }
             )
@@ -68,15 +81,18 @@ def build_history(
 
 
 def write_history(db: Client, restaurant_id: str, orders: list[dict[str, Any]]) -> int:
-    db.table("orders").delete().eq("restaurant_id", restaurant_id).eq("notes", MARK).execute()
+    db.table("orders").delete().eq("restaurant_id", restaurant_id).eq("demo_tag", MARK).execute()
     for order in orders:
         row = {
             "restaurant_id": restaurant_id,
             "table_id": order["table_id"],
             "status": "served",
-            "notes": MARK,
+            "demo_tag": MARK,
             "created_at": order["created_at"],
-            "updated_at": order["created_at"],
+            "preparing_at": order["preparing_at"],
+            "ready_at": order["ready_at"],
+            "served_at": order["served_at"],
+            "updated_at": order["served_at"],
         }
         order_id = db.table("orders").insert(row).execute().data[0]["id"]
         items = [

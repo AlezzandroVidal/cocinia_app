@@ -14,6 +14,7 @@ export const itemSchema = z.object({
   allergens: z.array(z.enum(ALLERGENS)),
   image_url: z.string().nullable(),
   is_available: z.boolean(),
+  prep_minutes: z.number().int().min(1, "Mínimo 1 minuto").max(180, "Máximo 180").nullable(),
 });
 
 export type ItemValues = z.infer<typeof itemSchema>;
@@ -28,6 +29,7 @@ export function toValues(item?: MenuItem): ItemValues {
     allergens: (item?.allergens ?? []) as ItemValues["allergens"],
     image_url: item?.image_url ?? null,
     is_available: item?.is_available ?? true,
+    prep_minutes: item?.prep_minutes ?? null,
   };
 }
 

@@ -1,4 +1,4 @@
-import { Soup } from "lucide-react";
+import { Clock, Soup } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { QuickAddButton } from "@/features/customer/components/quick-add-button";
@@ -45,7 +45,12 @@ export function DishCard({ item, burst, onSelect, onQuickAdd }: DishCardProps) {
       <div className="pointer-events-none min-w-0 flex-1">
         <div className="font-bold text-ink">{item.name}</div>
         <p className="line-clamp-2 text-sm text-muted-foreground">{item.description}</p>
-        <div className="mt-1 flex flex-wrap gap-1">
+        <div className="mt-1 flex flex-wrap items-center gap-1">
+          {item.prep_minutes && (
+            <span className="mr-1 flex items-center gap-1 text-xs font-medium text-muted-foreground">
+              <Clock className="size-3.5" />~{item.prep_minutes} min
+            </span>
+          )}
           {item.allergens.map((a) => (
             <Badge key={a} variant="outline" className="rounded-full text-[0.6875rem]">
               {ALLERGEN_LABEL[a as Allergen] ?? a}
