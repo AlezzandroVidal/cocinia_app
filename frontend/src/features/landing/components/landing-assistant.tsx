@@ -5,8 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import { Fueguito } from "@/components/brand/fueguito";
 import { ChatWorkspace } from "@/components/chat/chat-workspace";
 import { DishStrip } from "@/components/chat/dish-strip";
-import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { useAgentChat } from "@/lib/agent/use-agent-chat";
 
 import { LANDING_SLUG } from "../api";
@@ -21,6 +19,13 @@ const WELCOME =
   "¡Hola! Soy Fueguito. Te cuento de la carta, resuelvo tus dudas y te reservo mesa: dime el día, la hora y cuántos son, como te salga.";
 // El globo aparece cuando ya miraron un poco la página
 const BUBBLE_DELAY_MS = 4000;
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+const POP = {
+  initial: { opacity: 0, scale: 0.9 },
+  animate: { opacity: 1, scale: 1 },
+  exit: { opacity: 0, scale: 0.9 },
+  transition: { duration: 0.15 },
+};
 
 export interface AskRequest {
   id: number;
@@ -34,6 +39,7 @@ interface LandingAssistantProps {
   request: AskRequest | null;
 }
 
+/** Chat flotante en la esquina: no tapa la página y se abre desde el botón de Fueguito */
 export function LandingAssistant({ visitor, open, onOpenChange, request }: LandingAssistantProps) {
   const scope = `cocinia:landing-chat:${LANDING_SLUG}`;
   const auth = { visitor };
@@ -53,75 +59,92 @@ export function LandingAssistant({ visitor, open, onOpenChange, request }: Landi
     void chat.send(request.text);
   }, [request, visitor, chat]);
 
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: KeyboardEvent) => e.key === "Escape" && onOpenChange(false);
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [open, onOpenChange]);
+
   return (
-    <>
-      <div className="fixed right-4 bottom-4 z-40 flex items-end gap-2 md:right-6 md:bottom-6">
+    <div className="fixed right-3 bottom-3 z-50 flex flex-col items-end gap-3 sm:right-6 sm:bottom-6">
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            role="dialog"
+            aria-label="Fueguito, el asistente"
+            initial={{ opacity: 0, scale: 0.95, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 12 }}
+            transition={{ duration: 0.22, ease: EASE_OUT }}
+            style={{ transformOrigin: "bottom right" }}
+            className="flex h-[min(36rem,calc(100dvh-7rem))] w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-xl border bg-background p-3 shadow-card sm:w-96"
+          >
+            <ChatWorkspace
+              compact
+              noAttachments
+              chat={chat}
+              scope={scope}
+              auth={auth}
+              welcome={WELCOME}
+              suggestions={SUGGESTIONS}
+              header={
+                <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                  <Fueguito pose="wave" className="h-10 w-auto shrink-0" />
+                  <div className="min-w-0 flex-1">
+                    <div className="font-extrabold text-ink">Fueguito</div>
+                    <p className="truncate text-xs text-muted-foreground">
+                      Reservas y dudas al instante
+                    </p>
+                  </div>
+                </div>
+              }
+              renderExtras={(message) =>
+                message.dishes.length > 0 && <DishStrip dishes={message.dishes} />
+              }
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="flex items-end gap-2">
         <AnimatePresence>
           {bubble && !open && (
             <motion.button
               initial={{ opacity: 0, scale: 0.9, x: 8 }}
               animate={{ opacity: 1, scale: 1, x: 0 }}
               exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ duration: 0.25 }}
+              transition={{ duration: 0.25, ease: EASE_OUT }}
               style={{ transformOrigin: "bottom right" }}
               onClick={() => onOpenChange(true)}
-              className="mb-10 hidden max-w-52 rounded-xl rounded-br-sm bg-background p-3 text-left text-sm font-semibold text-ink shadow-card sm:block"
+              className="mb-8 hidden max-w-52 rounded-xl rounded-br-sm bg-background p-3 text-left text-sm font-semibold text-ink shadow-card sm:block"
             >
               ¿Buscas mesa? Dime día y hora y te digo si hay sitio.
             </motion.button>
           )}
         </AnimatePresence>
         <button
-          onClick={() => onOpenChange(true)}
-          aria-label="Hablar con Fueguito"
-          className="group relative grid size-16 place-items-center rounded-full bg-primary shadow-card transition-transform hover:scale-105 active:scale-[0.97] md:size-20"
+          onClick={() => onOpenChange(!open)}
+          aria-label={open ? "Cerrar el chat" : "Hablar con Fueguito"}
+          aria-expanded={open}
+          className="relative grid size-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-card transition-transform hover:scale-105 active:scale-[0.97] md:size-16"
         >
-          <span className="absolute inset-3 rounded-full bg-primary/40 motion-safe:animate-ping" />
-          <Fueguito pose="wave" className="relative h-12 md:h-16" />
+          {!open && (
+            <span className="absolute inset-2 rounded-full bg-primary/40 motion-safe:animate-ping" />
+          )}
+          <AnimatePresence mode="wait" initial={false}>
+            {open ? (
+              <motion.span key="close" {...POP}>
+                <X className="size-6" />
+              </motion.span>
+            ) : (
+              <motion.span key="open" {...POP}>
+                <Fueguito pose="wave" className="relative h-11 md:h-12" />
+              </motion.span>
+            )}
+          </AnimatePresence>
         </button>
       </div>
-
-      <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent
-          side="right"
-          showCloseButton={false}
-          className="flex w-full flex-col gap-0 bg-background p-4 sm:max-w-md"
-        >
-          <SheetTitle className="sr-only">Fueguito, el asistente</SheetTitle>
-          <SheetDescription className="sr-only">Dudas, carta y reservas.</SheetDescription>
-          <ChatWorkspace
-            compact
-            noAttachments
-            chat={chat}
-            scope={scope}
-            auth={auth}
-            welcome={WELCOME}
-            suggestions={SUGGESTIONS}
-            header={
-              <div className="flex flex-1 items-center gap-2.5">
-                <Fueguito pose="wave" className="h-10 w-auto shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <div className="font-extrabold text-ink">Fueguito</div>
-                  <p className="truncate text-xs text-muted-foreground">
-                    Reservas y dudas al instante
-                  </p>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Cerrar"
-                  onClick={() => onOpenChange(false)}
-                >
-                  <X />
-                </Button>
-              </div>
-            }
-            renderExtras={(message) =>
-              message.dishes.length > 0 && <DishStrip dishes={message.dishes} />
-            }
-          />
-        </SheetContent>
-      </Sheet>
-    </>
+    </div>
   );
 }
