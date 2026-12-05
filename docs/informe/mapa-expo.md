@@ -27,17 +27,17 @@ training/  +  backend/scripts/training/   → Sección 03 (entrenamiento)
 
 | Diapositiva | Qué mostrar | Dónde está |
 |---|---|---|
-| 7 · Flujo del RAG | Los pasos en orden | Carpeta `backend/app/agent/rag/`: `chunking.py` → `menu_chunks.py` → `embeddings.py` → `retrieval.py` |
+| 7 · Flujo del RAG | Los pasos en orden | Carpeta `backend/app/agent/rag/`: `step1_chunk_documents.py` · `step1_chunk_menu.py` → `step2_embed_chunks.py` → `step3_search_chunks.py` (el `__init__.py` tiene el mapa completo) |
 | 8 · Base vectorial | Tabla `knowledge_chunks` e índice HNSW | `supabase/migrations/20261118000000_init.sql:122` |
 | 8 · Base vectorial | Columna `search` (texto en español) | `supabase/migrations/20261119100000_hybrid_search.sql:6` |
-| 9 · Paso 1: fragmentar | Un plato → un fragmento | `backend/app/agent/rag/menu_chunks.py:13` (`menu_chunk`) |
-| 9 · Paso 1: fragmentar | Ventana de 300 palabras | `backend/app/agent/rag/chunking.py:16` (`chunk_text`) |
-| 10 · Paso 2: embeddings | Vectores de 768 por lotes | `backend/app/agent/rag/embeddings.py:10` (`embed_missing`) |
+| 9 · Paso 1: fragmentar | Un plato → un fragmento | `backend/app/agent/rag/step1_chunk_menu.py:15` (`menu_chunk`) |
+| 9 · Paso 1: fragmentar | Ventana de 300 palabras | `backend/app/agent/rag/step1_chunk_documents.py:29` (`chunk_text`) |
+| 10 · Paso 2: embeddings | Vectores de 768 por lotes | `backend/app/agent/rag/step2_embed_chunks.py:13` (`embed_missing`) |
 | 10 · Paso 2: embeddings | Llamada a Gemini | `backend/app/agent/llm/client.py:142` (`embed`) |
 | 11 · Paso 3: recuperar | CTE `vec`, `txt` y fusión RRF (comentadas) | `supabase/migrations/20261119100000_hybrid_search.sql:18` |
-| 12 · Paso 4: filtrar | `retrieve` y umbral | `backend/app/agent/rag/retrieval.py:36` (`retrieve`) y `:20` (`relevant`) |
+| 12 · Paso 4: filtrar | `retrieve` y umbral | `backend/app/agent/rag/step3_search_chunks.py:38` (`retrieve`) y `:32` (`relevant`) |
 | 12 · Paso 4: filtrar | Valor del umbral (0,55) | `backend/app/core/config.py:46` (`rag_min_similarity`) |
-| 13 · Tool search_knowledge | El RAG como tool | `backend/app/agent/tools/knowledge.py:20` |
+| 13 · Tool search_knowledge | El RAG como tool | `backend/app/agent/tools/knowledge_rag.py:23` |
 
 ## Sección 03 · Entrenamiento
 
@@ -52,14 +52,14 @@ training/  +  backend/scripts/training/   → Sección 03 (entrenamiento)
 
 | Diapositiva | Qué mostrar | Dónde está |
 |---|---|---|
-| 18 · Tool calling | El bucle (3 secciones marcadas) | `backend/app/agent/core/runner.py:38` |
-| 19 · Tools por rol | Lista de las 25 tools | `backend/app/agent/tools/__init__.py:19` (`build_registry`) |
+| 18 · Tool calling | El bucle (3 secciones marcadas) | `backend/app/agent/core/runner.py:40` |
+| 19 · Tools por rol | Lista de las 25 tools | `backend/app/agent/tools/__init__.py:1` (catálogo con roles) y `:41` (`build_registry`) |
 | 19 · Confirmación humana | `confirm_action` | `backend/app/agent/tools/shared.py:31` |
 | 20 · Cómo se define una | Clase `Tool` | `backend/app/agent/tools/registry.py:18` |
-| 20 · Validación | Rol + Pydantic al ejecutar | `backend/app/agent/tools/registry.py:51` (`run`) |
-| 21 · search_menu | Alergias deterministas | `backend/app/agent/tools/menu.py:29` |
-| 22 · confirm_order | El modelo propone, la persona confirma | `backend/app/agent/tools/ordering.py:71` |
-| 23 · create_reservation | Reserva según el clima | `backend/app/agent/tools/reservations.py:60` (argumentos en `:51`) |
+| 20 · Validación | Rol + Pydantic al ejecutar | `backend/app/agent/tools/registry.py:55` (`run`) |
+| 21 · search_menu | Alergias deterministas | `backend/app/agent/tools/menu_search.py:31` |
+| 22 · confirm_order | El modelo propone, la persona confirma | `backend/app/agent/tools/ordering.py:72` |
+| 23 · create_reservation | Reserva según el clima | `backend/app/agent/tools/reservations.py:61` (argumentos en `:52`) |
 
 ## Rutas que cambiaron en las diapositivas
 
@@ -67,10 +67,11 @@ Los subtítulos de algunas diapositivas usan rutas antiguas. Si se edita la pres
 
 | Diapositiva | Dice | Ahora es |
 |---|---|---|
-| 9 | `modules/knowledge/indexing.py · chunking.py` | `agent/rag/menu_chunks.py · chunking.py` |
-| 10 | `modules/knowledge/indexing.py` | `agent/rag/embeddings.py` |
+| 9 | `modules/knowledge/indexing.py · chunking.py` | `agent/rag/step1_chunk_menu.py · step1_chunk_documents.py` |
+| 10 | `modules/knowledge/indexing.py` | `agent/rag/step2_embed_chunks.py` |
 | 11 | `match_knowledge_hybrid.sql` | `supabase/migrations/…_hybrid_search.sql` |
-| 12 | `agent/rag.py` | `agent/rag/retrieval.py` |
+| 12 | `agent/rag.py` | `agent/rag/step3_search_chunks.py` |
 | 18 | `agent/runner.py` | `agent/core/runner.py` |
 | 20 | `agent/tools/base.py` | `agent/tools/registry.py` |
+| 21 | `tools/menu.py` | `tools/menu_search.py` |
 | 22 | `ordering.py · common.py` | `ordering.py · shared.py` |
