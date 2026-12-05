@@ -23,9 +23,9 @@ export function FueguitoFab() {
       <Link
         to="/staff/assistant"
         aria-label="Abrir a Fueguito, el asistente"
-        className="grid size-16 place-items-center rounded-full border bg-card shadow-card transition-transform duration-150 ease-out-strong hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]"
+        className="grid size-20 place-items-center rounded-full border bg-card shadow-card transition-transform duration-150 ease-out-strong hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]"
       >
-        <Fueguito pose="headset" float className="h-12 w-auto" />
+        <Fueguito pose="wave" float className="h-16 w-auto" />
       </Link>
     </motion.div>
   );
