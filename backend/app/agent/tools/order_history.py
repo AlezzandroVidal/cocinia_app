@@ -23,6 +23,7 @@ class HistoryArgs(BaseModel):
 
 
 def _history(ctx: ToolContext, args: HistoryArgs) -> dict[str, Any]:
+    """Pedidos del día pedido (hoy por defecto), opcionalmente de una sola mesa."""
     rid = ctx.restaurant_id
     period = Period(args.day, args.day) if args.day else history.today(ctx.db, rid)
     table = table_by_number(ctx.db, rid, args.table_number)["id"] if args.table_number else None
