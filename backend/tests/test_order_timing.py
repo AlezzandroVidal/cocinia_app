@@ -18,17 +18,30 @@ def served(db, item, minutes, days_ago=1):
     ).execute()
 
 
-def test_history_wins_over_menu_estimate_once_there_are_enough_samples():
+def test_menu_times_without_enough_history():
     db = demo_db()
-    for minutes in (20, 24, 28):
-        served(db, LOMO, minutes)
-    served(db, CHICHA, 9)
-    served(db, CHICHA, 9, days_ago=40)
+    served(db, LOMO, 40)
     typical = timing.dish_minutes(db, RESTAURANT, NOW)
-    assert typical[LOMO] == {"minutes": 24, "basis": "historial"}
-    # Pocas muestras recientes: manda el tiempo de la carta
-    assert typical[CHICHA] == {"minutes": 2, "basis": "carta"}
+    assert typical[LOMO] == {"minutes": 18, "basis": "carta"}
     assert typical[SOLD_OUT] == {"minutes": timing.DEFAULT_MINUTES, "basis": "estimado"}
+
+
+def test_history_scales_every_dish_by_kitchen_pace():
+    db = demo_db()
+    # La cocina tarda 1,5 veces lo de la carta (lomo: 18 → 27); la chicha no se contagia del lomo
+    for _ in range(timing.MIN_SAMPLES):
+        served(db, LOMO, 27)
+    served(db, CHICHA, 30, days_ago=40)
+    typical = timing.dish_minutes(db, RESTAURANT, NOW)
+    assert typical[LOMO] == {"minutes": 27, "basis": "historial"}
+    assert typical[CHICHA] == {"minutes": 3, "basis": "historial"}
+
+
+def test_pace_is_clamped():
+    db = demo_db()
+    for _ in range(timing.MIN_SAMPLES):
+        served(db, LOMO, 300)
+    assert timing.dish_minutes(db, RESTAURANT, NOW)[LOMO]["minutes"] == 36
 
 
 def test_estimate_uses_slowest_dish_queue_and_elapsed_time():
