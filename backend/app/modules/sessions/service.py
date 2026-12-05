@@ -59,10 +59,29 @@ def open_session(db: Client, restaurant_id: str, table_id: str, opened_by: str |
     return _insert_session(db, table, opened_by)
 
 
+def _claim_first_guest(db: Client, session: Row) -> bool:
+    """True si es el primer comensal de una mesa que abrió el personal."""
+    if session["opened_by"] is None:
+        return False
+    # Condicional: si dos escanean a la vez, solo uno entra sin aviso
+    claimed = (
+        db.table("table_sessions")
+        .update({"guest_joined_at": _now()})
+        .eq("id", session["id"])
+        .is_("guest_joined_at", "null")
+        .execute()
+        .data
+    )
+    return bool(claimed)
+
+
 def session_for_qr(db: Client, qr_token: str) -> tuple[Row, Row, bool]:
     """Devuelve la mesa, su sesión y si ya estaba ocupada."""
     table = _active_table(db, {"qr_token": qr_token})
     session = find_open_session(db, table["restaurant_id"], table["id"])
+    if session and _claim_first_guest(db, session):
+        # El mozo abrió la mesa para este comensal: no es un intruso
+        return table, session, False
     if session:
         # Otro escaneo en una mesa ocupada se avisa al personal para poder verificarlo
         create_call(db, table["restaurant_id"], session, "scan")
