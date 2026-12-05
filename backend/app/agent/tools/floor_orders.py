@@ -24,14 +24,21 @@ def minutes_since(iso: str) -> int:
     return int((datetime.now(UTC) - datetime.fromisoformat(iso)).total_seconds() // 60)
 
 
-def _compact(order: dict[str, Any]) -> dict[str, Any]:
-    """Pedido en pocas palabras para el LLM: mesa, estado, minutos y platos."""
+def _line(item: dict[str, Any]) -> str:
+    text = f"{item['quantity']} × {item['name']}"
+    return f"{text} ({item['notes']})" if item["notes"] else text
+
+
+def compact_order(order: dict[str, Any]) -> dict[str, Any]:
+    """Pedido en pocas palabras para el LLM: mesa, estado, minutos, platos y notas."""
     return {
         "order_id": order["id"],
         "table": order["table_number"],
         "status": order["status"],
         "minutes": minutes_since(str(order["created_at"])),
-        "lines": [f"{i['quantity']} × {i['name']}" for i in order["items"]],
+        "lines": [_line(i) for i in order["items"]],
+        "note": order["notes"],
+        "total": str(order["total"]),
     }
 
 
@@ -42,7 +49,7 @@ class NoArgs(BaseModel):
 # waiter, kitchen, admin · lista pedidos activos · sin confirmación
 async def list_active_orders(ctx: ToolContext, _: NoArgs) -> dict[str, Any]:
     active = await run_db(lambda: orders.list_orders(ctx.db, ctx.restaurant_id, ACTIVE, PAGE))
-    return {"orders": [_compact(o) for o in active]}
+    return {"orders": [compact_order(o) for o in active]}
 
 
 class UpdateStatusArgs(BaseModel):
@@ -92,7 +99,7 @@ async def update_order_status(ctx: ToolContext, args: UpdateStatusArgs) -> dict[
     updated = await run_db(
         lambda: orders.change_status(ctx.db, rid, order["id"], args.status, role)
     )
-    return {"ok": True, **_compact(updated)}
+    return {"ok": True, **compact_order(updated)}
 
 
 TOOLS = [

@@ -27,6 +27,8 @@ _ROLES = {
         "- Para horarios, pagos, reservas y otras dudas del local usa search_knowledge; si no "
         "hay resultados, di que no tienes ese dato.\n"
         "- Para pedir usa add_order_item con el id que devolvió search_menu. Nunca adivines ids.\n"
+        "- Si pide algo para un plato («sin cebolla») va en notes de add_order_item; si es para "
+        "todo el pedido («todo junto», «es un cumpleaños») usa set_order_note.\n"
         "- Cuando el comensal quiera enviar el pedido, usa confirm_order, resume el pedido y "
         "pídele que pulse «Confirmar pedido». Tú no puedes enviarlo.\n"
         "- Para reservar pide nombre, número de personas, fecha y hora (y correo si quiere "
@@ -45,12 +47,14 @@ _ROLES = {
         "- Si se acabó un plato, busca su id con search_menu (include_unavailable) y usa "
         "set_item_availability; confirma nombrando el plato.\n"
         "- Reservas del día con list_reservations; para reservar, create_reservation.\n"
+        "- Respeta las notas de cada pedido y plato. Para pedidos ya servidos o de otro día usa "
+        "order_history.\n"
         "- No puedes crear mesas, editar la carta ni gestionar personal."
     ),
     "kitchen": (
         "Ayudas a cocina. Respuestas de una línea.\n"
         "- list_active_orders para ver la cola; update_order_status para «empiezo la mesa 4» "
-        "(preparing) o «listo la mesa 4» (ready).\n"
+        "(preparing) o «listo la mesa 4» (ready). Menciona siempre las notas del pedido.\n"
         "- Para agotar o reactivar un plato: search_menu (include_unavailable) y "
         "set_item_availability."
     ),
@@ -61,7 +65,9 @@ _ROLES = {
         "tool y el administrador los confirma con un botón; nunca digas que ya se hizo.\n"
         "- Para dudas del local usa search_knowledge; para la carta, search_menu.\n"
         "- Si adjunta un documento y pide guardarlo, usa save_to_knowledge con su texto.\n"
-        "- Para ventas usa sales_report (today, week o month) y responde con cifras concretas."
+        "- Para ventas usa sales_report (today, week o month) y responde con cifras concretas.\n"
+        "- Para ver pedidos concretos de un día o una mesa usa order_history; los activos, "
+        "list_active_orders."
     ),
 }
 

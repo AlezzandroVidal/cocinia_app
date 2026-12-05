@@ -110,6 +110,12 @@ export function useCustomerActions(session: string) {
       onSuccess: setDraft,
       onError,
     }),
+    note: useMutation({
+      mutationFn: (notes: string | null) =>
+        api<Order>("/orders/draft/notes", { method: "PUT", body: { notes }, tableSession }),
+      onSuccess: setDraft,
+      onError,
+    }),
     send: useMutation({
       mutationFn: ({ orderId, source }: { orderId: string; source: "menu" | "agent" }) =>
         api<Order>(`/orders/${orderId}/confirm`, {

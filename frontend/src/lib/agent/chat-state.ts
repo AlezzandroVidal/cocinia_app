@@ -9,6 +9,7 @@ export interface ChatDish {
 export interface ChatConfirm {
   order_id: string;
   lines: { line_id: string; name: string; quantity: number; notes: string | null }[];
+  note?: string | null;
   total: string;
 }
 

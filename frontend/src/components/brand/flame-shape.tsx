@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from "motion/react";
 
-import { threePeakPath } from "@/components/brand/three-peak-path";
+import { logoFlamePath } from "@/components/brand/logo-flame-path";
 
 // Silueta de llama plana (como la cabeza de Fueguito) en un viewBox de 100 × 140, con base en y = 136
 export function flamePath(width: number, height: number, lean: number): string {
@@ -24,8 +24,8 @@ interface FlameShapeProps {
   delay?: number;
   /** Inclinación propia de la punta, para que una fila de llamas no se vea repetida */
   tilt?: number;
-  /** Tres picos como el logo; por defecto una sola punta */
-  threePeaks?: boolean;
+  /** Silueta del logo de Cocinia; por defecto una punta simple */
+  logo?: boolean;
 }
 
 // Una capa de llama que se inclina y se estira; cada capa a su ritmo da el parpadeo
@@ -36,10 +36,10 @@ export function FlameShape({
   speed,
   delay = 0,
   tilt = 0,
-  threePeaks = false,
+  logo = false,
 }: FlameShapeProps) {
   const still = useReducedMotion();
-  const path = threePeaks ? threePeakPath : flamePath;
+  const path = logo ? logoFlamePath : flamePath;
   const frames = [
     path(width, height, tilt),
     path(width * 0.96, height * 1.06, tilt - width * 0.35),
