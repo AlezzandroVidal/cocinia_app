@@ -125,10 +125,6 @@ def _with_numbers(db: Client, rows: list[Row]) -> list[Row]:
     return [{**r, "table_number": numbers.get(r["table_id"])} for r in rows]
 
 
-def list_for_day(db: Client, restaurant_id: str, day: date) -> list[Row]:
-    return list_between(db, restaurant_id, Period(day, day))
-
-
 def list_between(db: Client, restaurant_id: str, period: Period) -> list[Row]:
     since, until = period.bounds(restaurant_info(db, restaurant_id)["timezone"])
     rows = (

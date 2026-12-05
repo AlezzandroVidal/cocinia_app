@@ -7,6 +7,7 @@ from app.agent.tools import build_registry
 from app.agent.tools.context import ToolContext
 from app.core.config import get_settings
 from app.core.errors import DomainError
+from app.core.periods import Period
 from app.integrations import weather
 from app.modules.orders import service as orders
 from app.modules.reports.service import sales_report
@@ -66,7 +67,8 @@ def test_closed_hours_and_past_times_are_rejected():
 def test_day_listing_and_cancel_link():
     db = booking_db()
     created = book(db, email="ana@cocinia.pe")
-    [listed] = service.list_for_day(db, RESTAURANT, date(2026, 11, 20))
+    day = date(2026, 11, 20)
+    [listed] = service.list_between(db, RESTAURANT, Period(day, day))
     assert listed["table_number"] == 5 and listed["status"] == "confirmed"
     expires = datetime.now(UTC) + timedelta(days=1)
     token = issue_cancel_token(created["id"], RESTAURANT, expires, get_settings())
@@ -131,3 +133,20 @@ def test_tool_time_is_plain_hh_mm_for_strict_providers():
     assert WhenArgs(date="2026-12-01", time="20:00").moment.hour == 20
     with pytest.raises(ValueError):
         WhenArgs(date="2026-12-01", time="8pm")
+
+
+async def test_admin_lists_a_range_with_contact_and_totals():
+    db = booking_db()
+    book(db, phone="+51 999 111 222", notes="Cumpleaños")
+    book(db, guest_name="Luis", party_size=4, starts_at=FRIDAY_8PM + timedelta(days=2))
+    ctx = ToolContext(db=db, restaurant_id=RESTAURANT, role="admin", user_id="u-admin")
+    args = json.dumps({"date": "2026-11-20", "days": 7})
+    result = await build_registry().run(ctx, "list_reservations", args)
+    assert result["total"] == 2 and result["guests"] == 6
+    first = result["reservations"][0]
+    assert (first["date"], first["time"], first["phone"], first["notes"]) == (
+        "2026-11-20",
+        "20:00",
+        "+51 999 111 222",
+        "Cumpleaños",
+    )
