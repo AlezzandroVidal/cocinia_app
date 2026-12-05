@@ -27,10 +27,13 @@ interface ChatWorkspaceProps {
   renderExtras?: (message: ChatMessage) => ReactNode;
   /** En paneles angostos el historial va siempre en un panel aparte */
   compact?: boolean;
+  /** Sin adjuntos (p. ej. el visitante anónimo de la landing) */
+  noAttachments?: boolean;
 }
 
 export function ChatWorkspace(props: ChatWorkspaceProps) {
   const { chat, scope, auth = {}, header, welcome, suggestions, renderExtras, compact } = props;
+  const { noAttachments } = props;
   const [historyOpen, setHistoryOpen] = useState(false);
   const threads = useThreads(scope, auth);
   const actions = useThreadActions(scope, auth);
@@ -123,7 +126,7 @@ export function ChatWorkspace(props: ChatWorkspaceProps) {
             disabled={chat.streaming || chat.loading}
             suggestions={chat.messages.length ? [] : suggestions}
             onSend={(text, files) => void chat.send(text, files)}
-            onUpload={(file) => upload.mutateAsync(file)}
+            onUpload={noAttachments ? undefined : (file) => upload.mutateAsync(file)}
           />
         </div>
       </section>

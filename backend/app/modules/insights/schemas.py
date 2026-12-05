@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 
 from app.core.money import Money
 
-Actor = Literal["customer", "waiter", "kitchen", "admin"]
+Actor = Literal["customer", "waiter", "kitchen", "admin", "visitor"]
 
 
 class Performance(BaseModel):

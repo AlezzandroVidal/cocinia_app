@@ -245,6 +245,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/visit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Visit
+         * @description Identidad anónima para la landing: ver la carta, reservar y hablar con el bot.
+         */
+        post: operations["start_visit_api_v1_public_visit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/menu/categories": {
         parameters: {
             query?: never;
@@ -1279,7 +1299,7 @@ export interface components {
              * Actor
              * @enum {string}
              */
-            actor: "customer" | "waiter" | "kitchen" | "admin";
+            actor: "customer" | "waiter" | "kitchen" | "admin" | "visitor";
             /** Table Number */
             table_number: number | null;
             /**
@@ -1355,7 +1375,7 @@ export interface components {
              * Actor
              * @enum {string}
              */
-            actor: "customer" | "waiter" | "kitchen" | "admin";
+            actor: "customer" | "waiter" | "kitchen" | "admin" | "visitor";
             /** Table Number */
             table_number: number | null;
             /**
@@ -2088,6 +2108,8 @@ export interface components {
             guest_name: string;
             /** Email */
             email?: string | null;
+            /** Phone */
+            phone?: string | null;
             /** Party Size */
             party_size: number;
             /**
@@ -2119,6 +2141,8 @@ export interface components {
             guest_name: string;
             /** Email */
             email: string | null;
+            /** Phone */
+            phone?: string | null;
             /** Party Size */
             party_size: number;
             /**
@@ -2504,6 +2528,21 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        /** VisitIn */
+        VisitIn: {
+            /** Slug */
+            slug: string;
+        };
+        /** VisitOut */
+        VisitOut: {
+            /** Token */
+            token: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+        };
         /** WeatherOut */
         WeatherOut: {
             /** Available */
@@ -2554,6 +2593,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -2586,6 +2626,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -2622,6 +2663,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -2654,6 +2696,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -2690,6 +2733,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path: {
                 table_id: string;
@@ -2724,6 +2768,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path: {
                 table_id: string;
@@ -2762,6 +2807,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path: {
                 table_id: string;
@@ -2796,6 +2842,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -2865,6 +2912,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -2897,6 +2945,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path: {
                 table_id: string;
@@ -2931,6 +2980,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path: {
                 session_id: string;
@@ -2965,6 +3015,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path: {
                 session_id: string;
@@ -2999,6 +3050,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path: {
                 session_id: string;
@@ -3033,6 +3085,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3065,6 +3118,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3091,12 +3145,46 @@ export interface operations {
             };
         };
     };
+    start_visit_api_v1_public_visit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisitIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_categories_api_v1_menu_categories_get: {
         parameters: {
             query?: never;
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3129,6 +3217,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3165,6 +3254,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path: {
                 category_id: string;
@@ -3197,6 +3287,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path: {
                 category_id: string;
@@ -3235,6 +3326,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3267,6 +3359,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3303,6 +3396,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path: {
                 item_id: string;
@@ -3335,6 +3429,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path: {
                 item_id: string;
@@ -3373,6 +3468,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path: {
                 item_id: string;
@@ -3411,6 +3507,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3443,6 +3540,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3479,6 +3577,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3517,6 +3616,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3549,6 +3649,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3585,6 +3686,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3623,6 +3725,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path: {
                 line_id: string;
@@ -3657,6 +3760,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path: {
                 order_id: string;
@@ -3695,6 +3799,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3731,6 +3836,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3770,6 +3876,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3802,6 +3909,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path: {
                 order_id: string;
@@ -3843,6 +3951,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3875,6 +3984,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3911,6 +4021,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path: {
                 call_id: string;
@@ -3945,6 +4056,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3977,6 +4089,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -4013,6 +4126,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path: {
                 staff_id: string;
@@ -4051,6 +4165,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -4083,6 +4198,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -4119,6 +4235,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -4155,6 +4272,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path: {
                 chunk_id: string;
@@ -4187,6 +4305,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -4223,6 +4342,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -4255,6 +4375,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -4294,6 +4415,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -4326,6 +4448,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path: {
                 reservation_id: string;
@@ -4399,6 +4522,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -4435,6 +4559,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -4469,6 +4594,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -4501,6 +4627,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -4531,12 +4658,13 @@ export interface operations {
         parameters: {
             query?: {
                 days?: number;
-                role?: ("customer" | "waiter" | "kitchen" | "admin") | null;
+                role?: ("customer" | "waiter" | "kitchen" | "admin" | "visitor") | null;
                 table?: number | null;
             };
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -4569,6 +4697,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path: {
                 conversation_id: string;
@@ -4605,6 +4734,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -4637,6 +4767,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path: {
                 question_id: string;
@@ -4675,6 +4806,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path: {
                 question_id: string;
@@ -4707,6 +4839,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -4743,6 +4876,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path: {
                 message_id: number;
@@ -4779,6 +4913,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -4811,6 +4946,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path: {
                 conversation_id: string;
@@ -4845,6 +4981,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path: {
                 conversation_id: string;
@@ -4877,6 +5014,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path: {
                 conversation_id: string;
@@ -4913,6 +5051,7 @@ export interface operations {
             header?: {
                 authorization?: string | null;
                 "x-table-session"?: string | null;
+                "x-visitor"?: string | null;
             };
             path?: never;
             cookie?: never;

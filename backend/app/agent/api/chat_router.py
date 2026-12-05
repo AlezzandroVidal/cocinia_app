@@ -62,6 +62,7 @@ def tool_context(actor: Actor, db: Client, llm: LLMClient | None = None) -> Tool
         session_id=actor.session_id,
         user_id=actor.user_id,
         user_name=actor.name,
+        visitor_id=actor.visitor_id,
         llm=llm,
     )
 

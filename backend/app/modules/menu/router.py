@@ -26,7 +26,7 @@ router = APIRouter(tags=["menu"])
 Db = Annotated[Client, Depends(get_db)]
 Staff = Annotated[Actor, Depends(require_roles(*STAFF))]
 Admin = Annotated[Actor, Depends(require_roles("admin"))]
-Customer = Annotated[Actor, Depends(require_roles("customer"))]
+Guest = Annotated[Actor, Depends(require_roles("customer", "visitor"))]
 Llm = Annotated[LLMClient, Depends(get_llm)]
 
 
@@ -108,5 +108,5 @@ async def set_availability(item_id: UUID, body: AvailabilityIn, actor: Staff, db
 
 @router.get("/public/menu")
 @limiter.limit(public_limit)
-async def public_menu(request: Request, actor: Customer, db: Db) -> list[PublicCategory]:
+async def public_menu(request: Request, actor: Guest, db: Db) -> list[PublicCategory]:
     return await run_db(lambda: service.public_menu(db, actor.restaurant_id))

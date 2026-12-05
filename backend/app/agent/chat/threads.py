@@ -5,7 +5,7 @@ from typing import Any
 
 from supabase import Client
 
-from app.agent.chat.conversations import owned
+from app.agent.chat.conversations import owned, owner_filter
 from app.agent.tools.context import ToolContext
 from app.core.errors import DomainError, not_found
 
@@ -26,9 +26,7 @@ def _visible(db: Client, ctx: ToolContext):
         .is_("hidden_at", "null")
     )
     # El cliente solo ve los chats de su visita: el siguiente comensal empieza de cero
-    if ctx.role == "customer":
-        return query.eq("session_id", ctx.session_id)
-    return query.eq("user_id", ctx.user_id)
+    return owner_filter(query, ctx)
 
 
 def _require(db: Client, ctx: ToolContext, conversation_id: str) -> None:

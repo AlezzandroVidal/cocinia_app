@@ -27,6 +27,13 @@ def get_public_info(db: Client, restaurant_id: str, now: datetime | None = None)
     return {**restaurant, "is_open": is_open(restaurant["opening_hours"] or {}, local_now)}
 
 
+def id_by_slug(db: Client, slug: str) -> str:
+    rows = db.table("restaurants").select("id").eq("slug", slug).limit(1).execute().data
+    if not rows:
+        raise not_found("Restaurante no encontrado")
+    return rows[0]["id"]
+
+
 def ensure_open(db: Client, restaurant_id: str, now: datetime | None = None) -> None:
     if not get_public_info(db, restaurant_id, now)["is_open"]:
         raise conflict("restaurant_closed", "El restaurante está cerrado en este momento")

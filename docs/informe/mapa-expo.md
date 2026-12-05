@@ -58,7 +58,7 @@ training/  +  backend/scripts/training/   → Sección 03 (entrenamiento)
 | Diapositiva | Qué mostrar | Dónde está |
 |---|---|---|
 | 18 · Tool calling | El bucle (3 secciones marcadas); llamada al LLM en `:41` | `backend/app/agent/core/runner.py:40` |
-| 19 · Tools por rol | Las 32 tools con roles y fuente (RAG, BD o API) | `backend/app/agent/tools/__init__.py:1` (catálogo) |
+| 19 · Tools por rol | Las 33 tools con roles y fuente (RAG, BD o API) | `backend/app/agent/tools/__init__.py:1` (catálogo) |
 | 19 · Confirmación humana | `confirm_action` | `backend/app/agent/tools/shared.py:31` |
 | 20 · Cómo se define una | Clase `Tool` | `backend/app/agent/tools/registry.py:18` |
 | 20 · Validación | Rol + Pydantic al ejecutar | `backend/app/agent/tools/registry.py:55` (`run`) |
