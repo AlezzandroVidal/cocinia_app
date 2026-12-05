@@ -5,12 +5,12 @@ import type { ChatMessage } from "@/lib/agent/chat-state";
 
 // Fueguito "actúa" lo que hizo en cada respuesta
 export function assistantPose(message: ChatMessage, pending: boolean): FueguitoPose {
-  if (message.error) return "sad";
+  if (message.error) return "stressed";
   if (pending && !message.text) return "thinking";
-  if (message.cart.length || message.confirm) return "notepad";
+  if (message.cart.length || message.confirm) return "checklist";
   if (message.dishes.length) return "serving";
   if (message.actions.length) return "laptop";
-  return "headset";
+  return "cheer";
 }
 
 export function AssistantAvatar({ pose }: { pose: FueguitoPose }) {

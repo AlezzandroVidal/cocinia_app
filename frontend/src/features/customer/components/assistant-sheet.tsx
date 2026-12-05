@@ -46,7 +46,7 @@ export function AssistantSheet(props: AssistantSheetProps) {
 
   const title = (
     <div className="flex min-w-0 flex-1 items-center gap-2.5">
-      <Fueguito pose="headset" className="h-10 w-auto shrink-0" />
+      <Fueguito pose="wave" className="h-10 w-auto shrink-0" />
       <div className="min-w-0">
         <div className="font-extrabold text-ink">Fueguito</div>
         <p className="truncate text-xs text-muted-foreground">Tu mozo virtual</p>

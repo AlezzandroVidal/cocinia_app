@@ -30,7 +30,7 @@ export function CancelReservationPage() {
   }
   return (
     <StatusScreen
-      pose="sad"
+      pose="stressed"
       title="No pudimos cancelar"
       description="El enlace no es válido, ya se usó o la reserva ya pasó. Llámanos si necesitas ayuda."
     />
