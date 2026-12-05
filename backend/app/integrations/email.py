@@ -1,4 +1,3 @@
-import html
 from dataclasses import dataclass
 
 import httpx
@@ -39,21 +38,3 @@ async def send_email(
     finally:
         if owned:
             await client.aclose()
-
-
-AREA_LABEL = {"indoor": "salón", "terrace": "terraza"}
-
-
-def reservation_email(
-    to: str, guest: str, restaurant: str, when: str, party: int, area: str, cancel_url: str
-) -> Email:
-    guest, restaurant = html.escape(guest), html.escape(restaurant)
-    body = f"""
-    <div style="font-family:sans-serif;max-width:480px;margin:auto;color:#1c1714">
-      <h2 style="color:#b81f0a">¡Tu reserva está confirmada!</h2>
-      <p>Hola {guest}, te esperamos en <b>{restaurant}</b>.</p>
-      <p><b>{html.escape(when)}</b> · {party} personas · {AREA_LABEL.get(area, area)}</p>
-      <p>Guardamos la mesa 15 minutos. Si no puedes venir, cancela aquí:</p>
-      <p><a href="{html.escape(cancel_url)}" style="color:#b81f0a">Cancelar mi reserva</a></p>
-    </div>"""
-    return Email(to=to, subject=f"Reserva confirmada en {restaurant}", html=body)
