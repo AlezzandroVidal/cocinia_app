@@ -36,7 +36,8 @@ make create-staff ARGS='--email admin@tu-dominio --password <clave> --role admin
 |---|---|
 | `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` | Proyecto y clave de servicio |
 | `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY` | Al menos una |
-| `LLM_ORDER` | Orden de failover, p. ej. `gemini,groq,openrouter` |
+| `GEMINI_BACKUP_API_KEY` | Otra cuenta de Gemini; se usa como `gemini_backup` en `LLM_ORDER` |
+| `LLM_ORDER` | Orden de failover, p. ej. `gemini,groq,openrouter,gemini_backup` |
 | `TABLE_SESSION_SECRET` | Firma de las sesiones de mesa (mín. 32 caracteres; `setup.sh` la genera) |
 | `EMAIL_PROVIDER` | `console` (el correo va al log) o `resend` |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Clave de Resend y remitente verificado |
@@ -69,7 +70,7 @@ Desplegado el 2026-11-20. Backend y frontend son dos proyectos de Vercel; los da
 | Backend | https://cocinia-api.vercel.app (`/health`) | `cocinia-api` (raíz `backend/`, FastAPI detectado desde `app/main.py`, función Python con streaming SSE) |
 | Datos | Supabase | `supabase/migrations/` |
 
-- **Variables del backend:** las de `backend/.env` sin las de Ollama, `LLM_ORDER=gemini,groq,openrouter`, `CORS_ORIGINS=["https://cocinia-web-five.vercel.app"]` y `PUBLIC_APP_URL` con la URL del frontend. El modelo propio queda solo en local: Vercel no ejecuta Ollama.
+- **Variables del backend:** las de `backend/.env` sin las de Ollama, `LLM_ORDER=gemini,groq,openrouter,gemini_backup`, `CORS_ORIGINS=["https://cocinia-web-five.vercel.app"]` y `PUBLIC_APP_URL` con la URL del frontend. El modelo propio queda solo en local: Vercel no ejecuta Ollama.
 - **Variables del frontend:** `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` y `VITE_API_URL=https://cocinia-api.vercel.app`. Se leen al compilar: tras cambiarlas hay que volver a desplegar.
 - **`.vercelignore`** en cada carpeta evita subir `.env`, pruebas y scripts.
 - **Desplegar de nuevo:** `cd backend && vercel deploy --prod` y `cd frontend && vercel deploy --prod` (con `VERCEL_TOKEN` o sesión iniciada). Cambiar una variable: `vercel env rm NOMBRE production --confirm-name NOMBRE` y `vercel env add NOMBRE production`.
