@@ -106,7 +106,7 @@ async def test_empty_knowledge_search_records_the_customer_question(monkeypatch)
     async def nothing(ctx, query):
         return []
 
-    monkeypatch.setattr("app.agent.tools.knowledge.retrieve", nothing)
+    monkeypatch.setattr("app.agent.tools.knowledge_rag.retrieve", nothing)
     ctx = ToolContext(db=db, restaurant_id=RESTAURANT, role="customer", conversation_id=cid)
     for _ in range(2):
         await build_registry().run(ctx, "search_knowledge", '{"query": "mascotas"}')

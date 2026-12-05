@@ -3,7 +3,7 @@ from typing import Any
 
 from supabase import Client
 
-from app.agent.rag.embeddings import embed_if_possible
+from app.agent.rag.step2_embed_chunks import embed_if_possible
 from app.modules.knowledge.service import add_document
 
 TRAP_SOURCE = "eval-trampa"

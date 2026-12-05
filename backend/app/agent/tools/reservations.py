@@ -28,6 +28,7 @@ class WhenArgs(BaseModel):
 
 
 async def _forecast(ctx: ToolContext, info: dict, moment: datetime) -> weather.Forecast | None:
+    """Pronóstico en la ubicación del restaurante, o None si no tiene coordenadas."""
     if info["latitude"] is None:
         return None
     return await weather.forecast_at(info["latitude"], info["longitude"], info["timezone"], moment)
@@ -61,15 +62,18 @@ async def create_reservation(ctx: ToolContext, args: ReservationArgs) -> dict[st
     settings = get_settings()
     info = await run_db(lambda: service.restaurant_info(ctx.db, ctx.restaurant_id))
     local = args.moment
+    # ── 1. Clima (API externa) solo si la persona no eligió zona ──────
     forecast = await _forecast(ctx, info, local) if args.area == "any" else None
     # Si llueve se elige el salón sin preguntar; el agente lo explica al confirmar
     area = "indoor" if forecast and forecast.suggested_area == "indoor" else args.area
+    # ── 2. Reservar una mesa libre en esa zona ────────────────────────
     data = {**args.model_dump(exclude={"date", "time"}), "starts_at": local, "area": area}
     created = await run_db(
         lambda: service.create_reservation(
             ctx.db, ctx.restaurant_id, data, settings.reservation_minutes
         )
     )
+    # ── 3. Correo de confirmación (opcional) ──────────────────────────
     start = service.localize(info, local)
     email_sent = bool(args.email) and await send_confirmation(
         settings, created, ctx.restaurant_id, info["name"], start

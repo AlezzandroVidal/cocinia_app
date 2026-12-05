@@ -6,7 +6,7 @@ from fastapi import UploadFile
 from pydantic import BaseModel, Field
 
 from app.agent.llm.client import LLMClient
-from app.agent.rag.chunking import SUPPORTED, extract_text
+from app.agent.rag.step1_chunk_documents import SUPPORTED, extract_text
 from app.agent.vision.image_reading import describe_photo
 from app.core.errors import DomainError
 from app.core.photos import PHOTO_TYPES, read_photo

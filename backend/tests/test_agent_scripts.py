@@ -1,5 +1,5 @@
-from app.agent.rag.embeddings import embed_missing
-from app.agent.rag.menu_chunks import rebuild_menu_chunks
+from app.agent.rag.step1_chunk_menu import rebuild_menu_chunks
+from app.agent.rag.step2_embed_chunks import embed_missing
 from app.agent.tools import build_registry
 from app.agent.tools.context import ToolContext
 from scripts.eval_agent import evaluate_case, report
