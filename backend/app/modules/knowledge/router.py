@@ -9,8 +9,8 @@ from fastapi import APIRouter, Depends, File, Form, Response, UploadFile
 from supabase import Client
 
 from app.agent.llm.client import LLMClient, get_llm
+from app.agent.rag.reindex import reindex_menu
 from app.agent.rag.step1_chunk_documents import SUPPORTED, extract_text
-from app.agent.rag.step1_chunk_menu import rebuild_menu_chunks
 from app.agent.rag.step2_embed_chunks import embed_if_possible
 from app.core.deps import Actor, require_roles
 from app.core.errors import DomainError
@@ -40,7 +40,9 @@ async def list_chunks(actor: Admin, db: Db) -> KnowledgeOut:
 async def _add(
     db: Client, llm: LLMClient, rid: str, source: str, title: str, text: str
 ) -> AddedOut:
-    """Fragmenta y guarda el texto (Paso 1) y luego lo vectoriza (Paso 2)."""
+    """Fragmenta y guarda el texto (Paso 1) y luego lo vectoriza (Paso 2).
+
+    Lo usan la subida de archivos y save_to_knowledge cuando el admin confirma."""
     count = await run_db(lambda: service.add_document(db, rid, source, title, text))
     return AddedOut(chunks=count, embedded=await embed_if_possible(db, llm, rid))
 
@@ -82,7 +84,7 @@ async def delete_chunk(chunk_id: UUID, actor: Admin, db: Db) -> Response:
 @router.post("/reindex")
 async def reindex(actor: Admin, db: Db, llm: Llm) -> ReindexOut:
     """Rehace los fragmentos de la carta y vectoriza todo lo pendiente."""
-    menu = await run_db(lambda: rebuild_menu_chunks(db, actor.restaurant_id))
-    return ReindexOut(
-        menu_chunks=menu, embedded=await embed_if_possible(db, llm, actor.restaurant_id)
-    )
+    rid = actor.restaurant_id
+    menu = await reindex_menu(db, llm, rid)
+    # Además vectoriza documentos que quedaron pendientes (p. ej. si Gemini no respondió)
+    return ReindexOut(menu_chunks=menu, embedded=await embed_if_possible(db, llm, rid))

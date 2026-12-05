@@ -11,10 +11,33 @@ Código en `backend/app/agent/`. Es el atractivo principal de Cocinia y el núcl
 | `core/runner.py` | Bucle de tool-calling como generador de eventos (máximo 6 pasos) |
 | `core/events.py` | Tipos de evento: `delta`, `tool`, `items`, `confirm`, `cart`, `usage`, `final` |
 | `core/prompts.py` | System prompt por rol y `PROMPT_VERSION` |
-| `rag/` | `step1_chunk_documents.py` · `step1_chunk_menu.py` → `step2_embed_chunks.py` → `step3_search_chunks.py` (búsqueda híbrida con umbral) |
+| `rag/` | `step1_chunk_documents.py` · `step1_chunk_menu.py` → `step2_embed_chunks.py` → `step3_search_chunks.py` (búsqueda híbrida con umbral) · `reindex.py` (pasos 1 + 2 para la carta) |
 | `chat/conversations.py` | Conversación en el servidor: dueño, historial y mensajes con métricas |
 | `tools/` | `registry.py` (roles y validación), `context.py`, `shared.py` y un archivo por dominio |
 | `api/chat_router.py` | `POST /api/v1/agent/chat` con respuesta SSE y valoración de respuestas |
+
+## Cómo llegan los datos a Gemini
+
+Hay dos caminos. Los dos terminan en el mismo punto: `core/runner.py` devuelve el resultado de la tool al LLM, que en la siguiente vuelta lo lee y redacta la respuesta.
+
+| Camino | Qué datos | Cómo se leen | Ejemplo |
+|---|---|---|---|
+| **RAG** | Documentos, políticas, FAQs, respuestas del admin y un fragmento por plato | `search_knowledge` → `rag/step3_search_chunks.py` (`retrieve`) → SQL `match_knowledge_hybrid` sobre `knowledge_chunks` | «¿Aceptan mascotas?» |
+| **Datos en vivo** | Pedidos, mesas, llamados, reservas, personal, ventas y carta con stock | Las demás tools leen las tablas con SQL directo, sin vectores | «¿Cómo va mi pedido?» |
+
+Los pedidos no pasan por el RAG porque cambian a cada momento: vectorizarlos daría respuestas viejas.
+
+**Cuándo se actualiza la base vectorial** (pasos 1 y 2, siempre en el backend):
+
+| Qué cambia | Dónde se dispara |
+|---|---|
+| Documento subido o texto guardado desde el chat | `modules/knowledge/router.py` (`upload_document`, `add_document`) |
+| Respuesta a una pregunta sin respuesta | `modules/insights/router.py` (`answer_question`) |
+| Plato creado, editado o borrado | `modules/menu/router.py` → `rag/reindex.py` (`reindex_menu_item`), en segundo plano |
+| Categoría renombrada o borrada, o carta importada desde foto | `modules/menu/router.py` e `import_router.py` → `rag/reindex.py` (`reindex_menu`) |
+| Botón «Reindexar» | `modules/knowledge/router.py` (`reindex`) |
+
+Agotar un plato no toca el RAG: el estado de disponibilidad no está en el fragmento y `search_menu` lo lee en vivo.
 
 ## Flujo de un mensaje
 

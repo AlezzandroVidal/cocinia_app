@@ -5,8 +5,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response
 from supabase import Client
 
 from app.agent.llm.client import LLMClient, get_llm
-from app.agent.rag.step1_chunk_menu import refresh_menu_item
-from app.agent.rag.step2_embed_chunks import embed_if_possible
+from app.agent.rag.reindex import reindex_menu, reindex_menu_item
 from app.core.deps import STAFF, Actor, require_roles
 from app.core.rate_limit import limiter, public_limit
 from app.db.client import get_db, run_db
@@ -31,12 +30,6 @@ Customer = Annotated[Actor, Depends(require_roles("customer"))]
 Llm = Annotated[LLMClient, Depends(get_llm)]
 
 
-async def _reindex_item(db: Client, llm: LLMClient, restaurant_id: str, item_id: str) -> None:
-    # El agente debe ver el cambio de la carta sin esperar a un reindexado manual
-    await run_db(lambda: refresh_menu_item(db, restaurant_id, item_id))
-    await embed_if_possible(db, llm, restaurant_id)
-
-
 @router.get("/menu/categories")
 async def list_categories(actor: Staff, db: Db) -> list[CategoryOut]:
     return await run_db(lambda: service.list_categories(db, actor.restaurant_id))
@@ -50,16 +43,23 @@ async def create_category(body: CategoryIn, actor: Admin, db: Db) -> CategoryOut
 
 @router.patch("/menu/categories/{category_id}")
 async def update_category(
-    category_id: UUID, body: CategoryUpdate, actor: Admin, db: Db
+    category_id: UUID, body: CategoryUpdate, actor: Admin, db: Db, llm: Llm, tasks: BackgroundTasks
 ) -> CategoryOut:
     data = body.model_dump(mode="json", exclude_unset=True)
     rid = actor.restaurant_id
-    return await run_db(lambda: service.update_category(db, rid, str(category_id), data))
+    category = await run_db(lambda: service.update_category(db, rid, str(category_id), data))
+    # RAG: cada fragmento de plato lleva el nombre de su categoría
+    tasks.add_task(reindex_menu, db, llm, rid)
+    return category
 
 
 @router.delete("/menu/categories/{category_id}", status_code=204)
-async def delete_category(category_id: UUID, actor: Admin, db: Db) -> Response:
+async def delete_category(
+    category_id: UUID, actor: Admin, db: Db, llm: Llm, tasks: BackgroundTasks
+) -> Response:
     await run_db(lambda: service.delete_category(db, actor.restaurant_id, str(category_id)))
+    # RAG: sus platos quedan «sin categoría» y sus fragmentos deben decirlo
+    tasks.add_task(reindex_menu, db, llm, actor.restaurant_id)
     return Response(status_code=204)
 
 
@@ -74,7 +74,8 @@ async def create_item(
 ) -> ItemOut:
     data = body.model_dump(mode="json")
     item = await run_db(lambda: service.create_item(db, actor.restaurant_id, data))
-    tasks.add_task(_reindex_item, db, llm, actor.restaurant_id, item["id"])
+    # RAG: pasos 1 + 2 para este plato, sin hacer esperar al admin
+    tasks.add_task(reindex_menu_item, db, llm, actor.restaurant_id, item["id"])
     return item
 
 
@@ -84,7 +85,8 @@ async def update_item(
 ) -> ItemOut:
     data = body.model_dump(mode="json", exclude_unset=True)
     item = await run_db(lambda: service.update_item(db, actor.restaurant_id, str(item_id), data))
-    tasks.add_task(_reindex_item, db, llm, actor.restaurant_id, str(item_id))
+    # RAG: pasos 1 + 2 para este plato, sin hacer esperar al admin
+    tasks.add_task(reindex_menu_item, db, llm, actor.restaurant_id, str(item_id))
     return item
 
 
@@ -93,7 +95,8 @@ async def delete_item(
     item_id: UUID, actor: Admin, db: Db, llm: Llm, tasks: BackgroundTasks
 ) -> Response:
     await run_db(lambda: service.delete_item(db, actor.restaurant_id, str(item_id)))
-    tasks.add_task(_reindex_item, db, llm, actor.restaurant_id, str(item_id))
+    # RAG: pasos 1 + 2 para este plato, sin hacer esperar al admin
+    tasks.add_task(reindex_menu_item, db, llm, actor.restaurant_id, str(item_id))
     return Response(status_code=204)
 
 

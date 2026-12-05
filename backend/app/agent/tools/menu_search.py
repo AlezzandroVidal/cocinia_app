@@ -1,6 +1,8 @@
 """Tool de la carta · Busca platos con filtros de texto, categoría, precio y alérgenos.
 
-No usa el RAG: la carta se filtra en código para que las alergias sean deterministas."""
+No usa el RAG: lee la carta en vivo (precios y platos agotados al día) y filtra
+en código para que las alergias sean deterministas. El RAG también tiene un fragmento
+por plato, que sirve a search_knowledge para preguntas abiertas."""
 
 from typing import Any
 

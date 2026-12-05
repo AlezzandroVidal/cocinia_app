@@ -38,6 +38,11 @@ training/  +  backend/scripts/training/   → Sección 03 (entrenamiento)
 | 12 · Paso 4: filtrar | `retrieve` y umbral | `backend/app/agent/rag/step3_search_chunks.py:38` (`retrieve`) y `:32` (`relevant`) |
 | 12 · Paso 4: filtrar | Valor del umbral (0,55) | `backend/app/core/config.py:46` (`rag_min_similarity`) |
 | 13 · Tool search_knowledge | El RAG como tool | `backend/app/agent/tools/knowledge_rag.py:23` |
+| 13 · Dónde se lee la base | ★ Único lugar que lee `knowledge_chunks` | `backend/app/agent/rag/step3_search_chunks.py:47` |
+| 13 · Gemini recibe los datos | Resultado de la tool → mensaje `tool` | `backend/app/agent/core/runner.py:90` |
+| 7 · Mapa completo | Escribir, leer y qué no pasa por el RAG | `backend/app/agent/rag/__init__.py:1` |
+| 9-10 · Platos nuevos al RAG | Crear/editar plato → pasos 1 + 2 | `backend/app/modules/menu/router.py:72` → `backend/app/agent/rag/reindex.py:14` |
+| 9-10 · Documentos al RAG | Subir archivo → pasos 1 + 2 | `backend/app/modules/knowledge/router.py:56` |
 
 ## Sección 03 · Entrenamiento
 
@@ -52,8 +57,8 @@ training/  +  backend/scripts/training/   → Sección 03 (entrenamiento)
 
 | Diapositiva | Qué mostrar | Dónde está |
 |---|---|---|
-| 18 · Tool calling | El bucle (3 secciones marcadas) | `backend/app/agent/core/runner.py:40` |
-| 19 · Tools por rol | Lista de las 25 tools | `backend/app/agent/tools/__init__.py:1` (catálogo con roles) y `:41` (`build_registry`) |
+| 18 · Tool calling | El bucle (3 secciones marcadas); llamada al LLM en `:41` | `backend/app/agent/core/runner.py:40` |
+| 19 · Tools por rol | Las 25 tools con roles y fuente (RAG, BD o API) | `backend/app/agent/tools/__init__.py:1` (catálogo) |
 | 19 · Confirmación humana | `confirm_action` | `backend/app/agent/tools/shared.py:31` |
 | 20 · Cómo se define una | Clase `Tool` | `backend/app/agent/tools/registry.py:18` |
 | 20 · Validación | Rol + Pydantic al ejecutar | `backend/app/agent/tools/registry.py:55` (`run`) |
