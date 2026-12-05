@@ -27,7 +27,7 @@ El bot es el producto. Cada fase deja algo que el agente usa (datos, servicios, 
 ## Cómo usar cada fase
 
 1. Crea la rama `fase-N/<tema>`.
-2. Pide a Claude Code: "ejecuta la Fase N de `docs/phases/`".
+2. Implementa las tareas de la fase en `docs/phases/`.
 3. Marca las casillas de tareas y verifica los criterios de aceptación.
 4. Abre PR con CI en verde y fusiona.
 

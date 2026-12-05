@@ -17,13 +17,11 @@ Proyecto del curso Redes Neuronales Artificiales (URP, 2026-2). Trazabilidad con
 
 ```
 cocinia/
-├── .claude/skills/   Skills del agente de código (buenas prácticas del proyecto)
 ├── .devcontainer/    Configuración de GitHub Codespaces
 ├── backend/          API FastAPI + agente de IA
 ├── frontend/         App React (cliente, mozo, cocina, admin)
 ├── supabase/         Migraciones SQL, RLS y seed
-├── docs/             Arquitectura, diseño, fases y ADRs
-└── CLAUDE.md         Reglas del proyecto para Claude Code
+└── docs/             Arquitectura, diseño, fases y ADRs
 ```
 
 ## Cómo está organizado el código
@@ -121,5 +119,3 @@ Pega al menos una clave en `backend/.env` y reinicia `make api`:
 ## Cómo trabajar
 
 Sigue las fases en orden: [`docs/phases/README.md`](docs/phases/README.md). Cada fase tiene objetivo, tareas, criterios de aceptación y archivos que toca.
-
-Con Claude Code: abre el repo, deja que lea `CLAUDE.md` y pídele "ejecuta la Fase N". Las skills de `.claude/skills/` se cargan solas.
