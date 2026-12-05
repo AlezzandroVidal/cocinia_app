@@ -1,10 +1,13 @@
-"""Tools del RAG: buscar en la base de conocimiento y proponer guardar documentos."""
+"""Tools del RAG · El agente busca en la base de conocimiento o propone guardar documentos.
+
+search_knowledge es la puerta del LLM al RAG: llama al Paso 3 (rag/step3_search_chunks.py)
+y devuelve los fragmentos, que el LLM lee para redactar la respuesta (core/runner.py)."""
 
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-from app.agent.rag.retrieval import retrieve
+from app.agent.rag.step3_search_chunks import retrieve
 from app.agent.tools.context import ToolContext
 from app.agent.tools.registry import Tool
 from app.agent.tools.shared import ADMIN, confirm_action
@@ -20,6 +23,7 @@ class SearchKnowledgeArgs(BaseModel):
 async def search_knowledge(ctx: ToolContext, args: SearchKnowledgeArgs) -> dict[str, Any]:
     chunks = await retrieve(ctx, args.query)
     if not chunks:
+        # Sin resultados: se anota la pregunta para que el admin complete la información
         await run_db(
             lambda: unanswered.record(ctx.db, ctx.restaurant_id, ctx.conversation_id, args.query)
         )

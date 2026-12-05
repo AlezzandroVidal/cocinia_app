@@ -1,7 +1,7 @@
 import pytest
 
-from app.agent.rag.chunking import chunk_text, extract_text
-from app.agent.rag.menu_chunks import refresh_menu_item
+from app.agent.rag.step1_chunk_documents import chunk_text, extract_text
+from app.agent.rag.step1_chunk_menu import refresh_menu_item
 from app.core.errors import DomainError
 from app.modules.knowledge import service
 from tests.fakes.data import LOMO, OTHER_RESTAURANT, RESTAURANT, demo_db

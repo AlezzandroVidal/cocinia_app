@@ -1,6 +1,6 @@
 """Registry · Define qué es una tool y la ejecuta con seguridad.
 
-Antes de ejecutar valida el rol y los argumentos (Pydantic); el LLM no es de confianza."""
+Antes de ejecutar valida el rol y los argumentos (Pydantic): el LLM no es de confianza."""
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
@@ -16,12 +16,14 @@ Handler = Callable[[ToolContext, Any], Awaitable[dict[str, Any]]]
 
 @dataclass(frozen=True)
 class Tool:
-    name: str
-    description: str
-    params: type[BaseModel]
-    handler: Handler
-    roles: frozenset[str]
-    label: str = "Consultando…"
+    """Una capacidad del agente."""
+
+    name: str  # nombre que usa el LLM para pedirla
+    description: str  # le explica al LLM cuándo usarla
+    params: type[BaseModel]  # argumentos permitidos; de aquí sale su JSON Schema
+    handler: Handler  # función que hace el trabajo
+    roles: frozenset[str]  # quién puede usarla
+    label: str = "Consultando…"  # lo que ve el usuario mientras corre
 
     def schema(self) -> dict[str, Any]:
         """Definición de la tool en el formato de function calling de OpenAI."""
@@ -36,6 +38,8 @@ class Tool:
 
 
 class ToolRegistry:
+    """Todas las tools por nombre: las muestra según el rol y las ejecuta."""
+
     def __init__(self, tools: list[Tool]) -> None:
         self._tools = {tool.name: tool for tool in tools}
 
@@ -45,11 +49,11 @@ class ToolRegistry:
         return tool.label if tool else name
 
     def schemas(self, role: str) -> list[dict[str, Any]]:
-        """Tools que puede ver un rol."""
+        """Tools que el LLM puede ver para este rol."""
         return [t.schema() for t in self._tools.values() if role in t.roles]
 
     async def run(self, ctx: ToolContext, name: str, raw_args: str) -> dict[str, Any]:
-        """Valida y ejecuta una tool pedida por el LLM."""
+        """Valida y ejecuta una tool pedida por el LLM; los errores vuelven como datos."""
         # ── 1. ¿Existe y la puede usar este rol? ──────────────────────
         tool = self._tools.get(name)
         # Se vuelve a comprobar el rol: el modelo solo ve sus tools, pero no se confía en él

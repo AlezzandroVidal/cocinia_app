@@ -4,7 +4,7 @@ from typing import Any
 
 from supabase import Client
 
-from app.agent.rag.chunking import chunk_text
+from app.agent.rag.step1_chunk_documents import chunk_text
 from app.core.errors import not_found
 
 Row = dict[str, Any]
@@ -38,11 +38,14 @@ def list_chunks(db: Client, restaurant_id: str) -> Row:
 
 
 def add_document(db: Client, restaurant_id: str, source: str, title: str, text: str) -> int:
-    """Fragmenta y guarda un documento; devuelve cuántos fragmentos creó."""
+    """Fragmenta y guarda un documento; devuelve cuántos fragmentos creó.
+
+    Se guardan sin vector: el Paso 2 (rag/step2_embed_chunks.py) lo calcula después."""
     rows = [
         {
             "restaurant_id": restaurant_id,
             "source": source,
+            # El título en cada fragmento le da contexto al buscador
             "content": f"{title}: {part}" if title else part,
             "metadata": {"title": title},
         }

@@ -140,7 +140,7 @@ class LLMClient:
         return response.choices[0].message.content or ""
 
     async def embed(self, texts: list[str]) -> list[list[float]]:
-        """Convierte textos en vectores de 768 dimensiones con Gemini."""
+        """RAG · Convierte textos en vectores de 768 dimensiones con Gemini."""
         gemini = next((p for p in self._providers if p.name == "gemini"), None)
         if gemini is None:
             raise LLMUnavailableError("Se requiere Gemini para embeddings")
@@ -148,6 +148,7 @@ class LLMClient:
             response = await self._clients["gemini"].embeddings.create(
                 model=self._settings.embedding_model,
                 input=texts,
+                # 768 debe coincidir con la columna vector(768) de knowledge_chunks
                 dimensions=self._settings.embedding_dimensions,
             )
         except PROVIDER_ERRORS as exc:
