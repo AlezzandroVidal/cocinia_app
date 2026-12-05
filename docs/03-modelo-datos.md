@@ -28,9 +28,9 @@ restaurants 1─┬─* profiles (staff: admin | waiter | kitchen)
 | `orders` | Pedido de una mesa | `status`, `table_id`, `session_id`, `notes` (petición del comensal para todo el pedido), `source` (`menu`, `agent`, `staff`: origen para medir la conversión del bot), `preparing_at`, `ready_at`, `served_at` (los pone un trigger al cambiar de estado), `demo_tag` (marca de los datos de demo) |
 | `order_items` | Líneas del pedido | `quantity`, `unit_price`, `notes` |
 | `waiter_calls` | Llamado de mozo o cuenta | `kind` (`waiter`/`bill`), `session_id`, `resolved_at` |
-| `reservations` | Reservas | `starts_at`, `ends_at`, `party_size`, `status`, `email`, `notes`; sin choques por mesa (restricción `exclude`) |
+| `reservations` | Reservas | `starts_at`, `ends_at`, `party_size`, `status`, `email`, `phone`, `notes`; sin choques por mesa (restricción `exclude`) |
 | `knowledge_chunks` | Base del RAG | `source`, `content`, `metadata`, `embedding` |
-| `conversations` / `messages` | Trazas y métricas del agente | `actor`, `session_id`, `role`, `content`, `provider`, `model`, `latency_ms`, `tokens_in/out`, `tool_name`, `prompt_version`, `rating` (👍 1 / 👎 -1), `error`, `failover` |
+| `conversations` / `messages` | Trazas y métricas del agente | `actor` (incluye `visitor`, el visitante de la landing), `session_id`, `visitor_id`, `role`, `content`, `provider`, `model`, `latency_ms`, `tokens_in/out`, `tool_name`, `prompt_version`, `rating` (👍 1 / 👎 -1), `error`, `failover` |
 | `unanswered_questions` | Preguntas que el RAG no pudo responder | `question`, `status` (`open`, `answered`, `dismissed`), `conversation_id`; solo admin (RLS) |
 
 ## Estados

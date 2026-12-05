@@ -11,7 +11,9 @@ from app.modules.reservations.slots import candidate_slots, fits_hours
 
 Row = dict[str, Any]
 ACTIVE = ["pending", "confirmed", "seated"]
-COLUMNS = "id, table_id, guest_name, email, party_size, starts_at, ends_at, area, status, notes"
+COLUMNS = (
+    "id, table_id, guest_name, email, phone, party_size, starts_at, ends_at, area, status, notes"
+)
 EXCLUSION_VIOLATION = "23P01"
 
 
@@ -78,6 +80,7 @@ def create_reservation(
         "table_id": table["id"],
         "guest_name": data["guest_name"],
         "email": data.get("email"),
+        "phone": data.get("phone"),
         "party_size": data["party_size"],
         "starts_at": iso(start),
         "ends_at": iso(end),

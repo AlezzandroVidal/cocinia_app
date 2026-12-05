@@ -8,6 +8,7 @@ from supabase import Client
 from app.core.config import get_settings
 from app.core.errors import forbidden, unauthorized
 from app.core.table_session import decode_table_token
+from app.core.visitor_token import decode_visitor_token
 from app.db.client import get_db
 
 STAFF = ("admin", "waiter", "kitchen")
@@ -16,12 +17,13 @@ FRONT = ("admin", "waiter")
 
 @dataclass(frozen=True)
 class Actor:
-    role: str  # customer | waiter | kitchen | admin
+    role: str  # customer | waiter | kitchen | admin | visitor
     restaurant_id: str
     table_id: str | None = None
     session_id: str | None = None
     user_id: str | None = None
     name: str | None = None  # solo el personal
+    visitor_id: str | None = None  # solo el visitante de la landing
 
     @property
     def is_customer(self) -> bool:
@@ -72,11 +74,15 @@ async def get_actor(
     db: Annotated[Client, Depends(get_db)],
     authorization: Annotated[str | None, Header()] = None,
     x_table_session: Annotated[str | None, Header()] = None,
+    x_visitor: Annotated[str | None, Header()] = None,
 ) -> Actor:
     if authorization and authorization.lower().startswith("bearer "):
         return await asyncio.to_thread(_staff_actor, db, authorization[7:])
     if x_table_session:
         return await asyncio.to_thread(_customer_actor, db, x_table_session)
+    if x_visitor:
+        claims = decode_visitor_token(x_visitor, get_settings())
+        return Actor("visitor", claims.restaurant_id, visitor_id=claims.visitor_id)
     raise unauthorized()
 
 

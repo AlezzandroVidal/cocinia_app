@@ -6,11 +6,14 @@ from pydantic import BaseModel, EmailStr, Field
 
 Area = Literal["indoor", "terrace"]
 ReservationStatus = Literal["pending", "confirmed", "cancelled", "seated"]
+# Igual que el check de la columna: dígitos y espacios, con + opcional
+PHONE = r"^\+?[0-9 ]{6,20}$"
 
 
 class ReservationIn(BaseModel):
     guest_name: str = Field(min_length=2, max_length=80)
     email: EmailStr | None = None
+    phone: str | None = Field(default=None, pattern=PHONE)
     party_size: int = Field(ge=1, le=20)
     starts_at: datetime = Field(
         description="Sin zona horaria se interpreta en la hora del restaurante"
@@ -25,6 +28,7 @@ class ReservationOut(BaseModel):
     table_number: int | None
     guest_name: str
     email: str | None
+    phone: str | None = None
     party_size: int
     starts_at: datetime
     ends_at: datetime

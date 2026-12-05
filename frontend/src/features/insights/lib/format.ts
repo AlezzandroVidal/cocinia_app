@@ -2,6 +2,7 @@ import type { InsightsSummary } from "@/lib/resources/insights";
 
 export const ACTOR_LABEL = {
   customer: "Comensal",
+  visitor: "Visitante web",
   waiter: "Mozo",
   kitchen: "Cocina",
   admin: "Admin",
